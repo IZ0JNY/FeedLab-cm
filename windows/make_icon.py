@@ -23,29 +23,38 @@ def draw(size: int, moon: bool = False, lsc: bool = False) -> bytes:
         ax.add_patch(Circle((0.80, 0.80), 0.12, fc="#f4efd8", ec="none"))
         ax.add_patch(Circle((0.77, 0.83), 0.035, fc="#d8d0b0", ec="none"))
         ax.add_patch(Circle((0.84, 0.76), 0.025, fc="#d8d0b0", ec="none"))
+    title = lsc and size >= 48                 # «FeedLab» on top: dish drawn smaller below it (Ivan)
+    dax = ax
+    if title:
+        dax = fig.add_axes([0.12, 0.04, 0.74, 0.74])
+        dax.set_xlim(0, 1); dax.set_ylim(0, 1); dax.axis("off")
+        ax.text(0.5, 0.83, "FeedLab", ha="center", va="center", color="#e8eef4", fontsize=9,
+                fontweight="bold", family="DejaVu Sans")
     y = np.linspace(-0.38, 0.38, 80)
     x = 0.16 + 1.25 * y ** 2                    # reflector, concave to the right
     outer = np.c_[x, 0.5 + y]
     inner = np.c_[x + 0.05 + 0.08 * (1 - (y / 0.38) ** 2), 0.5 + y][::-1]
-    ax.add_patch(Polygon(np.vstack([outer, inner]), closed=True, fc="#e8eef4", ec="none"))
+    dax.add_patch(Polygon(np.vstack([outer, inner]), closed=True, fc="#e8eef4", ec="none"))
     lw = max(0.8, min(size, 256) / 90)          # points; capped so big PNGs keep thin arms
     xf = 0.70                                   # focus
     for yy in (0.38, -0.38):
-        ax.plot([0.16 + 1.25 * yy ** 2 + 0.03, xf + 0.08], [0.5 + yy * 0.97, 0.5], color="#7f95ab", lw=lw)
+        dax.plot([0.16 + 1.25 * yy ** 2 + 0.03, xf + 0.08], [0.5 + yy * 0.97, 0.5], color="#7f95ab", lw=lw)
     # feed horn: wide aperture toward the dish
-    ax.add_patch(Polygon([[xf - 0.04, 0.39], [xf - 0.04, 0.61], [xf + 0.10, 0.545], [xf + 0.10, 0.455]], closed=True,
+    dax.add_patch(Polygon([[xf - 0.04, 0.39], [xf - 0.04, 0.61], [xf + 0.10, 0.545], [xf + 0.10, 0.455]], closed=True,
                          fc="#f2a900", ec="none"))
-    ax.add_patch(Polygon([[xf + 0.10, 0.47], [xf + 0.10, 0.53], [xf + 0.17, 0.53], [xf + 0.17, 0.47]], closed=True,
+    dax.add_patch(Polygon([[xf + 0.10, 0.47], [xf + 0.10, 0.53], [xf + 0.17, 0.53], [xf + 0.17, 0.47]], closed=True,
                          fc="#f2a900", ec="none"))
+    oax = fig.add_axes([0, 0, 1, 1])           # overlay, so the badge stays above the dish
+    oax.set_xlim(0, 1); oax.set_ylim(0, 1); oax.axis("off")
     if lsc:                                     # FeedLab cm: «cm» badge, so it is not mistaken for FeedLab (Ivan)
         if size >= 32:
             # sizes in points on a 1-inch figure (72 pt = whole icon), so the badge scales with the icon
-            ax.add_patch(FancyBboxPatch((0.55, 0.10), 0.25, 0.12, boxstyle="round,pad=0,rounding_size=0.03",
+            oax.add_patch(FancyBboxPatch((0.60, 0.10), 0.25, 0.12, boxstyle="round,pad=0,rounding_size=0.03",
                                         fc="#f2a900", ec="#12324f", lw=0.7, zorder=5))
-            ax.text(0.675, 0.16, "cm", ha="center", va="center", color="#12324f", fontsize=4.6,
+            oax.text(0.725, 0.16, "cm", ha="center", va="center", color="#12324f", fontsize=4.6,
                     fontweight="bold", family="DejaVu Sans", zorder=6)
         else:                                   # too small for letters: an orange band at the bottom
-            ax.add_patch(FancyBboxPatch((0.04, 0.04), 0.92, 0.22, boxstyle="round,pad=0,rounding_size=0.08",
+            oax.add_patch(FancyBboxPatch((0.04, 0.04), 0.92, 0.22, boxstyle="round,pad=0,rounding_size=0.08",
                                         fc="#f2a900", ec="none", zorder=5))
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=size, transparent=True)
