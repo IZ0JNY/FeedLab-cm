@@ -1,4 +1,4 @@
-"""Tab "Full-wave openEMS" of the FeedLab app: optional deep analysis with openEMS on this PC.
+"""Tab "Full-wave openEMS" of the cm-FeedLab app: optional deep analysis with openEMS on this PC.
 
 Four parts: guided installation of openEMS, new analysis (single run, mesh convergence, parameter sweep),
 background simulations with progress, results (deep analysis, comparisons, report and exports).
@@ -132,9 +132,9 @@ def _install_section(S):
 
     if inst.found and not py:
         st.markdown(f"Wheel Python incluse in openEMS: **{', '.join(inst.wheel_tags()) or 'nessuna'}** · "
-                    f"Python di FeedLab: **{env['own_tag'] or '—'}**")
+                    f"Python di cm-FeedLab: **{env['own_tag'] or '—'}**")
         _python_support_box(env, inst)
-        if st.button("Installa i binding Python in FeedLab", type="primary"):
+        if st.button("Installa i binding Python in cm-FeedLab", type="primary"):
             log = []
             with st.spinner("pip install delle wheel di openEMS…"):
                 ok = openems_local.install_bindings(openems_local.own_python(), inst, log.append)
@@ -149,7 +149,7 @@ def _install_section(S):
 
 
 def _python_support_box(env, inst):
-    """Is FeedLab's Python one openEMS' wheels can go into? If not: why (too old / too new / 32 bit) and what to do."""
+    """Is cm-FeedLab's Python one openEMS' wheels can go into? If not: why (too old / too new / 32 bit) and what to do."""
     sup = env.get("own_support")
     if not sup or sup["status"] == "no_wheels":
         return
@@ -174,11 +174,11 @@ def _latest_release_cached(S):
 
 
 def _old_openems_box(S):
-    """openEMS too old for FeedLab's scripts: name the latest release and update to it with one click."""
+    """openEMS too old for cm-FeedLab's scripts: name the latest release and update to it with one click."""
     rel = _latest_release_cached(S)
     page = (rel or {}).get("page") or openems_local.RELEASES_PAGE
     st.error(i18n.tr("Questa versione di openEMS è troppo vecchia: manca AddCircWaveGuidePort (porta in guida "
-                     "circolare), che serve ai feed tondi. FeedLab usa l'ultima versione di openEMS: {v}.").format(
+                     "circolare), che serve ai feed tondi. cm-FeedLab usa l'ultima versione di openEMS: {v}.").format(
              v=f"**{rel['tag']}**" if rel else i18n.tr("vedi la pagina delle release")) + f" [{i18n.tr('Release openEMS')}]({page})")
     if S.get("oems_install_status"):
         return
@@ -197,7 +197,7 @@ def _install_form(S, inst):
         "1. **Scarico** l'ultima versione ufficiale per Windows dal repository di openEMS su GitHub (~100 MB).\n"
         "2. **Estraggo** i file in una cartella dell'utente (non servono permessi di amministratore).\n"
         "3. **Imposto** la variabile `OPENEMS_INSTALL_PATH`.\n"
-        "4. **Installo i binding Python** di openEMS nel Python di FeedLab (più `h5py`).\n"
+        "4. **Installo i binding Python** di openEMS nel Python di cm-FeedLab (più `h5py`).\n"
         "5. **Verifico** l'importazione e lancio una **simulazione di prova** di pochi secondi.")
     if not openems_local.IS_WIN:
         st.info("Il download automatico riguarda Windows. Su Linux/macOS installa openEMS dal gestore di pacchetti o "
@@ -381,7 +381,7 @@ def _new_section(S, geo, dish):
              n=n_cal, k=k_time) if n_cal else
              i18n.tr("su un PC desktop tipico (stima indicativa: dipende da CPU e memoria; si calibra da sola dopo le prime simulazioni)"))
     st.caption(f"Totale stimato ≈ {_fmt_time(tot)}, {calib}. "
-               "Le simulazioni girano una dopo l'altra in background: puoi continuare a usare FeedLab o chiuderlo.")
+               "Le simulazioni girano una dopo l'altra in background: puoi continuare a usare cm-FeedLab o chiuderlo.")
     study = {"Singola simulazione": "", "Convergenza della mesh": "convergenza",
              "Sweep di un parametro": f"sweep {sweep[0] if sweep else ''}"}[mode]
     project = {"dish": {"kind": dish.kind, "D_mm": dish.D_mm, "fD": dish.fD}, "material": S.get("material")}
@@ -405,9 +405,9 @@ def _new_section(S, geo, dish):
                     z.write(jd / f, f"{jd.name}/{f}")
             z.writestr("LEGGIMI_README.txt",
                        "Per ogni cartella: python -u sim_<feed>.py  (serve openEMS con i binding Python).\n"
-                       "Poi carica results.json in FeedLab, scheda Full-wave openEMS > Risultati.\n\n"
+                       "Poi carica results.json in cm-FeedLab, scheda Full-wave openEMS > Risultati.\n\n"
                        "For each folder: python -u sim_<feed>.py  (needs openEMS with the Python bindings).\n"
-                       "Then load results.json in FeedLab, tab Full-wave openEMS > Results.\n")
+                       "Then load results.json in cm-FeedLab, tab Full-wave openEMS > Results.\n")
         S["oems_zip"] = buf.getvalue()
     if S.get("oems_zip"):
         with c[1]:
@@ -567,7 +567,7 @@ def _results_section(S, geo, dish, polar_fig):
     fig = go.Figure(go.Scatter(x=r.freq_ghz, y=r.s11_db, name="openEMS"))
     fm = _fast_cached(*rk)
     if fm:
-        fig.add_trace(go.Scatter(x=fm["freq_ghz"], y=fm["s11_db"], name="FeedLab rapido", line=dict(dash="dash")))
+        fig.add_trace(go.Scatter(x=fm["freq_ghz"], y=fm["s11_db"], name="cm-FeedLab rapido", line=dict(dash="dash")))
     for lvl in (-15, -20):
         fig.add_hline(y=lvl, line_dash="dot", line_color="gray")
     fig.update_layout(title="S11", xaxis_title="GHz", yaxis_title="dB", height=320)
@@ -672,7 +672,7 @@ def _compare_view(results, spec):
 # ================================================================== entry point
 def render(S, geo, polar_fig):
     st.header("Deep analysis full-wave con openEMS (opzionale)")
-    st.caption("FeedLab funziona anche senza openEMS: le altre schede usano il simulatore rapido (secondi). openEMS (FDTD, "
+    st.caption("cm-FeedLab funziona anche senza openEMS: le altre schede usano il simulatore rapido (secondi). openEMS (FDTD, "
                "gratuito) serve solo se vuoi un'analisi di riferimento: una simulazione richiede da alcuni minuti a ore, "
                "per questo la avvii tu, quando serve, e gira in background.")
     dish = S.dish or wizard.dish_from_prime(600, 0.6)
@@ -758,7 +758,7 @@ def _spacemap_section(S, geo, dish):
         tol_mm = c[0].number_input("Convergenza: variazione quote < (mm)", 0.001, 0.2, 0.01, 0.005, format="%.3f", key="sm_tol")
         s11_lim = c[1].slider("S11 massimo (dB)", -30, -10, -18, key="sm_s11")
         auto = c[2].checkbox("Avanza da solo a fine simulazione", True, key="sm_auto",
-                             help="quando la scheda è aperta, FeedLab controlla ogni 10 s e lancia il candidato successivo")
+                             help="quando la scheda è aperta, cm-FeedLab controlla ogni 10 s e lancia il candidato successivo")
         est = openems_sim.mesh_estimate(geo, _sm_cfg(geo.f_ghz, cells))
         st.caption(f"Ogni simulazione ≈ {_fmt_time(est['time_min'] * 60)}, RAM ≈ {est['ram_mb']:.0f} MB; "
                    f"in totale al massimo {max_iter} simulazioni.")

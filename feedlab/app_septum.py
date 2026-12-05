@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
-"""Tab «Feed septum» of FeedLab cm (phase 2): OM6AA round septum, OK1DFC square septum, square septum with the
+"""Tab «Feed septum» of cm-FeedLab (phase 2): OM6AA round septum, OK1DFC square septum, square septum with the
 W1GHZ round choke. Two coaxial ports (N or SMA): one RHCP, one LHCP, no hybrid.
 
 Design → 3D view → files to build it (septum DXF to cut, back plate, flat pattern of the guide, STEP, STL, PDF) →
@@ -200,7 +200,7 @@ def _openems_section(S, feed):
     st.subheader("Simulazione openEMS")
     st.caption("Modello 3D intero (il setto non ha simmetrie), due porte coassiali da 50 Ω: in ogni simulazione una "
                "porta è alimentata e l'altra è chiusa su 50 Ω. Due simulazioni danno RHCP e LHCP, l'isolamento e il "
-               "rapporto assiale. Regola di FeedLab: 100 celle per λ nel feed.")
+               "rapporto assiale. Regola di cm-FeedLab: 100 celle per λ nel feed.")
     c = st.columns(3)
     cells = c[0].selectbox("Celle per λ nel feed", [30, 50, 100, 120, 150], index=2, key="sep_cells",
                            help="100 per i risultati; 30 solo per una prova veloce")

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
-"""Septum feeds for 23, 13, 9 and 6 cm (FeedLab cm, phase 2 of PIANO_LSC.md).
+"""Septum feeds for 23, 13, 9 and 6 cm (cm-FeedLab, phase 2 of PIANO_LSC.md).
 
 A septum polariser is a guide (square or round) split at the back by a metal plate, the septum, into two half
 guides. Each half has its own coaxial probe (N or SMA): one port radiates RHCP, the other LHCP, with no hybrid.
@@ -15,7 +15,7 @@ Feeds (all with coaxial ports, never a waveguide input):
   (Paul Wade W1GHZ, «Septum Polarizers and Feeds»: 419 × 121 mm at 1296 MHz) for f/D 0.33-0.43.
 * ``om6aa``: round guide Ø 0.8 λ with a 5-step septum (Rastislav Galuščák OM6AA and Pavel Hazdra), optional choke
   0.61 λ wide, 0.47 λ deep, 0.15 λ behind the aperture for f/D 0.5. OM6AA has not published the step sizes: the
-  steps here are FeedLab's own, the OK1DFC proportions moved to the round guide and then optimised with openEMS
+  steps here are cm-FeedLab's own, the OK1DFC proportions moved to the round guide and then optimised with openEMS
   (S11, isolation and axial ratio) — see fdtd/RISULTATI_septum.md.
 
 Coordinates: z along the axis, z = 0 on the inner face of the back plate, aperture at z = length. The septum lies
@@ -224,7 +224,7 @@ def design(kind: str, f_ghz: float, connector: str | None = None, septum_t: floa
         rel = OM6AA_STEPS
         front = OM6AA_FRONT * lam
         pz, pl = OM6AA_PROBE
-        notes.append("Guida tonda Ø 0,8λ e setto a 5 gradini come OM6AA; gradini di FeedLab ottimizzati con openEMS "
+        notes.append("Guida tonda Ø 0,8λ e setto a 5 gradini come OM6AA; gradini di cm-FeedLab ottimizzati con openEMS "
                      "(OM6AA non ha pubblicato le misure dei gradini).")
     if rel_over := (opt or {}):
         size = rel_over.get("size", size / lam) * lam

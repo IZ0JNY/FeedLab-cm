@@ -305,7 +305,7 @@ def diagonal_feedhorn_love(f_ghz: float, fD: float, side_in_lambda: float = 0.65
     """Diagonal horn (A.W. Love 1962, W1GHZ Antenna Book 6.5.3) designed for a dish of given f/D:
     the full -10 dB beamwidth equals the dish opening angle, side = 101 lambda / BW10 (deg).
     Input: square guide of side 0.5-0.707 lambda (TE10 and TE01 propagate, TE11/TM11 do not), excited along
-    the diagonal. FeedLab's aperture model (m = 1 harmonic) puts the efficiency optimum within ~5 % of this side."""
+    the diagonal. cm-FeedLab's aperture model (m = 1 harmonic) puts the efficiency optimum within ~5 % of this side."""
     lam = wavelength_mm(f_ghz)
     psi0 = 2 * math.degrees(math.atan(1 / (4 * fD)))           # dish half-angle
     side = 101.0 * lam / (2 * psi0)

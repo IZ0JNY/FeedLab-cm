@@ -121,7 +121,7 @@ def save_w1ghz_dat(p: Pattern, path_prefix: str | Path) -> None:
     e, h = p.db()
     for tag, d, v in (("e", e, p.E), ("h", h, p.H)):
         lines = [f"{t:.2f}\t{-x:.3f}\t{np.degrees(np.angle(c)):.2f}" for t, x, c in zip(p.theta_deg, d, v)]
-        Path(f"{path_prefix}_{tag}.dat").write_text("\n".join(lines) + f"\n// {p.name} {tag.upper()}-plane, FeedLab\n")
+        Path(f"{path_prefix}_{tag}.dat").write_text("\n".join(lines) + f"\n// {p.name} {tag.upper()}-plane, cm-FeedLab\n")
 
 
 # ---------------- aperture-integration models ----------------

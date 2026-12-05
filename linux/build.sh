@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds FeedLab cm for Linux (x86_64), same idea as windows/build.ps1: its own Python + packages + app.
+# Builds cm-FeedLab for Linux (x86_64), same idea as windows/build.ps1: its own Python + packages + app.
 #
 #   build/linux/root/opt/feedlab-cm/              the program (python/, app/, bin/feedlab-cm)
 #   dist/feedlab-cm_<ver>_amd64.deb               Debian/Ubuntu package (/opt/feedlab-cm, /usr/bin/feedlab-cm, menu entry)
-#   dist/FeedLab-cm-<ver>-x86_64.AppImage         one file, no installation: chmod +x and run it
+#   dist/cm-FeedLab-<ver>-x86_64.AppImage         one file, no installation: chmod +x and run it
 #   dist/SHA256SUMS-linux.txt
 #
 # The interpreter is a relocatable python-build-standalone CPython (glibc >= 2.17), the one `uv python install`
@@ -40,7 +40,7 @@ fi
 PY=$(readlink -f "$PY")
 PYHOME=$(cd "$(dirname "$PY")/.." && pwd)
 PYVER=$("$PY" -c 'import sys; print("%d.%d" % sys.version_info[:2])')
-echo "FeedLab cm $VERSION  -  Python $("$PY" -c 'import platform; print(platform.python_version())') da $PYHOME"
+echo "cm-FeedLab $VERSION  -  Python $("$PY" -c 'import platform; print(platform.python_version())') da $PYHOME"
 
 STAGE="$ROOT/build/linux/root"
 DEST="$STAGE/opt/feedlab-cm"
@@ -80,7 +80,7 @@ echo "../../../../app" > "$SP/feedlab-app.pth"           # relative: the portabl
 mkdir -p "$DEST/bin"
 cat > "$DEST/bin/feedlab-cm" <<'EOF'
 #!/bin/sh
-# FeedLab cm (Linux). Options: --browser (default browser instead of the window), --server-only --port N, --selftest
+# cm-FeedLab (Linux). Options: --browser (default browser instead of the window), --server-only --port N, --selftest
 HERE=$(dirname "$(readlink -f "$0")")
 export PYTHONNOUSERSITE=1
 unset PYTHONHOME PYTHONPATH
@@ -132,13 +132,13 @@ if [ "$APPIMAGE" = 1 ]; then
       "https://github.com/AppImage/appimagetool/releases/download/$APPIMAGETOOL_VERSION/appimagetool-x86_64.AppImage"
     chmod +x "$TOOL"
   fi
-  APPDIR="$ROOT/build/linux/FeedLab-cm.AppDir"
+  APPDIR="$ROOT/build/linux/cm-FeedLab.AppDir"
   cp -a "$DEST" "$APPDIR"
   printf '%s\n' '#!/bin/sh' 'HERE=$(dirname "$(readlink -f "$0")")' 'exec "$HERE/bin/feedlab-cm" "$@"' > "$APPDIR/AppRun"
   chmod 755 "$APPDIR/AppRun"
   cp "$ROOT/linux/feedlab-cm.desktop" "$APPDIR/feedlab-cm.desktop"
   ln -s feedlab-cm.png "$APPDIR/.DirIcon"
-  NAME="FeedLab-cm-$VERSION-x86_64.AppImage"
+  NAME="cm-FeedLab-$VERSION-x86_64.AppImage"
   # APPIMAGE_EXTRACT_AND_RUN: appimagetool itself runs without FUSE (containers, CI)
   ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$TOOL" --no-appstream "$APPDIR" "$DIST/$NAME"
   FILES+=("$NAME")

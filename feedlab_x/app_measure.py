@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
 """Tab "Measurements vs simulation": the S11 of a VNA, the radiation pattern measured in the E and H planes and
-the sun noise / cold sky Y factor, each laid over what FeedLab simulates for the same feed and dish.
+the sun noise / cold sky Y factor, each laid over what cm-FeedLab simulates for the same feed and dish.
 
 The measured data go in S["measurements"] and are saved in the project file (.json)."""
 from __future__ import annotations
@@ -218,9 +218,9 @@ def _pattern_section(S, geo, dish, f0, sim_pattern):
 
 # ---------------------------------------------------------------- 4. pattern from another simulator
 def _external_section(S, geo, dish, f0, sim_pattern):
-    """Feed pattern exported by CST, HFSS or GRASP against FeedLab's simulation: lobes, widths, efficiency."""
+    """Feed pattern exported by CST, HFSS or GRASP against cm-FeedLab's simulation: lobes, widths, efficiency."""
     from feedlab_x import farfield
-    st.markdown("Carica il lobo del feed esportato da un altro simulatore: FeedLab lo confronta con la propria "
+    st.markdown("Carica il lobo del feed esportato da un altro simulatore: cm-FeedLab lo confronta con la propria "
                 "simulazione dello stesso feed e calcola l'efficienza sulla tua parabola con le stesse formule.")
     with st.expander("📘 Formati accettati"):
         st.markdown("- **CST Studio**: Farfield → *Export → ASCII* (.txt), con Abs/Phase di Theta e Phi oppure Copol\n"
@@ -234,7 +234,7 @@ def _external_section(S, geo, dish, f0, sim_pattern):
                           key="ext_ff_file")
     swap = c2.checkbox("Feed polarizzato lungo y (scambia i piani E e H)", key="ext_ff_swap")
     if up is None:
-        st.info("Carica un file esportato da CST, HFSS o GRASP per confrontarlo con FeedLab.")
+        st.info("Carica un file esportato da CST, HFSS o GRASP per confrontarlo con cm-FeedLab.")
         return None
     try:
         ext = farfield.read(up.getvalue(), up.name)
@@ -261,7 +261,7 @@ def _external_section(S, geo, dish, f0, sim_pattern):
                                  line=dict(color="#1f77b4", dash="dash")))
     fig.add_vline(x=psi0, line_dash="dot", line_color="gray")
     fig.add_hline(y=-10, line_dash="dot", line_color="gray")
-    fig.update_layout(title=_T("Lobo importato e simulazione FeedLab (bordo parabola {a:.0f}°)", a=psi0), height=420,
+    fig.update_layout(title=_T("Lobo importato e simulazione cm-FeedLab (bordo parabola {a:.0f}°)", a=psi0), height=420,
                       xaxis_title="θ (°)", yaxis_title="dB", yaxis_range=[-40, 1], xaxis_range=[0, 180],
                       legend=dict(orientation="h", y=-0.25))
     st.plotly_chart(fig, width="stretch")
@@ -287,7 +287,7 @@ def _external_section(S, geo, dish, f0, sim_pattern):
         a_ = me[k] * sc if me[k] is not None else None
         b_ = ms[k] * sc if ms and ms[k] is not None else None
         rows.append({"Grandezza": name, i18n.tr("File importato"): _fmt(a_, f),
-                     i18n.tr("FeedLab") + f" ({i18n.tr(src)})" if src else "FeedLab": _fmt(b_, f),
+                     i18n.tr("cm-FeedLab") + f" ({i18n.tr(src)})" if src else "cm-FeedLab": _fmt(b_, f),
                      "Differenza": _fmt(None if a_ is None or b_ is None else a_ - b_, "{:+.1f}")})
     st.dataframe(rows, hide_index=True, width="stretch")
     st.caption(_T("Efficienza calcolata sulla parabola scelta: f/D {fd:.3f}, semi-angolo {a:.1f}°.", fd=dish.fD, a=psi0))
@@ -400,7 +400,7 @@ def _noise_section(S, geo, dish, f0, sim_pattern):
 def render(S, geo, dish, f0, sim_s11, sim_pattern):
     """sim_s11(f_lo, f_hi) -> [(name, f_ghz, s11_db)]; sim_pattern() -> (Pattern | None, source name)."""
     st.header("Misure reali e simulazione a confronto")
-    st.caption("Carica le misure fatte sul feed e sulla stazione: FeedLab le sovrappone alla simulazione dello "
+    st.caption("Carica le misure fatte sul feed e sulla stazione: cm-FeedLab le sovrappone alla simulazione dello "
                "stesso feed sulla stessa parabola. Le misure vengono salvate nel file di progetto (.json).")
     t = st.tabs(["① S11 / ROS", "② Diagramma di radiazione", "③ Sole e cielo freddo", "④ Lobo da CST / HFSS / GRASP"])
     summary = {}

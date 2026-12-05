@@ -1,6 +1,6 @@
 """Full-wave simulation with openEMS (FDTD, free, https://openems.de) — optional "deep analysis".
 
-FeedLab works without openEMS: the fast mode-matching / aperture models give results in seconds.
+cm-FeedLab works without openEMS: the fast mode-matching / aperture models give results in seconds.
 openEMS is an *option* the user chooses for a reference analysis, because an FDTD run takes from
 minutes to hours.
 
@@ -13,7 +13,7 @@ openEMS 'Conical Horn' tutorial (AddRotPoly + AddCircWaveGuidePort TE11 + NF2FF 
 
 and stores everything in `results.json` (format "feedlab-openems-results" v2), which
 `feedlab.deep_analysis` turns into the deep analysis (phase centre, efficiency vs f/D, G/T, ...).
-The script writes `status.json` at every stage, so FeedLab can follow a run in the background,
+The script writes `status.json` at every stage, so cm-FeedLab can follow a run in the background,
 and on Windows it loads the openEMS DLLs from the installation folder by itself.
 
 `make_script(...)` is the original single-run API, kept for compatibility.
@@ -245,12 +245,12 @@ def load_results(path: str | Path) -> dict:
 # The generated script. Only @@CONFIG@@ / @@NAME@@ are substituted; everything else is plain Python
 # that needs numpy + the openEMS/CSXCAD bindings (and h5py, which they use for the NF2FF).
 _TEMPLATE = r'''# -*- coding: utf-8 -*-
-"""FeedLab - openEMS full-wave "deep analysis" of a dish feed. Auto-generated.
+"""cm-FeedLab - openEMS full-wave "deep analysis" of a dish feed. Auto-generated.
 
 Run:      python -u @@NAME@@            (openEMS >= 0.0.36 with its Python bindings)
 Preview:  python @@NAME@@ --preview     (opens the model in AppCSXCAD, no simulation)
 Post:     python @@NAME@@ --post        (only port + far field again from sim_data, after a full run)
-Output:   results.json (load it in FeedLab, tab "Full-wave openEMS"), status.json, sim_data/
+Output:   results.json (load it in cm-FeedLab, tab "Full-wave openEMS"), status.json, sim_data/
 """
 import os, sys, json, time, traceback
 
@@ -264,7 +264,7 @@ def status(stage, **kw):
     d = dict(stage=stage, time=time.time(), elapsed=time.time() - T_START, pid=os.getpid())
     d.update(kw)
     tmp = os.path.join(HERE, "status.json.tmp")
-    # Windows: the replace fails while FeedLab is reading status.json -> retry; a progress file must
+    # Windows: the replace fails while cm-FeedLab is reading status.json -> retry; a progress file must
     # never stop the simulation
     for i in range(40):
         try:

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""FeedLab cm: results of the feed + dish openEMS model (DeepConfig.dish).
+"""cm-FeedLab: results of the feed + dish openEMS model (DeepConfig.dish).
 
 Bill KB2SA (December 2026): the dish and the feed interact (the feed sits in the field the dish reflects back, the
 struts and the dish edge scatter), and that changes gain, S12, axial ratio and pattern; the usual analysis, feed
-alone first and the dish added afterwards with physical optics (W1GHZ, FeedLab's fast model), does not see it.
+alone first and the dish added afterwards with physical optics (W1GHZ, cm-FeedLab's fast model), does not see it.
 Here the dish is in the FDTD model, so all of it comes straight out of the far field of the whole antenna:
 
 * gain from the field of the whole antenna and the power accepted by the probe (no aperture integration),

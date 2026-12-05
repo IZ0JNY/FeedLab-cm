@@ -1,4 +1,4 @@
-"""Credits tab: author, version and every source used by FeedLab.
+"""Credits tab: author, version and every source used by cm-FeedLab.
 
 Texts are Italian; the streamlit proxy (`i18n.wrap`) translates them through `i18n_catalog`.
 """
@@ -17,7 +17,7 @@ LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 CONTRIBUTORS: list[tuple[str, str]] = [
     ("HB9DRI", "feedback dettagliato sulla 0.4.30: flusso Skobelev 10.368 GHz con openEMS, convergenza della mesh, "
                "stato delle simulazioni, versione di openEMS, stima dei tempi (0.4.32)"),
-    ("Luis CT1DMK", "feedback e prove di FeedLab (0.4.32)"),
+    ("Luis CT1DMK", "feedback e prove di cm-FeedLab (0.4.32)"),
     ("Barry VE4MA", "feedback sulla 0.4.34: sezione a quarto della tromba diagonale, nota OE2IGL sulle parabole "
                     "prime focus, flangia WR-22 rotonda nel modello 3D (0.4.35)"),
     ("Bill KB2SA", "modello feed + parabola insieme, G/T in funzione dell'elevazione, codice ANTC e tabelle (0.2.0)"),
@@ -94,8 +94,8 @@ TECH_SOURCES = [
     ("Paul Wade N1BWT (oggi W1GHZ)", "*Antennas for 5760 MHz*, QEX (gennaio 1995)",
      "feed Kumar con connettore SMA, trombe e misure di efficienza a 6 cm",
      "https://www.qsl.net/w1ghz/QEX/High-Performance_Antennas_for_5760_MHz.pdf"),
-    ("Ivan IZ0JNY", "Dual-Flare, IZ0JNY (FeedLab, 2026)",
-     "feed a scalino + doppio cono con sezione di fasatura, ottimizzato per EME con il solutore di FeedLab", ""),
+    ("Ivan IZ0JNY", "Dual-Flare, IZ0JNY (cm-FeedLab, 2026)",
+     "feed a scalino + doppio cono con sezione di fasatura, ottimizzato per EME con il solutore di cm-FeedLab", ""),
     ("Gerald OE2IGL", "*High performance axial corrugated feed* v1.4 (foglio di calcolo e presentazione, Dorsten 2026)",
      "Axial Corrugated Feedhorn CT1DMK, parametric calculation OE2IGL: quote in funzione dell'angolo di apertura, efficienza 81-86%",
      "https://wettersat.bplaced.net/feed-simulation.html"),
@@ -132,7 +132,7 @@ def issue_url(feed_kind: str = "", f_ghz=None) -> str:
     from urllib.parse import urlencode
     from . import i18n
     T = i18n.tr
-    body = (f"**{T('Versione FeedLab:')}** {__version__}\n**{T('Sistema:')}** {platform.system()} {platform.release()}\n"
+    body = (f"**{T('Versione cm-FeedLab:')}** {__version__}\n**{T('Sistema:')}** {platform.system()} {platform.release()}\n"
             f"**{T('Feed / frequenza:')}** {feed_kind} {f_ghz if f_ghz is not None else ''} GHz\n\n"
             f"**{T('Info diagnostica:')}** {T('incolla qui il testo del pulsante 🩺 Info diagnostica (barra laterale)')}\n\n"
             f"**{T('Cosa è successo:')}**\n\n**{T('Cosa ti aspettavi:')}**\n\n**{T('Passi per riprodurre:')}**\n1. \n")
@@ -146,13 +146,13 @@ def dish_sources() -> list[str]:
 def render(st, header: bool = True) -> None:
     if header:
         st.header("ℹ️ Credits")
-    st.markdown(f"**FeedLab cm — feed per parabole a 23, 13, 9, 6 e 3 cm**  \n"
+    st.markdown(f"**cm-FeedLab — feed per parabole a 23, 13, 9, 6 e 3 cm**  \n"
                 f"Versione **{__version__}**")
     st.markdown(f"Software sviluppato da **{AUTHOR}**  \n"
                 f"✉️ [{EMAIL}](mailto:{EMAIL}) · GitHub: [{REPO.split('//')[1]}]({REPO})")
     from . import donate, i18n
     _lang = i18n.get_lang()
-    if donate.account():   # «Sostieni FeedLab cm» box: choose the level below, then the big PayPal button above
+    if donate.account():   # «Sostieni cm-FeedLab» box: choose the level below, then the big PayPal button above
         _key = "donate_box_tab" if header else "donate_box_dlg"
         st.markdown(donate.BOX_CSS.format(key=_key), unsafe_allow_html=True)
         _en = _lang == "en"
@@ -175,16 +175,16 @@ def render(st, header: bool = True) -> None:
             _i = st.session_state[_sk]
             _btn.link_button(donate.button_label(_lv[_i][1], _lv[_i][2], _lang), donate.url(_lv[_i][3]), type="primary")
     st.subheader("Licenza")
-    st.markdown(f"{COPYRIGHT}  \nFeedLab è software libero: puoi ridistribuirlo e modificarlo secondo i termini della "
+    st.markdown(f"{COPYRIGHT}  \ncm-FeedLab è software libero: puoi ridistribuirlo e modificarlo secondo i termini della "
                 f"[{LICENSE_NAME}]({LICENSE_URL}), pubblicata dalla Free Software Foundation. "
                 f"Il testo completo è nel file LICENSE del programma e del [repository]({REPO}/blob/main/LICENSE).")
-    st.caption("FeedLab è distribuito nella speranza che sia utile, ma SENZA ALCUNA GARANZIA, nemmeno implicita di "
+    st.caption("cm-FeedLab è distribuito nella speranza che sia utile, ma SENZA ALCUNA GARANZIA, nemmeno implicita di "
                "commerciabilità o di idoneità a uno scopo particolare. Chi lo modifica e lo ridistribuisce deve "
                "pubblicarne il codice sorgente con la stessa licenza e citare l'autore originale.")
     st.subheader("Contributori e beta tester")
     if CONTRIBUTORS:
         st.markdown("\n".join(f"- **{who}** — {what}" for who, what in CONTRIBUTORS))
-    st.caption("Grazie a chi prova FeedLab, segnala errori e condivide misure: chi contribuisce viene citato qui e nel "
+    st.caption("Grazie a chi prova cm-FeedLab, segnala errori e condivide misure: chi contribuisce viene citato qui e nel "
                "file CONTRIBUTORS.md del repository (regole in CONTRIBUTING.md).")
     st.subheader("Fonti tecniche")
     lines = []
@@ -205,6 +205,6 @@ def render(st, header: bool = True) -> None:
     st.subheader("Librerie software")
     st.markdown(" · ".join(f"[{n}]({u}) ({lic})" for n, u, lic in LIBRARIES))
     st.caption("Ogni libreria resta coperta dalla propria licenza. openEMS si installa a parte, come programma esterno.")
-    st.caption("FeedLab è una reimplementazione indipendente: non contiene codice né file di dati originali delle fonti "
+    st.caption("cm-FeedLab è una reimplementazione indipendente: non contiene codice né file di dati originali delle fonti "
                "citate. I risultati sono stime di progetto: verificarli con simulazione full-wave e misure prima della "
                "produzione.")

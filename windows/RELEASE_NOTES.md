@@ -1,12 +1,12 @@
-## FeedLab cm 0.4.0 beta per Windows e Linux / for Windows and Linux
+## cm-FeedLab 0.4 beta per Windows e Linux / for Windows and Linux
 
 **Versione di prova per i beta tester / Test version for beta testers.** Segnalate i problemi con il pulsante «Segnala un problema» / Please report problems with the «Report a problem» button.
 
-**Installazione / Installation:** Windows: `FeedLab-cm-Setup-0.4.0.exe` (senza diritti di amministratore / no admin rights) oppure / or `FeedLab-cm-0.4.0-portable.zip`. Linux: `FeedLab-cm-0.4.0-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
+**Installazione / Installation:** Windows: `cm-FeedLab-Setup-0.4.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-0.4.0-portable.zip`. Linux: `cm-FeedLab-0.4.0-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
 
 ### 🇮🇹 Novità
-- **Nuovo nome: FeedLab cm** (prima FeedLab LSC), con installer, cartelle e icona propri: si installa accanto a FeedLab LSC e a FeedLab senza toccarli.
-- **Banda dei 3 cm (10368 MHz)**: scegliendola il programma **diventa FeedLab 1.1.0**, con le sue schede e i suoi 10 feed, solo per i 10 GHz. Il feed esce in guida **WR-90 o WR-75** (niente N né SMA), con piastrina λ/4, montaggio (viti M4 per WR-90, M3 per WR-75), file per la CNC, stima dei costi e officine CNC. Tornando a 23–6 cm riparte l'interfaccia di sempre.
+- **Nuovo nome: cm-FeedLab** (prima FeedLab LSC), con installer, cartelle e icona propri: si installa accanto a FeedLab LSC e a mm-FeedLab senza toccarli.
+- **Banda dei 3 cm (10368 MHz)**: scegliendola il programma **diventa mm-FeedLab 1.1.0**, con le sue schede e i suoi 10 feed, solo per i 10 GHz. Il feed esce in guida **WR-90 o WR-75** (niente N né SMA), con piastrina λ/4, montaggio (viti M4 per WR-90, M3 per WR-75), file per la CNC, stima dei costi e officine CNC. Tornando a 23–6 cm riparte l'interfaccia di sempre.
 - **Frequenza del progetto bloccata**: scelto il feed, un cambio di banda nella barra laterale viene rifiutato con un avviso; «🧭 Ricomincia dalla procedura guidata» passa alla nuova frequenza e riparte dalla procedura. Senza feed scelto, cambiando banda si va alla Procedura guidata.
 - La scheda **Ingresso coassiale** ha come icona un connettore SMA.
 
@@ -18,7 +18,7 @@ Dalla 0.3.1 / From 0.3.1:
 - **Simulazione openEMS a 2 porte pronta**: uno zip con gli script per le due sonde (anche con la parabola davanti), oppure il calcolo nell'app; risultati con S11, isolamento, rapporto assiale, diagrammi RHCP/LHCP ed efficienza della parabola. Macro CST con feed e parabola.
 - **Misure verificate con openEMS a 100 celle/λ**: OK1DFC isolamento 29,5 dB, S11 −24 dB, η 73% a f/D 0,35–0,40; W1GHZ η 76%. Sonda OK1DFC e gradini OM6AA ottimizzati con openEMS.
 - **Polarizzazione circolare**: corretto il senso RHCP/LHCP nei risultati openEMS (convenzione IEEE).
-- **Connettore: carica il datasheet** (scheda Ingresso coassiale, flangia «Altra»): da un PDF o da un'immagine del disegno FeedLab ricava lato flangia, interasse e Ø dei fori, foro del PTFE, Ø del pin e vite, senza internet (testo del PDF, OCR per disegni scansionati e foto). I valori si confermano con un clic e restano modificabili.
+- **Connettore: carica il datasheet** (scheda Ingresso coassiale, flangia «Altra»): da un PDF o da un'immagine del disegno cm-FeedLab ricava lato flangia, interasse e Ø dei fori, foro del PTFE, Ø del pin e vite, senza internet (testo del PDF, OCR per disegni scansionati e foto). I valori si confermano con un clic e restano modificabili.
 - **Disegno quotato N e SMA** con le lettere A–F dei campi: si vede subito quali misure servono, in scala con le quote inserite.
 - **3D del connettore montato sul feed**: tubo sezionato, flangia, viti, PTFE, pin e sonda, piastra di fondo; vista esplosa.
 - **Viti giuste e appoggio sul tubo**: la vite deve passare nei fori della flangia, preforo della vite, fori filettati o passanti con dado; la flangia piana sul tubo tondo con **adattatore a sella** (STEP/STL) o **zona spianata** (controllo della parete restante).
@@ -35,8 +35,8 @@ Dalla 0.3.1 / From 0.3.1:
 - **Misure vs simulazione**: S11, diagramma di radiazione, Sole e cielo freddo (flusso RSTN 1415, 2695 e 4995 MHz) e guida alla taratura di feed e choke.
 
 ### 🇬🇧 What's new
-- **New name: FeedLab cm** (formerly FeedLab LSC), with its own installer, folders and icon: it installs next to FeedLab LSC and FeedLab without touching them.
-- **3 cm band (10368 MHz)**: choosing it turns the program into **FeedLab 1.1.0**, with its tabs and its 10 feeds, for 10 GHz only. The feed output is a **WR-90 or WR-75** waveguide (no N or SMA), with the λ/4 plate, mounting (M4 screws for WR-90, M3 for WR-75), CNC files, cost estimate and CNC workshops. Going back to 23–6 cm brings back the usual interface.
+- **New name: cm-FeedLab** (formerly FeedLab LSC), with its own installer, folders and icon: it installs next to FeedLab LSC and mm-FeedLab without touching them.
+- **3 cm band (10368 MHz)**: choosing it turns the program into **mm-FeedLab 1.1.0**, with its tabs and its 10 feeds, for 10 GHz only. The feed output is a **WR-90 or WR-75** waveguide (no N or SMA), with the λ/4 plate, mounting (M4 screws for WR-90, M3 for WR-75), CNC files, cost estimate and CNC workshops. Going back to 23–6 cm brings back the usual interface.
 - **Project frequency locked**: once the feed is chosen, a band change in the sidebar is refused with a warning; «🧭 Start again from the guided procedure» moves to the new frequency and starts the procedure again. With no feed chosen, a band change goes to the Guided procedure.
 - The **Coaxial input** tab now has an SMA connector as its icon.
 
@@ -48,7 +48,7 @@ From 0.3.1:
 - **Ready 2-port openEMS simulation**: a zip with the scripts for both probes (also with the dish in front), or the run inside the app; results with S11, isolation, axial ratio, RHCP/LHCP patterns and dish efficiency. CST macro with feed and dish.
 - **Dimensions checked with openEMS at 100 cells/λ**: OK1DFC isolation 29.5 dB, S11 −24 dB, η 73% at f/D 0.35–0.40; W1GHZ η 76%. OK1DFC probe and OM6AA steps optimised with openEMS.
 - **Circular polarisation**: RHCP/LHCP sense fixed in the openEMS results (IEEE convention).
-- **Connector: load the datasheet** (Coaxial input tab, «Other» flange): from a PDF or a picture of the drawing FeedLab reads flange side, hole spacing and Ø, PTFE hole, pin Ø and screw, without internet (PDF text, OCR for scanned drawings and photos). The values are confirmed with one click and stay editable.
+- **Connector: load the datasheet** (Coaxial input tab, «Other» flange): from a PDF or a picture of the drawing cm-FeedLab reads flange side, hole spacing and Ø, PTFE hole, pin Ø and screw, without internet (PDF text, OCR for scanned drawings and photos). The values are confirmed with one click and stay editable.
 - **Dimensioned sketch for N and SMA** with the letters A–F of the fields: you see at once which measures are needed, to scale with the values entered.
 - **3D of the connector mounted on the feed**: tube cut open, flange, screws, PTFE, pin and probe, back plate; exploded view.
 - **Right screws and seat on the tube**: the screw must pass the flange holes, tap drill of the screw, threaded or through holes with nuts; the flat flange on the round tube with a **saddle adapter** (STEP/STL) or a **flattened area** (wall left checked).

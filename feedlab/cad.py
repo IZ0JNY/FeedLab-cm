@@ -70,7 +70,7 @@ def solid(geo) -> "object":
                 z0 = t - h.cb_depth                  # body is never cut (if it covers a head, geometry warns)
                 body = body.cut(cq.Workplane("XY").workplane(offset=z0).center(h.x, h.y)
                                 .circle(h.cb_dia / 2).extrude(h.cb_depth))
-    if geo.params.get("backshort"):        # FeedLab cm: the base is a closed plate (backshort), not a ring
+    if geo.params.get("backshort"):        # cm-FeedLab: the base is a closed plate (backshort), not a ring
         t = float(geo.params.get("flange_thickness", 2.0))
         body = body.union(cq.Workplane("XY").circle(geo.r_input + 1e-3).extrude(t))
     body = coax_holes(geo, body)
@@ -78,7 +78,7 @@ def solid(geo) -> "object":
 
 
 def coax_holes(geo, body):
-    """FeedLab cm: connector holes in the input guide wall, drilled radially (along the probe): the centre hole
+    """cm-FeedLab: connector holes in the input guide wall, drilled radially (along the probe): the centre hole
     for the PTFE and the 4 fixing holes of the square flange: tap drill when the screws thread into the wall,
     clearance hole of the screw when they go through with a nut inside."""
     holes = getattr(geo, "coax_holes", None) or []

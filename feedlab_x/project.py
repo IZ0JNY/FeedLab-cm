@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
-"""FeedLab project file (.json): everything typed in the design and everything FeedLab computed from it.
+"""FeedLab project file (.json): everything typed in the design and everything cm-FeedLab computed from it.
 
-It is the exchange format between FeedLab installations and with EMELab: EMELab reads the results stored here
-(gain, G/T, efficiency, spillover, edge taper, Tsys, pattern) and never recomputes them. FeedLab can open it again
+It is the exchange format between cm-FeedLab installations and with EMELab: EMELab reads the results stored here
+(gain, G/T, efficiency, spillover, edge taper, Tsys, pattern) and never recomputes them. cm-FeedLab can open it again
 to restore the design. All lengths in mm, angles in degrees, frequencies in GHz, times in UTC."""
 from __future__ import annotations
 
@@ -168,7 +168,7 @@ def to_json(p: dict) -> str:
 def load(text: str | bytes) -> dict:
     p = json.loads(text)
     if p.get("format") != FORMAT:
-        raise ValueError("non è un file di progetto FeedLab")
+        raise ValueError("non è un file di progetto cm-FeedLab")
     return p
 
 
@@ -246,7 +246,7 @@ def _seed_widgets(S) -> None:
 
 
 class RetiredFeedError(ValueError):
-    """Project file made with a feed type that is no longer in FeedLab's list (geometry.RETIRED_FEED_TYPES)."""
+    """Project file made with a feed type that is no longer in cm-FeedLab's list (geometry.RETIRED_FEED_TYPES)."""
 
     def __init__(self, kind: str):
         from .geometry import RETIRED_FEED_TYPES
@@ -254,12 +254,12 @@ class RetiredFeedError(ValueError):
         super().__init__(self.message())
 
     def message(self, lang: str | None = None) -> str:
-        return i18n.tr("Il feed «{name}» non è più nella lista dei feed di FeedLab: questo progetto non si può "
+        return i18n.tr("Il feed «{name}» non è più nella lista dei feed di cm-FeedLab: questo progetto non si può "
                        "aprire. Scegli un altro feed nella scheda Progetto feed.", lang).format(name=i18n.tr(self.name, lang))
 
 
 class OtherBandError(RetiredFeedError):
-    """FeedLab cm, 3 cm interface: a project of another band (23-6 cm: choose that band first; from 24 GHz: a
+    """cm-FeedLab, 3 cm interface: a project of another band (23-6 cm: choose that band first; from 24 GHz: a
     FeedLab project)."""
 
     def __init__(self, f_ghz: float):
@@ -270,7 +270,7 @@ class OtherBandError(RetiredFeedError):
         if self.f_ghz < 9.6:
             return i18n.tr("Questo progetto è a {f:g} MHz: scegli prima la sua banda nella barra laterale, poi "
                            "aprilo.", lang).format(f=self.f_ghz * 1000)
-        return i18n.tr("Questo progetto è a {f:g} GHz, fuori dalle bande di FeedLab cm: è un progetto di FeedLab.",
+        return i18n.tr("Questo progetto è a {f:g} GHz, fuori dalle bande di cm-FeedLab: è un progetto di mm-FeedLab.",
                        lang).format(f=self.f_ghz)
 
 
@@ -281,7 +281,7 @@ def retired_check(kind) -> None:
 
 
 def apply(S, p: dict) -> None:
-    """Restore a project in FeedLab's session (dish, feed, dimensions, material, illumination, mounting).
+    """Restore a project in cm-FeedLab's session (dish, feed, dimensions, material, illumination, mounting).
     The session starts clean: what the file does not contain goes back to the default, it is never kept
     from the design that was open before."""
     from .wizard import Dish

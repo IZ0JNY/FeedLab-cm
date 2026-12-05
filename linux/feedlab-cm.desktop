@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=FeedLab cm
+Name=cm-FeedLab
 GenericName=Dish feed designer (23/13/9/6/3 cm)
 GenericName[it]=Progettazione di feed per parabole (23/13/9/6/3 cm)
 Comment=Design and simulate dish feeds for 1.2-10.5 GHz EME (23, 13, 9, 6 and 3 cm)
@@ -13,5 +13,5 @@ Keywords=antenna;feed;horn;dish;EME;openEMS;23cm;13cm;9cm;6cm;
 Actions=browser;
 
 [Desktop Action browser]
-Name=FeedLab cm (browser)
+Name=cm-FeedLab (browser)
 Exec=feedlab-cm --browser

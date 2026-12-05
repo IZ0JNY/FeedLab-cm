@@ -1,4 +1,4 @@
-"""Draw FeedLab cm's icon (a dish with its feed and a «cm» badge) and EMELab's (the same dish looking at the Moon) and write
+"""Draw cm-FeedLab's icon (a dish with its feed and a «cm» badge) and EMELab's (the same dish looking at the Moon) and write
 windows/feedlab.ico and windows/emelab.ico (PNG-compressed ICO).  python windows/make_icon.py [feedlab|emelab]"""
 import io
 import struct
@@ -9,6 +9,23 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.patches import FancyBboxPatch, Polygon  # noqa: E402
+
+
+PREFIX, BADGE, UNIT = "cm-", "#f2a900", "cm"   # cm-FeedLab (Ivan 2026-12-05); mm-FeedLab: "mm-", "#5bc0f0", "mm"
+
+
+def _title(fig, ax, prefix, color):
+    """«cm-FeedLab» across the top: the prefix in the badge colour, «FeedLab» in white, centred as one word."""
+    kw = dict(va="center", fontsize=7.6, fontweight="bold", family="DejaVu Sans")
+    a = ax.text(0, 0.83, prefix, color=color, ha="left", **kw)
+    b = ax.text(0, 0.83, "FeedLab", color="#e8eef4", ha="left", **kw)
+    r = fig.canvas.get_renderer()
+    inv = ax.transData.inverted()
+    (x0, _), (x1, _) = inv.transform(a.get_window_extent(r).get_points())
+    (y0, _), (y1, _) = inv.transform(b.get_window_extent(r).get_points())
+    wa, wb = x1 - x0, y1 - y0
+    start = 0.5 - (wa + wb) / 2
+    a.set_x(start); b.set_x(start + wa)
 
 
 def draw(size: int, moon: bool = False, lsc: bool = False) -> bytes:
@@ -28,8 +45,7 @@ def draw(size: int, moon: bool = False, lsc: bool = False) -> bytes:
     if title:
         dax = fig.add_axes([0.12, 0.04, 0.74, 0.74])
         dax.set_xlim(0, 1); dax.set_ylim(0, 1); dax.axis("off")
-        ax.text(0.5, 0.83, "FeedLab", ha="center", va="center", color="#e8eef4", fontsize=9,
-                fontweight="bold", family="DejaVu Sans")
+        _title(fig, ax, PREFIX, BADGE)
     y = np.linspace(-0.38, 0.38, 80)
     x = 0.16 + 1.25 * y ** 2                    # reflector, concave to the right
     outer = np.c_[x, 0.5 + y]
@@ -46,16 +62,16 @@ def draw(size: int, moon: bool = False, lsc: bool = False) -> bytes:
                          fc="#f2a900", ec="none"))
     oax = fig.add_axes([0, 0, 1, 1])           # overlay, so the badge stays above the dish
     oax.set_xlim(0, 1); oax.set_ylim(0, 1); oax.axis("off")
-    if lsc:                                     # FeedLab cm: «cm» badge, so it is not mistaken for FeedLab (Ivan)
+    if lsc:                                     # «cm» badge bottom right (Ivan 2026-12-05: «meglio prima»)
         if size >= 32:
             # sizes in points on a 1-inch figure (72 pt = whole icon), so the badge scales with the icon
             oax.add_patch(FancyBboxPatch((0.60, 0.10), 0.25, 0.12, boxstyle="round,pad=0,rounding_size=0.03",
-                                        fc="#f2a900", ec="#12324f", lw=0.7, zorder=5))
-            oax.text(0.725, 0.16, "cm", ha="center", va="center", color="#12324f", fontsize=4.6,
+                                        fc=BADGE, ec="#12324f", lw=0.7, zorder=5))
+            oax.text(0.725, 0.16, UNIT, ha="center", va="center", color="#12324f", fontsize=4.6,
                     fontweight="bold", family="DejaVu Sans", zorder=6)
-        else:                                   # too small for letters: an orange band at the bottom
+        else:                                   # too small for letters: a coloured band at the bottom
             oax.add_patch(FancyBboxPatch((0.04, 0.04), 0.92, 0.22, boxstyle="round,pad=0,rounding_size=0.08",
-                                        fc="#f2a900", ec="none", zorder=5))
+                                        fc=BADGE, ec="none", zorder=5))
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=size, transparent=True)
     plt.close(fig)

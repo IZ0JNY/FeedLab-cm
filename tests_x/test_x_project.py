@@ -52,7 +52,7 @@ def test_project_with_retired_horn_is_refused_clearly(proj_state, kind):
     assert T == {"feed_kind": "iz0jny", "f_ghz": 24.048}
     assert "non è più nella lista" in e.value.message("it")
     en = e.value.message("en")
-    assert "no longer in the FeedLab feed list" in en and i18n.tr(geometry.RETIRED_FEED_TYPES[kind], "en") in en
+    assert "no longer in the cm-FeedLab feed list" in en and i18n.tr(geometry.RETIRED_FEED_TYPES[kind], "en") in en
 
 
 def test_all_outputs_are_valid_pdfs(proj_state, tmp_path):

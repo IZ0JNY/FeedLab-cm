@@ -69,7 +69,7 @@ def geometry_for(p: Profile, f_ghz: float, wall: float | None = None) -> geometr
     params = {"Di_input": p.Di * lam, "Ds_step": max(p.Ds, p.Di) * lam, "Ls": p.Ls * lam, "L_profile": p.L * lam,
               "D_aperture": max(p.Dap, p.Ds, p.Di) * lam, "length": prof[-1][0], "wall": t}
     return geometry._finish("eme_profiled", f_ghz, params, prof, t, flange=False,
-                            notes=["profilo liscio sintetizzato da FeedLab (ottimizzazione globale, mode matching)"])
+                            notes=["profilo liscio sintetizzato da cm-FeedLab (ottimizzazione globale, mode matching)"])
 
 
 def evaluate(p: Profile, f_ghz: float, sc: explore.Scenario, band: float = 0.01):
@@ -165,7 +165,7 @@ def cg_geometry(x, f_ghz):
     params = {"D_aperture": 2 * prof[-1][1], "Di_input": x[6] * lam, "flare_half_deg": x[1], "pitch": x[2] * lam,
               "tooth": x[3] * x[2] * lam, "depth": x[4] * lam, "n_conv": int(round(x[5])), "length": prof[-1][0], "wall": t}
     return geometry._finish("eme_corrugated", f_ghz, params, prof, t, flange=False,
-                            notes=["horn corrugato conico sintetizzato da FeedLab (mode matching)"])
+                            notes=["horn corrugato conico sintetizzato da cm-FeedLab (mode matching)"])
 
 
 def cg_evaluate(x, f_ghz, sc, band: float = 0.01, n_modes: int = 14):

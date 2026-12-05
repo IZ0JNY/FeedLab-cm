@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
-"""New-version notice: at start FeedLab asks GitHub for the latest release and, if it is newer, shows what's new.
+"""New-version notice: at start cm-FeedLab asks GitHub for the latest release and, if it is newer, shows what's new.
 
 Only the public GitHub API is contacted (no personal data is sent). Any network problem is silent.
 Set FEEDLAB_NO_UPDATE_CHECK=1 to switch the check off.

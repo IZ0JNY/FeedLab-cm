@@ -1,27 +1,27 @@
-﻿; FeedLab cm installer (Inno Setup 6). Built by windows\build.ps1 from build\FeedLab.
+﻿; cm-FeedLab installer (Inno Setup 6). Built by windows\build.ps1 from build\FeedLab.
 #ifndef MyAppVersion
   #define MyAppVersion "0.0.0"
 #endif
 
 [Setup]
-; FeedLab cm: own AppId, folder, registry key and shortcuts, so it lives next to FeedLab
+; cm-FeedLab: own AppId, folder, registry key and shortcuts, so it lives next to FeedLab
 AppId={{38C267A2-E8A0-4EB4-BDF2-197896FACF35}
-AppName=FeedLab cm
+AppName=cm-FeedLab
 AppVersion={#MyAppVersion}
-AppVerName=FeedLab cm {#MyAppVersion}
+AppVerName=cm-FeedLab {#MyAppVersion}
 AppPublisher=IZ0JNY
 AppPublisherURL=https://github.com/IZ0JNY/FeedLab-cm
 AppSupportURL=https://github.com/IZ0JNY/FeedLab-cm/issues
-DefaultDirName={localappdata}\Programs\FeedLab-cm
-DefaultGroupName=FeedLab cm
+DefaultDirName={localappdata}\Programs\cm-FeedLab
+DefaultGroupName=cm-FeedLab
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=..\dist
-OutputBaseFilename=FeedLab-cm-Setup-{#MyAppVersion}
+OutputBaseFilename=cm-FeedLab-Setup-{#MyAppVersion}
 SetupIconFile=feedlab.ico
 UninstallDisplayIcon={app}\feedlab.ico
-UninstallDisplayName=FeedLab cm {#MyAppVersion}
+UninstallDisplayName=cm-FeedLab {#MyAppVersion}
 Compression=lzma2/ultra64
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
@@ -33,8 +33,8 @@ CloseApplications=yes
 DirExistsWarning=no
 VersionInfoVersion={#MyAppVersion}
 VersionInfoCompany=IZ0JNY
-VersionInfoDescription=FeedLab cm setup - 23/13/9/6/3 cm feed design
-VersionInfoProductName=FeedLab cm
+VersionInfoDescription=cm-FeedLab setup - 23/13/9/6/3 cm feed design
+VersionInfoProductName=cm-FeedLab
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoCopyright=(c) Ivan De Cesaris IZ0JNY - GPLv3
 LicenseFile=..\LICENSE
@@ -51,23 +51,23 @@ italian.AppComment=Progettazione di feed/illuminatori a microonde
 english.AppComment=Microwave feed/illuminator design
 italian.InBrowser=nel browser
 english.InBrowser=in the browser
-italian.AlreadyThere=FeedLab cm è già presente nella cartella:%n%n%1%n%nI file del programma verranno sovrascritti con questa versione ({#MyAppVersion}). La cartella output, i progetti, le simulazioni e le impostazioni non vengono toccati.%n%nContinuare?
-english.AlreadyThere=FeedLab cm is already in the folder:%n%n%1%n%nThe program files will be overwritten with this version ({#MyAppVersion}). The output folder, projects, simulations and settings are not touched.%n%nContinue?
+italian.AlreadyThere=cm-FeedLab è già presente nella cartella:%n%n%1%n%nI file del programma verranno sovrascritti con questa versione ({#MyAppVersion}). La cartella output, i progetti, le simulazioni e le impostazioni non vengono toccati.%n%nContinuare?
+english.AlreadyThere=cm-FeedLab is already in the folder:%n%n%1%n%nThe program files will be overwritten with this version ({#MyAppVersion}). The output folder, projects, simulations and settings are not touched.%n%nContinue?
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Registry]
 ; language chosen in the installer = default language of the app (changeable in the app sidebar)
-Root: HKCU; Subkey: "Software\FeedLab-cm"; ValueType: string; ValueName: "Language"; ValueData: "{language}"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\cm-FeedLab"; ValueType: string; ValueName: "Language"; ValueData: "{language}"; Flags: uninsdeletekey
 
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\app"
 ; clean upgrade: no packages left over from the previous version
 Type: filesandordirs; Name: "{app}\python"
 ; Start-menu entry "in the browser" of a previous install in the other language (recreated below)
-Type: files; Name: "{autoprograms}\FeedLab cm (nel browser).lnk"
-Type: files; Name: "{autoprograms}\FeedLab cm (in the browser).lnk"
+Type: files; Name: "{autoprograms}\cm-FeedLab (nel browser).lnk"
+Type: files; Name: "{autoprograms}\cm-FeedLab (in the browser).lnk"
 ; launcher of versions up to 0.4.10 (modified copy of pythonw.exe): no longer used
 Type: files; Name: "{app}\python\FeedLab.exe"
 
@@ -75,12 +75,12 @@ Type: files; Name: "{app}\python\FeedLab.exe"
 Source: "..\build\FeedLab\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\FeedLab cm"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"; Comment: "{cm:AppComment}"
-Name: "{autoprograms}\FeedLab cm ({cm:InBrowser})"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop --browser"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"
-Name: "{autodesktop}\FeedLab cm"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"; Tasks: desktopicon
+Name: "{autoprograms}\cm-FeedLab"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"; Comment: "{cm:AppComment}"
+Name: "{autoprograms}\cm-FeedLab ({cm:InBrowser})"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop --browser"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"
+Name: "{autodesktop}\cm-FeedLab"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; Description: "{cm:LaunchProgram,FeedLab cm}"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; Description: "{cm:LaunchProgram,cm-FeedLab}"; Flags: postinstall nowait skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\python"
@@ -89,7 +89,7 @@ Type: filesandordirs; Name: "{app}\app"
 [Code]
 // Existing FeedLab folder: say so and ask before overwriting it (classic installer behaviour).
 // Only the program files (python\, app\ and the files of the package) are replaced: output\ and everything
-// else in the folder, Documents\FeedLab-cm and %APPDATA%\FeedLab-cm are not touched. Silent installs do not ask.
+// else in the folder, Documents\cm-FeedLab and %APPDATA%\cm-FeedLab are not touched. Silent installs do not ask.
 var
   Asked: Boolean;
 

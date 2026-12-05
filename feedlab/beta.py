@@ -1,12 +1,12 @@
-"""BETA TEST builds. From 0.4.15 FeedLab no longer expires (EXPIRY = False): it is free software under the
+"""BETA TEST builds. From 0.4.15 cm-FeedLab no longer expires (EXPIRY = False): it is free software under the
 GPLv3, so the version is only labelled BETA. The 30-day mechanism below stays available but is switched off.
 
-With EXPIRY = True, every version is valid for 30 days from its installation, then FeedLab stops.
+With EXPIRY = True, every version is valid for 30 days from its installation, then cm-FeedLab stops.
 
-The first start of a version records the date (FeedLab's settings folder, beta.json, one entry per version):
+The first start of a version records the date (cm-FeedLab's settings folder, beta.json, one entry per version):
 a new release therefore gets its own 30 days. A clock moved back by more than a day counts as expired.
 
-This is a soft limit for test builds: FeedLab is open source, so it is a notice to testers, not a protection.
+This is a soft limit for test builds: cm-FeedLab is open source, so it is a notice to testers, not a protection.
 Set BETA = False to build a normal release.
 """
 from __future__ import annotations

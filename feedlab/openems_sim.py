@@ -1,6 +1,6 @@
 """Full-wave simulation with openEMS (FDTD, free, https://openems.de) — optional "deep analysis".
 
-FeedLab works without openEMS: the fast mode-matching / aperture models give results in seconds.
+cm-FeedLab works without openEMS: the fast mode-matching / aperture models give results in seconds.
 openEMS is an *option* the user chooses for a reference analysis, because an FDTD run takes from
 minutes to hours.
 
@@ -13,7 +13,7 @@ openEMS 'Conical Horn' tutorial (AddRotPoly + AddCircWaveGuidePort TE11 + NF2FF 
 
 and stores everything in `results.json` (format "feedlab-openems-results" v2), which
 `feedlab.deep_analysis` turns into the deep analysis (phase centre, efficiency vs f/D, G/T, ...).
-The script writes `status.json` at every stage, so FeedLab can follow a run in the background,
+The script writes `status.json` at every stage, so cm-FeedLab can follow a run in the background,
 and on Windows it loads the openEMS DLLs from the installation folder by itself.
 
 `make_script(...)` is the original single-run API, kept for compatibility.
@@ -74,13 +74,13 @@ class DeepConfig:
                                           # the time step); 0.2 cell at 100 c/λ = λ/500, 0 = exact lines
     plate: dict = field(default_factory=dict)   # λ/4 matching plate + WR input guide (plate_payload); empty = the
                                           # feed alone, fed by its circular guide (TE11 port)
-    dish: dict = field(default_factory=dict)    # FeedLab cm: feed + prime-focus dish in one model (dish_payload);
+    dish: dict = field(default_factory=dict)    # cm-FeedLab: feed + prime-focus dish in one model (dish_payload);
                                           # empty = the feed alone
     excite_port: int = 1                  # coaxial feed with two probes: the probe that is fed (the other one ends
                                           # on 50 Ω). Two runs (1 and 2) give the whole S matrix and circular polarisation
     sphere_theta: list = field(default_factory=list)   # explicit θ of the sphere (dish: fine around the beam)
     sphere_phi_step: float = 0.0          # φ step of the sphere (0 = sphere_step)
-    antc: dict = field(default_factory=dict)    # FeedLab cm, feed + dish: T antenna and G/T at the working elevation
+    antc: dict = field(default_factory=dict)    # cm-FeedLab, feed + dish: T antenna and G/T at the working elevation
                                           # by the ANTC method of Bill KB2SA, computed by the script (antc_payload)
     openems_root: str = ""                # filled in by openems_local when known
     label: str = ""
@@ -107,7 +107,7 @@ def geometry_payload(geo: FeedGeometry) -> dict:
 
 
 def coax_payload(geo: FeedGeometry) -> dict:
-    """FeedLab cm: coaxial probe input (backshort disc + probe wire(s) + 50 Ω lumped port at the wall), for the
+    """cm-FeedLab: coaxial probe input (backshort disc + probe wire(s) + 50 Ω lumped port at the wall), for the
     openEMS model. Empty when the feed has no coaxial input (then the model is fed by a TE11 guide port)."""
     lau = getattr(geo, "coax", None)
     if lau is None:
@@ -138,7 +138,7 @@ def plate_payload(p) -> dict:
 
 def dish_payload(geo: FeedGeometry, D_mm: float, fD: float, focus_mm: float, struts_n: int = 0,
                  strut_w_mm: float = 0.0, strut_mat: str = "none", strut_angle0: float = 45.0) -> dict:
-    """FeedLab cm: a solid prime-focus paraboloid in front of the feed, for the feed + dish model (Bill KB2SA: the
+    """cm-FeedLab: a solid prime-focus paraboloid in front of the feed, for the feed + dish model (Bill KB2SA: the
     interaction between dish and feed changes gain, S12, axial ratio and pattern, and the feed-alone analysis with
     the dish added afterwards does not see it).
 
@@ -165,7 +165,7 @@ DISH_FF = dict(sphere=True, sphere_step=0.5, sphere_phi_step=2.0, theta_step=0.2
 
 def antc_payload(elev_deg: float, nf_db: float = 0.3, line_loss_db: float = 0.0, rms_mm: float = 0.0,
                  tilt_phi_deg: float = 90.0) -> dict:
-    """FeedLab cm: what the feed + dish script needs to compute T antenna and G/T at the working elevation with the
+    """cm-FeedLab: what the feed + dish script needs to compute T antenna and G/T at the working elevation with the
     ANTC method (M. Macaš, R. Galuščák 2009, used by Bill KB2SA): the sky/ground brightness table against the zenith
     angle, the elevation, the receiver. The script tilts the whole simulated far field to that elevation."""
     from . import noise
@@ -343,15 +343,15 @@ def load_results(path: str | Path) -> dict:
 # The generated script. Only @@CONFIG@@ / @@NAME@@ are substituted; everything else is plain Python
 # that needs numpy + the openEMS/CSXCAD bindings (and h5py, which they use for the NF2FF).
 _TEMPLATE = r'''# -*- coding: utf-8 -*-
-"""FeedLab - openEMS full-wave "deep analysis" of a dish feed. Auto-generated.
+"""cm-FeedLab - openEMS full-wave "deep analysis" of a dish feed. Auto-generated.
 
 Run:      python -u @@NAME@@            (openEMS >= 0.0.36 with its Python bindings)
 Preview:  python @@NAME@@ --preview     (opens the model in AppCSXCAD, no simulation)
 Post:     python @@NAME@@ --post        (only port + far field again from sim_data, after a full run)
 Probe 2:  python @@NAME@@ --port 2      (two probes: feed probe 2 instead of probe 1)
-Elev.:    python @@NAME@@ --elev 20     (feed + dish: T antenna and G/T by ANTC at this elevation, default FeedLab's)
+Elev.:    python @@NAME@@ --elev 20     (feed + dish: T antenna and G/T by ANTC at this elevation, default cm-FeedLab's)
           python @@NAME@@ --antc --elev 20   (only ANTC again from results.json, no simulation)
-Output:   results.json (load it in FeedLab, tab "Full-wave openEMS"), status.json, sim_data/
+Output:   results.json (load it in cm-FeedLab, tab "Full-wave openEMS"), status.json, sim_data/
 """
 import os, sys, json, time, traceback
 
@@ -366,7 +366,7 @@ def status(stage, **kw):
     d = dict(stage=stage, time=time.time(), elapsed=time.time() - T_START, pid=os.getpid())
     d.update(kw)
     tmp = os.path.join(HERE, "status.json.tmp")
-    # Windows: the replace fails while FeedLab is reading status.json -> retry; a progress file must
+    # Windows: the replace fails while cm-FeedLab is reading status.json -> retry; a progress file must
     # never stop the simulation
     for i in range(40):
         try:
@@ -439,7 +439,7 @@ def build(sim_path):
     # optional λ/4 matching plate (z from -T_PL to 0, feed base at z = 0) and WR guide behind it (z < -T_PL):
     # broad wall along y, so TE10 is polarised along x like the feed's TE11
     PL = C.get("plate") or {}
-    # FeedLab cm: coaxial input. The input guide is closed at z = 0 .. BS_T by the backshort disc; probe 1 lies on
+    # cm-FeedLab: coaxial input. The input guide is closed at z = 0 .. BS_T by the backshort disc; probe 1 lies on
     # the +x axis (TE11 polarised along x), probe 2 (dual/CP) on the +y axis, each fed through the wall by a 50 Ω
     # lumped port across the coaxial aperture. The model is always full (see effective_symmetry)
     CX = G.get("coax") or {}
@@ -463,7 +463,7 @@ def build(sim_path):
         xy_pl = [0.5 * WA, 0.5 * WB, 0.5 * WA + w_in, 0.5 * WB + w_in, 0.5 * float(PL["a"]), 0.5 * float(PL["b"]),
                  0.5 * float(PL["outer"])] + ([0.5 * float(PL["circ_diam"])] if T_PL - T_AP > 1e-6 else [])
         z_pl = [-T_PL, -(T_PL - T_AP), -T_PL - FL_T]
-    # FeedLab cm: feed + dish. A solid paraboloid (thickness 2 air cells, so the staircase never leaks) in front of
+    # cm-FeedLab: feed + dish. A solid paraboloid (thickness 2 air cells, so the staircase never leaks) in front of
     # the feed, its focus at DSH["z_focus"]; the air mesh runs out to the rim and up to the vertex. The main beam points
     # to -z (theta = 180 deg in the far field of this script)
     DSH = C.get("dish") or {}

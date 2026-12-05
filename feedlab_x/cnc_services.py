@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
-"""Online CNC machining services suggested next to the cost estimate (links only: FeedLab sends nothing).
+"""Online CNC machining services suggested next to the cost estimate (links only: cm-FeedLab sends nothing).
 
 Every service takes a STEP file and computes the price online at the upload (only online services: Ivan,
 2026-12-04). List checked on 2026-12-04; the sites change: update it when a link dies.

@@ -1,4 +1,4 @@
-"""Waveguide helpers: cutoff, guide wavelength, standard sizes (FeedLab cm: 1.2-9.5 GHz)."""
+"""Waveguide helpers: cutoff, guide wavelength, standard sizes (cm-FeedLab: 1.2-9.5 GHz)."""
 from __future__ import annotations
 
 import math
@@ -66,7 +66,7 @@ RECT_WG = {w.name: w for w in [
 ]}
 
 # Amateur microwave bands commonly used (narrowband segments), GHz
-# FeedLab cm: design frequencies of the EME segments on 23, 13, 9 and 6 cm (PIANO_LSC.md). 13 cm has two:
+# cm-FeedLab: design frequencies of the EME segments on 23, 13, 9 and 6 cm (PIANO_LSC.md). 13 cm has two:
 # 2320 MHz (most of Europe) and 2304 MHz (USA and some European countries). 3 cm (X band, 10368 MHz) came from
 # FeedLab (Ivan, 2026-12-05): choosing it runs FeedLab 1.1.0 itself (package feedlab_x, see feedlab_main.py)
 HAM_BANDS_GHZ = {
@@ -83,7 +83,7 @@ X_BAND_LABEL = next(k for k, v in BAND_LABELS.items() if v > F_MAX_GHZ)
 
 
 def is_x_band(f_ghz) -> bool:
-    """True on 3 cm: FeedLab cm shows FeedLab 1.1.0 (WR-90/WR-75, λ/4 plate, mounting, CNC options)."""
+    """True on 3 cm: cm-FeedLab shows FeedLab 1.1.0 (WR-90/WR-75, λ/4 plate, mounting, CNC options)."""
     return bool(f_ghz) and f_ghz > F_MAX_GHZ + 1e-9
 
 

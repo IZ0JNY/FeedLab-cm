@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
-"""Coaxial probe launcher for the circular input guide of the low-band feeds (FeedLab cm, 1.2-6 GHz).
+"""Coaxial probe launcher for the circular input guide of the low-band feeds (cm-FeedLab, 1.2-6 GHz).
 
 On 23/13/9/6 cm the feed is not screwed to a WR flange: a coaxial connector (N or SMA) on the wall of the
 circular guide carries a probe (a rod along a diameter) and the back of the guide is closed by a flat plate

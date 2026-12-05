@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
-"""Project outputs of FeedLab: PDF documents (simulations, feed, dish, plate, feed + plate, data table, openEMS,
+"""Project outputs of cm-FeedLab: PDF documents (simulations, feed, dish, plate, feed + plate, data table, openEMS,
 complete report) built from the project dictionary (feedlab.project), plus CSV and ZIP."""
 from __future__ import annotations
 
@@ -31,11 +31,11 @@ def _fig():
 
 def _header(fig, proj, title):
     i = proj["inputs"]
-    fig.text(0.06, 0.965, "FeedLab — " + _tr(title), fontsize=13, weight="bold")
+    fig.text(0.06, 0.965, "cm-FeedLab — " + _tr(title), fontsize=13, weight="bold")
     fig.text(0.06, 0.945, f"{short_title(i.get('feed_name', ''), i.get('f_ghz'))} · "
              f"{_tr('parabola')} {i['dish']['kind']} D {i['dish']['D_mm']:.0f} mm f/D {i['dish']['fD']:.3f} · "
              f"{_tr(i.get('material') or '')}", fontsize=8, color="0.3")
-    fig.text(0.06, 0.02, f"FeedLab {proj.get('app_version', '')} · {proj.get('created_utc', '')} UTC · © Ivan De Cesaris IZ0JNY",
+    fig.text(0.06, 0.02, f"cm-FeedLab {proj.get('app_version', '')} · {proj.get('created_utc', '')} UTC · © Ivan De Cesaris IZ0JNY",
              fontsize=6.5, color="0.45")
 
 
@@ -334,7 +334,7 @@ def _cover(pdf, proj):
     i = proj["inputs"]
     r = proj.get("results") or {}
     fig = _fig()
-    fig.text(0.5, 0.80, "FeedLab cm", ha="center", fontsize=30, weight="bold", color="#12324f")
+    fig.text(0.5, 0.80, "cm-FeedLab", ha="center", fontsize=30, weight="bold", color="#12324f")
     fig.text(0.5, 0.75, _tr("Report di progetto"), ha="center", fontsize=18)
     fig.text(0.5, 0.68, short_title(i.get("feed_name", ""), i.get("f_ghz")), ha="center", fontsize=14)
     fig.text(0.5, 0.645, f"{i.get('f_ghz', 0):.3f} GHz · {_tr(i.get('material') or '')}", ha="center", fontsize=11)
@@ -343,7 +343,7 @@ def _cover(pdf, proj):
     if r.get("gain_dbi") is not None:
         fig.text(0.5, 0.54, f"G {r['gain_dbi']:.2f} dBi · G/T {r['g_over_t']:.2f} dB/K · η {100 * r['eta']:.1f} % · "
                  f"{_tr('taper al bordo')} {r['edge_taper_db']:.1f} dB", ha="center", fontsize=10)
-    fig.text(0.5, 0.20, f"FeedLab {proj.get('app_version', '')} · {proj.get('created_utc', '')} UTC", ha="center", fontsize=9, color="0.4")
+    fig.text(0.5, 0.20, f"cm-FeedLab {proj.get('app_version', '')} · {proj.get('created_utc', '')} UTC", ha="center", fontsize=9, color="0.4")
     fig.text(0.5, 0.17, "© Ivan De Cesaris IZ0JNY · GPL-3.0-or-later", ha="center", fontsize=9, color="0.4")
     pdf.savefig(fig)
 
@@ -419,7 +419,7 @@ def full_pdf(proj, S, geo, work: Path) -> bytes:
                                               proj["inputs"].get("material") or "", None)).read_bytes())
     except Exception:
         pass
-    # FeedLab cm: no λ/4 plate and no WR mounting (coaxial input, its holes are in the feed drawing)
+    # cm-FeedLab: no λ/4 plate and no WR mounting (coaxial input, its holes are in the feed drawing)
     parts += [openems_pdf(proj), data_pdf(proj)]
     return _merge(parts)
 

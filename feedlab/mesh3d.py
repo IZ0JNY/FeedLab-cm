@@ -3,7 +3,7 @@
 """A small piece of dish mesh in 3D, at the real dimensions the user typed, with the dimensions A, B, d marked
 as in the input fields (Ivan, 5/12/2026: «così capiscono quali dimensioni devono cambiare»; «qualche maglia»).
 
-Only Mesh3d and line traces: go.Surface and go.Cone drew nothing in FeedLab's Windows window (see app._grid_mesh).
+Only Mesh3d and line traces: go.Surface and go.Cone drew nothing in cm-FeedLab's Windows window (see app._grid_mesh).
 """
 from __future__ import annotations
 

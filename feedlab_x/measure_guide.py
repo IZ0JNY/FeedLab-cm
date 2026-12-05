@@ -20,7 +20,7 @@ GUIDE = {
 1. Calibra (Open, Short, Load) **al piano della flangia**, cioè alla fine del cavo e dell'adattatore: in guida
    servono un corto (una piastra piana) e un carico adattato in guida.
 2. Se puoi calibrare solo al connettore del cavo, misura a parte la perdita di cavo + adattatore (in sola
-   andata) e inseriscila nel campo *Perdita di cavo e adattatore*: FeedLab corregge la misura di 2× quel valore.
+   andata) e inseriscila nel campo *Perdita di cavo e adattatore*: cm-FeedLab corregge la misura di 2× quel valore.
 3. Con il metodo scalare: misura prima la potenza riflessa con il corto sulla flangia (0 dB di riferimento),
    poi con il feed. La differenza, in dB, è S11.
 
@@ -28,7 +28,7 @@ GUIDE = {
 1. Monta il feed sull'adattatore e stringi tutte le viti: una fessura di pochi centesimi sposta la risonanza.
 2. Punta la bocca del feed verso il cielo o verso un assorbitore, con niente davanti per almeno 1 m (mani, tavolo,
    soffitto metallico): ciò che sta davanti riflette e rientra nel feed.
-3. Imposta la banda di FeedLab (f0 ± 5-10 %) con almeno 201 punti e una media di 4-8 letture.
+3. Imposta la banda di cm-FeedLab (f0 ± 5-10 %) con almeno 201 punti e una media di 4-8 letture.
 4. Salva il file **Touchstone .s1p** (o un CSV con frequenza e S11 in dB) e caricalo qui sotto.
 5. Ripeti dopo aver tolto e rimontato il feed: se le due curve differiscono di più di 1-2 dB il problema è
    meccanico (giunzione, viti), non il progetto.
@@ -46,7 +46,7 @@ GUIDE = {
 1. Calibrate (Open, Short, Load) **at the flange plane**, i.e. at the end of the cable and adapter: in waveguide
    you need a short (a flat plate) and a matched waveguide load.
 2. If you can only calibrate at the cable connector, measure the loss of cable + adapter (one way) separately and
-   enter it in *Cable and adapter loss*: FeedLab corrects the measurement by twice that value.
+   enter it in *Cable and adapter loss*: cm-FeedLab corrects the measurement by twice that value.
 3. With the scalar method: first measure the reflected power with the short on the flange (0 dB reference), then
    with the feed. The difference, in dB, is S11.
 
@@ -54,7 +54,7 @@ GUIDE = {
 1. Mount the feed on the adapter and tighten every screw: a gap of a few hundredths of a mm moves the resonance.
 2. Point the mouth of the feed at the sky or at an absorber, with nothing in front of it for at least 1 m (hands,
    table, metal ceiling): whatever is in front reflects back into the feed.
-3. Set FeedLab's band (f0 ± 5-10 %) with at least 201 points and an average of 4-8 readings.
+3. Set cm-FeedLab's band (f0 ± 5-10 %) with at least 201 points and an average of 4-8 readings.
 4. Save the **Touchstone .s1p** file (or a CSV with frequency and S11 in dB) and load it below.
 5. Repeat after removing and remounting the feed: if the two curves differ by more than 1-2 dB the problem is
    mechanical (joint, screws), not the design.
@@ -86,7 +86,7 @@ GUIDE = {
    sorgente sia il feed attorno al loro asse (polarizzazione orizzontale) e ripeti la stessa rotazione.
 3. Misura da −90° a +90° (meglio fino a ±180°): il rumore di fondo deve stare almeno 30 dB sotto il massimo.
 4. Scrivi una tabella **angolo; livello E; livello H** (in dB, dBm o dBFS: contano solo le differenze), una riga
-   per angolo, e incollala qui sotto. FeedLab normalizza al massimo e corregge lo zero del rotore.
+   per angolo, e incollala qui sotto. cm-FeedLab normalizza al massimo e corregge lo zero del rotore.
 """,
         "en": """
 **What you need**
@@ -112,7 +112,7 @@ GUIDE = {
    90° around their axis (horizontal polarisation) and repeat the same rotation.
 3. Measure from −90° to +90° (better up to ±180°): the noise floor must be at least 30 dB below the maximum.
 4. Write a table **angle; E level; H level** (in dB, dBm or dBFS: only differences matter), one line per angle,
-   and paste it below. FeedLab normalises it to the maximum and corrects the zero of the rotator.
+   and paste it below. cm-FeedLab normalises it to the maximum and corrects the zero of the rotator.
 """,
     },
     "noise": {
@@ -134,7 +134,7 @@ GUIDE = {
 **Sun noise**
 1. Con la stessa elevazione, punta il Sole e cerca il massimo con piccoli spostamenti in azimut ed elevazione.
 2. Y = P_Sole − P_cielo (dB), letto subito dopo il cielo freddo.
-3. Il flusso solare del giorno, alla tua frequenza o a 8.8 e 15.4 GHz (FeedLab interpola), è pubblicato dalle
+3. Il flusso solare del giorno, alla tua frequenza o a 8.8 e 15.4 GHz (cm-FeedLab interpola), è pubblicato dalle
    stazioni RSTN (Learmonth, San Vito, Sagamore Hill, Palehua): usa il valore di mezzogiorno più vicino all'ora
    della misura. Il flusso a 10.7 cm (2.8 GHz) non va bene alle microonde.
 4. Ripeti in giorni diversi: uno scarto stabile indica la stazione, uno che cambia indica il Sole.
@@ -157,7 +157,7 @@ GUIDE = {
 **Sun noise**
 1. At the same elevation, point at the Sun and look for the maximum with small moves in azimuth and elevation.
 2. Y = P_sun − P_sky (dB), read right after the cold sky.
-3. The solar flux of the day, at your frequency or at 8.8 and 15.4 GHz (FeedLab interpolates), is published by the
+3. The solar flux of the day, at your frequency or at 8.8 and 15.4 GHz (cm-FeedLab interpolates), is published by the
    RSTN stations (Learmonth, San Vito, Sagamore Hill, Palehua): use the noon value closest to the time of the
    measurement. The 10.7 cm (2.8 GHz) flux is not right at microwaves.
 4. Repeat on different days: a steady difference points to the station, one that changes points to the Sun.

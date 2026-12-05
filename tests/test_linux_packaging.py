@@ -17,13 +17,13 @@ def test_build_script_and_package_files():
 def test_release_has_windows_and_linux():
     wf = (ROOT / ".github" / "workflows" / "windows.yml").read_text()
     assert "linux/build.sh" in wf and "needs: [build, linux]" in wf
-    assert "FeedLab-cm-*-x86_64.AppImage" in wf and "FeedLab-cm-Setup-*.exe" in wf
+    assert "cm-FeedLab-*-x86_64.AppImage" in wf and "cm-FeedLab-Setup-*.exe" in wf
     assert "amd64.deb" not in wf and "--no-deb" in wf             # Ivan (0.4.30): AppImage + Windows only
     assert "gh release upload" in wf                            # adds missing files, never overwrites
 
 
 def test_lives_next_to_feedlab():
-    """FeedLab cm and FeedLab on the same PC: own package, launcher, install folder and AppImage name."""
+    """cm-FeedLab and FeedLab on the same PC: own package, launcher, install folder and AppImage name."""
     build = (ROOT / "linux" / "build.sh").read_text(encoding="utf-8")
-    assert "/opt/feedlab-cm" in build and 'NAME="FeedLab-cm-' in build
+    assert "/opt/feedlab-cm" in build and 'NAME="cm-FeedLab-' in build
     assert "opt/feedlab\"" not in build and "/opt/feedlab/" not in build

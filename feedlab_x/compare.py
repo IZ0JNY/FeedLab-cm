@@ -2,9 +2,9 @@
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
 """Side-by-side comparison of FeedLab project files (.feedlab.json).
 
-Nothing is recomputed: the project file already holds what FeedLab computed (gain, G/T, efficiency and its
+Nothing is recomputed: the project file already holds what cm-FeedLab computed (gain, G/T, efficiency and its
 factors, edge taper, T antenna, S11, phase centre, E/H pattern and, when present, the S11 sweep). So projects
-made with other FeedLab versions, at other f/D or on another PC can be put next to each other.
+made with other cm-FeedLab versions, at other f/D or on another PC can be put next to each other.
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def entry(data: dict | str | bytes, name: str = "") -> Entry:
     """Entry from a project dictionary or the text of a project file (ValueError if it is not one)."""
     p = _project.load(data) if isinstance(data, (str, bytes)) else data
     if p.get("format") != _project.FORMAT:
-        raise ValueError("non è un file di progetto FeedLab")
+        raise ValueError("non è un file di progetto cm-FeedLab")
     i = p.get("inputs") or {}
     if not name:
         f = i.get("f_ghz")
@@ -104,7 +104,7 @@ def table(entries: list[Entry]) -> tuple[list[str], list[list[str]], list[list[i
     info("Parabola", [f"{'offset' if e.dish.get('kind') == 'offset' else 'prime focus'} · D {e.dish.get('D_mm', 0):.0f} mm · "
                       f"f/D {e.dish.get('fD', 0):.3f}" if e.dish else "–" for e in entries])
     info("Materiale", [str(e.inputs.get("material") or "–") for e in entries])
-    info("Fonte dei risultati", [str(e.results.get("source") or "FeedLab") for e in entries])
+    info("Fonte dei risultati", [str(e.results.get("source") or "cm-FeedLab") for e in entries])
     for key, label, unit, scale, fmt, better in ROWS:
         vals = [_num(e.results.get(key)) for e in entries]
         if all(v is None for v in vals):
