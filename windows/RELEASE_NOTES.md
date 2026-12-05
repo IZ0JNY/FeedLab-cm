@@ -9,6 +9,7 @@
 - **Banda dei 3 cm (10368 MHz)**: scegliendola il programma **diventa FeedLab 1.1.0**, con le sue schede e i suoi 10 feed, solo per i 10 GHz. Il feed esce in guida **WR-90 o WR-75** (niente N né SMA), con piastrina λ/4, montaggio (viti M4 per WR-90, M3 per WR-75), file per la CNC, stima dei costi e officine CNC. Tornando a 23–6 cm riparte l'interfaccia di sempre.
 - **Frequenza del progetto bloccata**: scelto il feed, un cambio di banda nella barra laterale viene rifiutato con un avviso; «🧭 Ricomincia dalla procedura guidata» passa alla nuova frequenza e riparte dalla procedura. Senza feed scelto, cambiando banda si va alla Procedura guidata.
 - La scheda **Ingresso coassiale** ha come icona un connettore SMA.
+- Il nome **LSCX** viene dalle bande IEEE L, S, C e X (scritto nella barra laterale e nei Credits).
 
 Dalla 0.3.1 / From 0.3.1:
 - **OM6AA migliorato**: sonda ottimizzata con openEMS, adattamento in banda da −11,8 a −18,4 dB (±2,5 %). **OK1DFC**: sonda a 41,8 mm dal fondo, lunga 42,5 mm (−21 dB in banda).
@@ -39,6 +40,7 @@ Dalla 0.3.1 / From 0.3.1:
 - **3 cm band (10368 MHz)**: choosing it turns the program into **FeedLab 1.1.0**, with its tabs and its 10 feeds, for 10 GHz only. The feed output is a **WR-90 or WR-75** waveguide (no N or SMA), with the λ/4 plate, mounting (M4 screws for WR-90, M3 for WR-75), CNC files, cost estimate and CNC workshops. Going back to 23–6 cm brings back the usual interface.
 - **Project frequency locked**: once the feed is chosen, a band change in the sidebar is refused with a warning; «🧭 Start again from the guided procedure» moves to the new frequency and starts the procedure again. With no feed chosen, a band change goes to the Guided procedure.
 - The **Coaxial input** tab now has an SMA connector as its icon.
+- The name **LSCX** comes from the IEEE L, S, C and X bands (shown in the sidebar and in the Credits).
 
 From 0.3.1:
 - **Better OM6AA**: probe optimised with openEMS, in-band match from −11.8 to −18.4 dB (±2.5 %). **OK1DFC**: probe 41.8 mm from the back, 42.5 mm long (−21 dB in band).
