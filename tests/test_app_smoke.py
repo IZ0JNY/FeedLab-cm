@@ -335,7 +335,8 @@ def test_project_outputs_saved_to_output_folder(isolated, monkeypatch):
 def test_band_change_after_opening_a_project_redesigns_the_feed(isolated, monkeypatch):
     """A 23 cm project opened, then 6 cm chosen: the 23 cm dimensions must not stay with the new frequency
     (Ivan: you could not tell whether the dimensions came from the project or from the band). The sidebar says
-    where the dimensions come from, and after the band change that they were recomputed."""
+    where the dimensions come from, and after the band change that the project was closed and the guided
+    procedure starts again."""
     from feedlab import geometry, wizard
     at = AppTest.from_file(str(ROOT / "feedlab_main.py"), default_timeout=600)
     at.run()
@@ -351,7 +352,9 @@ def test_band_change_after_opening_a_project_redesigns_the_feed(isolated, monkey
     ss = at.session_state
     assert ss["f_ghz"] == 5.76 and ss["overrides"] == {} and not ss["wall"]
     assert not any("Quote dal progetto aperto" in i.value for i in at.info)
-    assert any("progetto scaricato, quote ricalcolate per 5.76 GHz" in w.value for w in at.warning)
+    assert ss["feed_kind"] is None                   # a new band starts again from the guided procedure
+    assert any("progetto chiuso, si riparte dalla Procedura guidata" in w.value and "a 5.76 GHz" in w.value
+               for w in at.warning)
 
 
 def test_project_from_feedlab_out_of_band_is_refused(isolated, monkeypatch):
