@@ -28,7 +28,7 @@ def draw(size: int, moon: bool = False, lsc: bool = False) -> bytes:
     outer = np.c_[x, 0.5 + y]
     inner = np.c_[x + 0.05 + 0.08 * (1 - (y / 0.38) ** 2), 0.5 + y][::-1]
     ax.add_patch(Polygon(np.vstack([outer, inner]), closed=True, fc="#e8eef4", ec="none"))
-    lw = max(0.8, size / 90)
+    lw = max(0.8, min(size, 256) / 90)          # points; capped so big PNGs keep thin arms
     xf = 0.70                                   # focus
     for yy in (0.38, -0.38):
         ax.plot([0.16 + 1.25 * yy ** 2 + 0.03, xf + 0.08], [0.5 + yy * 0.97, 0.5], color="#7f95ab", lw=lw)
