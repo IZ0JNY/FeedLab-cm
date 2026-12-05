@@ -40,7 +40,7 @@ st = i18n.wrap(_st)
 
 from feedlab import (app_openems, cad, dishes, drawing, efficiency, explore, materials, plate, geometry, modematch, noise, openems_local, openems_sim, patterns, tolerance,
                      reflector, wizard)
-from feedlab.waveguide import F_MAX_GHZ, F_MIN_GHZ, HAM_BANDS_GHZ, wavelength_mm
+from feedlab.waveguide import BAND_LABELS, F_MAX_GHZ, F_MIN_GHZ, HAM_BANDS_GHZ, OTHER_FREQ, wavelength_mm
 
 S = st.session_state
 
@@ -53,7 +53,7 @@ def _fragment(fn):
 if "lang" not in S:
     S.lang = i18n.default_lang()
 i18n.set_lang(S.lang)
-st.set_page_config(page_title="FeedLab LSC — feed per parabole a 23, 13, 9 e 6 cm", page_icon="📡", layout="wide")
+st.set_page_config(page_title="FeedLab LSCX — feed per parabole a 23, 13, 9, 6 e 3 cm", page_icon="📡", layout="wide")
 from feedlab import beta as _beta
 _bst = _beta.status()
 if _bst["expiry"]:                                 # 30-day test builds only (off since 0.4.15)
@@ -869,9 +869,9 @@ def _diag_dialog():
 
 
 with st.sidebar:
-    st.title(f"📡 FeedLab LSC {feedlab.__version__}")
-    st.subheader("Progettazione di feed per parabole a 23, 13, 9 e 6 cm")
-    st.caption("1,2–9,5 GHz · Software progettato da Ivan IZ0JNY")
+    st.title(f"📡 FeedLab LSCX {feedlab.__version__}")
+    st.subheader("Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm")
+    st.caption("Bande L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY")
     _bands = list(BANDS) + ["Altra frequenza…"]
     band = st.selectbox("Banda", _bands, index=None, placeholder="Seleziona frequenza", key="band_sel")
     if band is None:
@@ -881,7 +881,7 @@ with st.sidebar:
         S.f_ghz = st.number_input("Frequenza (MHz)", F_MIN_GHZ * 1000, F_MAX_GHZ * 1000,
                                   float(S.get("f_other_mhz") or 1296.0), 1.0, format="%.1f", key="f_other_mhz",
                                   help="qualsiasi frequenza da 1200 a 9500 MHz, anche fuori dalle bande "
-                                       "(es. 8400 MHz)") / 1000.0
+                                       "(es. 8400 MHz). La banda 3 cm è nell'elenco") / 1000.0
     else:
         S.f_ghz = BANDS[band]
     _of = S.get("overrides_f")
@@ -942,7 +942,7 @@ with st.sidebar:
     geometry.MOUNT.clear()                           # nothing of a previous design's drilling may survive
     geometry.MOUNT.update({"wg": None, "system": "metric", "pol": "V", "plate_screw": None, "plate_t": None},
                           **(S.get("mount_cfg") or {}))
-    # FeedLab LSC: coaxial probe input, chosen in the «Ingresso coassiale» tab (connector N/SMA, 1 or 2 probes)
+    # FeedLab LSCX: coaxial probe input, chosen in the «Ingresso coassiale» tab (connector N/SMA, 1 or 2 probes)
     if S.get("coax_flange") == "custom":
         from feedlab.probe import CUSTOM_KEYS as _ck
         S["coax_custom"] = {k: S[f"coax_cu_{k}"] for k in _ck
@@ -961,8 +961,8 @@ with st.sidebar:
     # rectangular waveguide the feed is screwed to (through the λ/4 plate): the usual ones for the band
     # (10 GHz WR-90 or WR-75, 24 GHz WR-42, 47 GHz WR-22 or WR-19 …). It drives the matching plate, the flange
     # drilling and the square base.
-    # FeedLab LSC: coaxial output only (Ivan), also on the free frequencies up to 9.5 GHz where WR-90/WR-112 exist
-    _wgs = _sug(S.f_ghz) if S.f_ghz and S.f_ghz > F_MAX_GHZ + 1e-9 else []
+    # FeedLab LSCX: coaxial output only on 23-6 cm (Ivan), also where WR-90/WR-112 exist (3 cm is FeedLab 1.1.0)
+    _wgs = []
     _round = bool(_wgs) and all(_fl.FLANGES.get(w) is not None and _fl.FLANGES[w].shape == "round" for w in _wgs)
     if _round:                                    # from 47 GHz: round MIL flanges (UG-383/385/387)
         _wr_label = "Guida d'onda, flangia rotonda"
@@ -1004,7 +1004,7 @@ with st.sidebar:
             st.caption(_T("Flangia {wg} rotonda ({name}): base del feed circolare", wg=_wr, name=_fl_wr.name))
     _bt = S.get("base_t")                            # set in the Feed design tab (spessore della base)
     geometry.BASE.update({"shape": _shape, "wg": _bwg, "thickness": _bt})
-    S["outer_mode"], S["outer_fillet"] = "wall", 0.0     # FeedLab LSC: no CNC outer profile (sheet and tubes)
+    S["outer_mode"], S["outer_fillet"] = "wall", 0.0     # FeedLab LSCX: no CNC outer profile (sheet and tubes)
     geometry.OUTER_PROFILE.update(mode="wall", fillet=0.0)
     _outer = (S.get("outer_mode", "wall"), S.get("outer_fillet"))
     if S.get("base_prev") != (_shape, _bwg, _bt, _outer):                      # stale drawings/models
@@ -1289,7 +1289,7 @@ with tabs[0]:
     st.header("Scegli il feed migliore per la tua parabola")
     c1, c2, c3 = st.columns(3)
     with c1:
-        # FeedLab LSC (Ivan): no catalogue, the user describes the dish; values not given start from typical ones
+        # FeedLab LSCX (Ivan): no catalogue, the user describes the dish; values not given start from typical ones
         _dd = wizard.dish_defaults(S.f_ghz)
         _bt = f"{S.f_ghz:g}" if S.f_ghz else "0"   # dish fields are per band: a band change starts from that band's typical dish
 
@@ -1361,7 +1361,7 @@ with tabs[0]:
         _blk = st.number_input("Ø ostacolo centrale (mm)", min_value=0.0, max_value=5000.0, value=None, step=1.0,
                                key=f"dish_blk_{_bt}", placeholder=i18n.tr("vuoto = ingombro del feed"),
                                help="feed, supporto o sottoriflettore davanti alla parabola; vuoto = l'ingombro del "
-                                    "feed calcolato da FeedLab LSC")
+                                    "feed calcolato da FeedLab LSCX")
         if dish is not None:
             dish.surface, dish.rms_mm, dish.block_mm = _surf, float(_rms), _blk
             if _surf == "mesh":
@@ -1518,7 +1518,7 @@ with tabs[1], contextlib.suppress(_Skip):
         S.feed_kind = _kind
         st.rerun()
     _need()
-    # FeedLab LSC: no CNC outer-profile options (sheet metal and tubes: constant wall)
+    # FeedLab LSCX: no CNC outer-profile options (sheet metal and tubes: constant wall)
     S["outer_mode"], S["outer_fillet"] = "wall", 0.0
     geometry.OUTER_PROFILE.update(mode=S.get("outer_mode", "wall"), fillet=float(S.get("outer_fillet") or 0.0))
     geo = current_geometry()
@@ -1805,7 +1805,7 @@ def _sim_export_section(geo, fname):
     cells = c[1].select_slider("Celle per λ", openems_sim.CELL_PRESETS, openems_sim.suggested_cells(S.f_ghz),
                                key=f"simx_cells_{S.f_ghz:g}", help=app_openems._cells_help(S.f_ghz))
     nff = c[2].select_slider("Frequenze del lobo", [1, 3, 5, 7], 3, key="simx_nff")
-    pl_cfg = {}       # FeedLab LSC: coaxial output only, no λ/4 plate nor WR guide (Ivan, 2026-12-05)
+    pl_cfg = {}       # FeedLab LSCX: coaxial output only, no λ/4 plate nor WR guide (Ivan, 2026-12-05)
     dish_pay = app_openems.dish_option(S, geo, S.dish, key="simx_dish", default=True)[0] if getattr(geo, "coax", None) is not None else {}
     _est = openems_sim.mesh_estimate(geo, openems_sim.DeepConfig(f_lo=S.f_ghz * (1 - bw / 100), f_hi=S.f_ghz * (1 + bw / 100),
                                                               cells_per_lambda=int(cells), plate=dict(pl_cfg),
@@ -1814,7 +1814,7 @@ def _sim_export_section(geo, fname):
                   "(feed a {c} celle/λ, aria graduata a 20 celle/λ).", m=_est["cells"] / 1e6, r=_est["ram_mb"] / 1024,
                   t=app_openems._fmt_time(_est["time_min"] * 60), c=int(cells)))
     _antc, _sfx = {}, ""
-    if dish_pay:          # FeedLab LSC: the scripts give T antenna and G/T at the working elevation (ANTC, Bill KB2SA)
+    if dish_pay:          # FeedLab LSCX: the scripts give T antenna and G/T at the working elevation (ANTC, Bill KB2SA)
         from feedlab import elevation as _elev
         _sc = app_openems.elevation_scenario(S, S.dish)
         _antc = openems_sim.antc_payload(_elev.get(S), _sc["nf_db"], _sc["line_loss_db"], _sc["rms_mm"])
@@ -2380,7 +2380,7 @@ def _production_check(plv, gfeed, system):
 
 
 def _quote_section(geo):
-    """FeedLab LSC: indicative cost of the feed (tube + laser-cut sheet + rolling + joints, from the geometry), the
+    """FeedLab LSCX: indicative cost of the feed (tube + laser-cut sheet + rolling + joints, from the geometry), the
     package for a real quote (STEP, DXF of the sheet blanks, parts list) and the online workshops to send it to.
     Nothing is uploaded by FeedLab (Ivan, 2026-12-05: «una lista di officine come su FeedLab e stima dei prezzi»;
     «molte sono lamiere tagliate come i setti»)."""
@@ -2770,7 +2770,7 @@ with tabs[6], contextlib.suppress(_Skip):
     geo = current_geometry()
     st.caption("Il feed si alimenta con una sonda coassiale: un connettore N o SMA avvitato sulla parete della guida "
                "d'ingresso, con il pin (o un tondino saldato al pin) che entra nella guida. Il fondo della guida è "
-               "chiuso da una piastra piana (backshort). FeedLab LSC calcola dove fare i fori e li mette nel modello "
+               "chiuso da una piastra piana (backshort). FeedLab LSCX calcola dove fare i fori e li mette nel modello "
                "3D, nello STEP/STL e nel disegno PDF.")
     k1, k2 = st.columns(2)
     _cons = list(_probe.CONNECTORS)
@@ -3287,7 +3287,7 @@ with tabs[10], contextlib.suppress(_Skip):
     _need()
     _measure_tab(current_geometry(), S.dish or wizard.dish_from_prime(600, 0.6), S.f_ghz)
 
-# ---------------------------------------------------------------- septum feeds (FeedLab LSC, phase 2)
+# ---------------------------------------------------------------- septum feeds (FeedLab LSCX, phase 2)
 with tabs[11]:
     from feedlab import app_septum
     app_septum.render(S)

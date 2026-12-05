@@ -257,7 +257,7 @@ def _seed_widgets(S) -> None:
 
 
 class ProjectRefused(ValueError):
-    """A project file that FeedLab LSC cannot open; message() says why, in the interface language."""
+    """A project file that FeedLab LSCX cannot open; message() says why, in the interface language."""
 
     def message(self, lang: str | None = None) -> str:       # pragma: no cover - overridden
         return str(self)
@@ -272,8 +272,8 @@ class OutOfBandError(ProjectRefused):
 
     def message(self, lang: str | None = None) -> str:
         from .waveguide import F_MAX_GHZ, F_MIN_GHZ
-        return i18n.tr("Questo progetto è a {f:g} GHz, fuori dalle bande di FeedLab LSC ({a:g}–{b:g} GHz): è un "
-                       "progetto di FeedLab, aprilo con FeedLab.", lang).format(f=self.f_ghz, a=F_MIN_GHZ, b=F_MAX_GHZ)
+        return i18n.tr("Questo progetto è a {f:g} GHz, fuori dalle bande di FeedLab LSCX ({a:g}–{b:g} GHz): è un "
+                       "progetto di FeedLab. Un progetto a 10 GHz si apre scegliendo prima la banda 3 cm.", lang).format(f=self.f_ghz, a=F_MIN_GHZ, b=F_MAX_GHZ)
 
 
 def band_check(f_ghz) -> None:
@@ -284,7 +284,7 @@ def band_check(f_ghz) -> None:
 
 
 class RetiredFeedError(ProjectRefused):
-    """Project file made with a feed type that is not in FeedLab LSC's list (geometry.RETIRED_FEED_TYPES)."""
+    """Project file made with a feed type that is not in FeedLab LSCX's list (geometry.RETIRED_FEED_TYPES)."""
 
     def __init__(self, kind: str):
         from .geometry import RETIRED_FEED_TYPES
@@ -292,7 +292,7 @@ class RetiredFeedError(ProjectRefused):
         super().__init__(self.message())
 
     def message(self, lang: str | None = None) -> str:
-        return i18n.tr("Il feed «{name}» non è nella lista dei feed di FeedLab LSC: questo progetto non si può "
+        return i18n.tr("Il feed «{name}» non è nella lista dei feed di FeedLab LSCX: questo progetto non si può "
                        "aprire. Scegli un altro feed nella scheda Progetto feed.", lang).format(name=i18n.tr(self.name, lang))
 
 

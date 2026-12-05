@@ -6,7 +6,7 @@ import json
 import urllib.parse
 import urllib.request
 
-REPO = "IZ0JNY/FeedLab-LSC"
+REPO = "IZ0JNY/FeedLab-LSCX"
 BRANCH = "main"
 FOLDER = "projects"
 PAGE = f"https://github.com/{REPO}/tree/{BRANCH}/{FOLDER}"

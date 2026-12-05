@@ -1,4 +1,4 @@
-"""FeedLab LSC (23/13/9/6 cm): bands, sheet wall, coaxial probe input with the connector holes, custom dish with
+"""FeedLab LSCX (23/13/9/6 cm): bands, sheet wall, coaxial probe input with the connector holes, custom dish with
 wire mesh."""
 import math
 
@@ -11,7 +11,7 @@ BANDS = [1.296, 2.32, 2.304, 3.4, 5.76]
 
 
 def test_bands_and_free_range():
-    assert sorted(HAM_BANDS_GHZ.values()) == sorted(BANDS)
+    assert sorted(HAM_BANDS_GHZ.values()) == sorted(BANDS + [10.368])     # 3 cm: FeedLab 1.1.0 (feedlab_x)
     assert (F_MIN_GHZ, F_MAX_GHZ) == (1.2, 9.5)
     assert set(geometry.FEED_TYPES) == {"w2imu", "ve4ma", "chaparral", "kb2sa"}
 

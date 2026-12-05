@@ -27,7 +27,7 @@ NO_WINDOW = 0x08000000 if IS_WIN else 0
 
 def config_dir() -> Path:
     base = os.environ.get("APPDATA") or str(Path.home() / ".config")
-    p = Path(base) / "FeedLab-LSC"
+    p = Path(base) / "FeedLab-LSCX"
     p.mkdir(parents=True, exist_ok=True)
     return p
 
@@ -44,8 +44,8 @@ def python_exe() -> str:
 # the program: entry script, window title, AppUserModelID (same as the installer's shortcuts: the taskbar
 # shows their icon), icon file and name used in messages
 APPS = {
-    "feedlab": dict(main="feedlab_main.py", title="FeedLab LSC — feed per parabole a 23, 13, 9 e 6 cm",
-                    app_id="IZ0JNY.FeedLabLSC", ico="feedlab.ico", name="FeedLab LSC", emoji="📡"),
+    "feedlab": dict(main="feedlab_main.py", title="FeedLab LSCX — feed per parabole a 23, 13, 9, 6 e 3 cm",
+                    app_id="IZ0JNY.FeedLabLSCX", ico="feedlab.ico", name="FeedLab LSCX", emoji="📡"),
 }
 APP = APPS["feedlab"]
 APP_ID = APP["app_id"]
@@ -193,7 +193,8 @@ justify-content:center;height:95vh;margin:0"><div style="text-align:center"><div
 def selftest() -> int:
     import importlib
     mods = ["numpy", "scipy", "matplotlib", "plotly", "streamlit", "feedlab", "feedlab.app_openems",
-            "feedlab.deep_analysis", "feedlab.openems_local", "feedlab.geometry", "feedlab.modematch"]
+            "feedlab.deep_analysis", "feedlab.openems_local", "feedlab.geometry", "feedlab.modematch",
+            "feedlab_x", "feedlab_x.app_openems", "feedlab_x.geometry", "feedlab_x.mounting", "feedlab_x.plate"]
     opt = ["cadquery", "webview", "h5py"]
     bad = 0
     for m in mods + opt:

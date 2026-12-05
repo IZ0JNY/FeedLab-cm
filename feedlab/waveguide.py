@@ -1,4 +1,4 @@
-"""Waveguide helpers: cutoff, guide wavelength, standard sizes (FeedLab LSC: 1.2-9.5 GHz)."""
+"""Waveguide helpers: cutoff, guide wavelength, standard sizes (FeedLab LSCX: 1.2-9.5 GHz)."""
 from __future__ import annotations
 
 import math
@@ -66,13 +66,25 @@ RECT_WG = {w.name: w for w in [
 ]}
 
 # Amateur microwave bands commonly used (narrowband segments), GHz
-# FeedLab LSC: design frequencies of the EME segments on 23, 13, 9 and 6 cm (PIANO_LSC.md). 13 cm has two:
-# 2320 MHz (most of Europe) and 2304 MHz (USA and some European countries)
+# FeedLab LSCX: design frequencies of the EME segments on 23, 13, 9 and 6 cm (PIANO_LSC.md). 13 cm has two:
+# 2320 MHz (most of Europe) and 2304 MHz (USA and some European countries). 3 cm (X band, 10368 MHz) came from
+# FeedLab (Ivan, 2026-12-05): choosing it runs FeedLab 1.1.0 itself (package feedlab_x, see feedlab_main.py)
 HAM_BANDS_GHZ = {
-    "23 cm": 1.296, "13 cm": 2.320, "13 cm, USA": 2.304, "9 cm": 3.400, "6 cm": 5.760,
+    "23 cm": 1.296, "13 cm": 2.320, "13 cm, USA": 2.304, "9 cm": 3.400, "6 cm": 5.760, "3 cm": 10.368,
 }
 F_MIN_GHZ, F_MAX_GHZ = 1.2, 9.5           # free frequency entry (Ivan: 1.2-6 GHz, then up to 9.5 GHz on 4/12/2026,
-                                          # for non-standard frequencies such as 8400 MHz)
+                                          # for non-standard frequencies such as 8400 MHz). 3 cm: FeedLab 1.1.0
+
+# the band list of the sidebar, the same in the 23-6 cm interface (feedlab/app.py) and in the 3 cm one
+# (feedlab_x/app.py): same options and key, so the choice survives the switch from one to the other
+BAND_LABELS = {f"{v * 1000:.0f} MHz ({k})": v for k, v in HAM_BANDS_GHZ.items()}
+OTHER_FREQ = "Altra frequenza…"
+X_BAND_LABEL = next(k for k, v in BAND_LABELS.items() if v > F_MAX_GHZ)
+
+
+def is_x_band(f_ghz) -> bool:
+    """True on 3 cm: FeedLab LSCX shows FeedLab 1.1.0 (WR-90/WR-75, λ/4 plate, mounting, CNC options)."""
+    return bool(f_ghz) and f_ghz > F_MAX_GHZ + 1e-9
 
 
 def suggest_rect_wg(f_ghz: float) -> list[str]:

@@ -1,0 +1,964 @@
+"""openEMS on this PC: guided installation, detection, Python bindings and background simulations.
+
+Everything here is optional: FeedLab works without openEMS. This module lets the user
+
+  * install openEMS with a guided procedure (latest official Windows build from GitHub, unpacked in a
+    user folder — no administrator rights — plus OPENEMS_INSTALL_PATH and the Python bindings);
+  * find an existing installation and a Python interpreter whose openEMS bindings import;
+  * run full-wave jobs in the background, one after the other, detached from the app: closing FeedLab
+    does not stop a simulation; on reopening, the jobs and their progress are found again.
+
+Command line (used by the Windows installer and handy for debugging):
+    python -m feedlab.openems_local status
+    python -m feedlab.openems_local install [--target DIR] [--zip FILE] [--status FILE] [--no-test]
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import zipfile
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+IS_WIN = os.name == "nt"
+RELEASES_API = "https://api.github.com/repos/thliebig/openEMS-Project/releases"
+RELEASES_PAGE = "https://github.com/thliebig/openEMS-Project/releases"
+EXE = "openEMS.exe" if IS_WIN else "openEMS"
+NO_WINDOW = 0x08000000 if IS_WIN else 0          # CREATE_NO_WINDOW
+DETACHED = 0x00000008 | 0x00000200 if IS_WIN else 0   # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+
+
+# ------------------------------------------------------------------ settings & folders
+def config_dir() -> Path:
+    base = os.environ.get("APPDATA") if IS_WIN else os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))
+    p = Path(os.environ.get("FEEDLAB_CONFIG", Path(base or Path.home()) / "FeedLab-LSCX"))
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def load_settings() -> dict:
+    try:
+        return json.loads((config_dir() / "settings.json").read_text())
+    except Exception:
+        return {}
+
+
+def save_settings(**kw) -> dict:
+    s = load_settings()
+    s.update({k: v for k, v in kw.items()})
+    (config_dir() / "settings.json").write_text(json.dumps(s, indent=1))
+    return s
+
+
+def work_dir() -> Path:
+    """Where simulations are stored: Documents/FeedLab-LSCX/openEMS (or FEEDLAB_HOME/openEMS)."""
+    s = load_settings()
+    if s.get("work_dir"):
+        p = Path(s["work_dir"])
+    else:
+        home = Path(os.environ.get("FEEDLAB_HOME", Path.home() / "Documents" / "FeedLab-LSCX"))
+        p = home / "openEMS"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def default_install_dir() -> Path:
+    if IS_WIN:
+        return Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "Programs" / "openEMS"
+    return Path.home() / "opt" / "openEMS"
+
+
+# ------------------------------------------------------------------ detection
+@dataclass
+class OpenEMSInstall:
+    root: str | None = None            # folder with openEMS(.exe) and the DLLs
+    exe: str | None = None
+    appcsxcad: str | None = None
+    wheels: list = field(default_factory=list)
+    version: str = ""
+    source: str = ""                   # how it was found
+
+    @property
+    def found(self) -> bool:
+        return bool(self.exe)
+
+    def wheel_tags(self) -> list[str]:
+        tags = set()
+        for w in self.wheels:
+            m = re.search(r"-(cp\d+)-", Path(w).name)
+            if m:
+                tags.add(m.group(1))
+        return sorted(tags)
+
+
+def _exe_in(d: Path) -> Path | None:
+    for cand in (d / EXE, d / "bin" / EXE):
+        if cand.is_file():
+            return cand
+    return None
+
+
+def _scan_root(d: Path) -> Path | None:
+    """Folder that contains openEMS(.exe) — d itself, d/bin or one level below (zip with a top folder)."""
+    if not d or not d.is_dir():
+        return None
+    e = _exe_in(d)
+    if e:
+        return e.parent
+    try:
+        for sub in sorted(d.iterdir()):
+            if sub.is_dir():
+                e = _exe_in(sub)
+                if e:
+                    return e.parent
+    except OSError:
+        pass
+    return None
+
+
+def _version_of(root: Path) -> str:
+    for f in ("README.txt", "readme.txt", "VERSION", "version.txt"):
+        p = root / f
+        if p.is_file():
+            m = re.search(r"v?(\d+\.\d+\.\d+(?:[-.\w]*)?)", p.read_text(errors="ignore")[:4000])
+            if m:
+                return m.group(1)
+    s = load_settings()
+    return s.get("openems_version", "")
+
+
+def find_install(root: str | Path | None = None) -> OpenEMSInstall:
+    cands: list[tuple[Path, str]] = []
+    if root:
+        cands.append((Path(root), "scelta utente"))
+    s = load_settings()
+    if s.get("openems_root"):
+        cands.append((Path(s["openems_root"]), "impostazioni FeedLab"))
+    if os.environ.get("OPENEMS_INSTALL_PATH"):
+        cands.append((Path(os.environ["OPENEMS_INSTALL_PATH"]), "OPENEMS_INSTALL_PATH"))
+    cands.append((default_install_dir(), "cartella predefinita"))
+    if IS_WIN:
+        for d in (r"C:\openEMS", r"C:\opt\openEMS", r"C:\opt", r"C:\Program Files\openEMS", r"C:\tools\openEMS"):
+            cands.append((Path(d), "percorso standard"))
+    else:
+        for d in ("/usr/local", "/usr", str(Path.home() / "opt" / "openEMS")):
+            cands.append((Path(d), "percorso standard"))
+    w = shutil.which("openEMS")
+    if w:
+        cands.append((Path(w).parent, "PATH"))
+    for d, src in cands:
+        r = _scan_root(d)
+        if r:
+            exe = r / EXE
+            app = next((p for p in (r / "AppCSXCAD.exe", r / "AppCSXCAD") if p.is_file()), None)
+            wheels = sorted(set(glob.glob(str(r / "python" / "*.whl")) + glob.glob(str(r / "*.whl"))
+                                + glob.glob(str(r.parent / "python" / "*.whl"))))
+            return OpenEMSInstall(str(r), str(exe), str(app) if app else None, wheels, _version_of(r), src)
+    return OpenEMSInstall()
+
+
+def sim_env(inst: OpenEMSInstall | None = None) -> dict:
+    env = os.environ.copy()
+    inst = inst or find_install()
+    if inst.root:
+        env["OPENEMS_INSTALL_PATH"] = inst.root
+        env["PATH"] = inst.root + os.pathsep + env.get("PATH", "")
+    env["PYTHONIOENCODING"] = "utf-8"
+    env.pop("PYTHONHOME", None)
+    return env
+
+
+def prepare_dll_path(inst: OpenEMSInstall) -> None:
+    """Make the openEMS DLLs importable in this process (Windows)."""
+    if inst.root:
+        os.environ["OPENEMS_INSTALL_PATH"] = inst.root
+        if inst.root not in os.environ.get("PATH", ""):
+            os.environ["PATH"] = inst.root + os.pathsep + os.environ.get("PATH", "")
+        if IS_WIN and hasattr(os, "add_dll_directory"):
+            try:
+                os.add_dll_directory(inst.root)
+            except OSError:
+                pass
+
+
+# ------------------------------------------------------------------ Python interpreters
+def own_python() -> str | None:
+    """The interpreter running FeedLab (the bundled one in the Windows app), if it is a real python."""
+    if getattr(sys, "frozen", False):
+        return None
+    exe = Path(sys.executable)
+    alt = exe.with_name("python.exe")
+    if IS_WIN and exe.name.lower() != "python.exe" and alt.exists():     # pythonw.exe / FeedLab.exe
+        return str(alt)
+    return str(exe)
+
+
+def python_candidates() -> list[str]:
+    out: list[str] = []
+
+    def add(p):
+        if p and Path(p).is_file() and str(Path(p)) not in out:
+            out.append(str(Path(p)))
+
+    add(load_settings().get("python"))
+    add(own_python())
+    if IS_WIN:
+        try:
+            r = subprocess.run(["py", "-0p"], capture_output=True, text=True, timeout=15, creationflags=NO_WINDOW)
+            for line in r.stdout.splitlines():
+                m = re.search(r"([A-Za-z]:\\.*python(?:w)?\.exe)", line, re.I)
+                if m:
+                    add(m.group(1))
+        except Exception:
+            pass
+        la = os.environ.get("LOCALAPPDATA", "")
+        for pat in (la + r"\Programs\Python\Python3*\python.exe", r"C:\Python3*\python.exe",
+                    r"C:\Program Files\Python3*\python.exe", str(Path.home() / r"miniconda3\python.exe"),
+                    str(Path.home() / r"anaconda3\python.exe"), r"C:\ProgramData\miniconda3\python.exe"):
+            for p in sorted(glob.glob(pat), reverse=True):
+                add(p)
+    for n in ("python3", "python"):
+        add(shutil.which(n))
+    return out
+
+
+def py_tag(python: str) -> str:
+    try:
+        r = subprocess.run([python, "-c", "import sys;print('cp%d%d' % sys.version_info[:2])"], capture_output=True,
+                           text=True, timeout=30, creationflags=NO_WINDOW)
+        return r.stdout.strip()
+    except Exception:
+        return ""
+
+
+MIN_PYTHON = (3, 10)        # FeedLab itself (pyproject requires-python)
+
+
+def py_info(python: str) -> dict:
+    """Version tag (cp313), full version and bits (32/64) of an interpreter; empty dict if it does not run."""
+    try:
+        r = subprocess.run([python, "-c", "import sys, struct;print('cp%d%d' % sys.version_info[:2], "
+                            "'%d.%d.%d' % sys.version_info[:3], struct.calcsize('P') * 8)"],
+                           capture_output=True, text=True, timeout=30, creationflags=NO_WINDOW)
+        tag, ver, bits = r.stdout.split()
+        return {"tag": tag, "version": ver, "bits": int(bits)}
+    except Exception:
+        return {}
+
+
+def tag_version(tag: str) -> tuple | None:
+    """'cp313' -> (3, 13)."""
+    m = re.fullmatch(r"cp(\d)(\d+)", tag or "")
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def _dotted(tag: str) -> str:
+    v = tag_version(tag)
+    return f"{v[0]}.{v[1]}" if v else tag
+
+
+def python_support(info: dict | str, inst: OpenEMSInstall | None = None) -> dict:
+    """Can openEMS' wheels go into this Python? `info` is py_info() or just a tag like 'cp313'.
+
+    status: ok · too_old · too_new · missing (in the range but no wheel) · bits32 · feedlab_old (below 3.10) ·
+    unknown (the interpreter does not run) · no_wheels (openEMS ships no wheels: e.g. compiled on Linux,
+    nothing to compare with). `need` is the Python version to install when the status is not ok."""
+    info = {"tag": info} if isinstance(info, str) else dict(info or {})
+    tag = info.get("tag", "")
+    v = tag_version(tag)
+    tags = sorted((t for t in (inst.wheel_tags() if inst else []) if tag_version(t)), key=tag_version)
+    out = {"tag": tag, "python": _dotted(tag), "available": [_dotted(t) for t in tags], "need": "",
+           "bits": info.get("bits")}
+    newest = _dotted(tags[-1]) if tags else ""
+    if not v:
+        return {**out, "status": "unknown", "ok": False, "need": newest}
+    if v < MIN_PYTHON:
+        return {**out, "status": "feedlab_old", "ok": False, "need": newest or "%d.%d" % MIN_PYTHON}
+    if not tags:
+        return {**out, "status": "no_wheels", "ok": True}
+    if tag not in tags:
+        st = "too_old" if v < tag_version(tags[0]) else "too_new" if v > tag_version(tags[-1]) else "missing"
+        return {**out, "status": st, "ok": False, "need": newest}
+    amd64 = any("amd64" in Path(w).name or "x86_64" in Path(w).name for w in inst.wheels)
+    if info.get("bits") == 32 and amd64:
+        return {**out, "status": "bits32", "ok": False, "need": out["python"]}
+    return {**out, "status": "ok", "ok": True}
+
+
+SUPPORT_TEXTS = {
+    "ok": "Python {py} compatibile con le wheel di {oe}.",
+    "no_wheels": "Python {py}: {oe} non include wheel Python, la compatibilità si vede solo dall'importazione.",
+    "unknown": "Questo Python non si avvia: impossibile leggerne la versione.",
+    "feedlab_old": "Python {py} è troppo vecchio: FeedLab richiede Python 3.10 o più recente. "
+                   "Installa Python {need} (64 bit) da python.org.",
+    "too_old": "Python {py} è troppo vecchio per le wheel di {oe} (disponibili per Python {av}). "
+               "Installa Python {need} (64 bit) da python.org: FeedLab lo trova da solo e ci installa i binding.",
+    "too_new": "Python {py} è troppo recente per le wheel di {oe} (disponibili fino a Python {need}). "
+               "Aggiorna openEMS all'ultima versione; se non basta, installa Python {need} (64 bit) da python.org.",
+    "missing": "Per Python {py} non c'è una wheel di {oe} (disponibili per Python {av}). "
+               "Installa Python {need} (64 bit) da python.org: FeedLab lo trova da solo e ci installa i binding.",
+    "bits32": "Python {py} è a 32 bit: le wheel di {oe} sono solo a 64 bit. Installa Python {need} a 64 bit da python.org.",
+}
+
+
+def support_message(sup: dict, version: str = "") -> str:
+    """One line, in the interface language, on what is wrong and what to do."""
+    from . import i18n
+    t = SUPPORT_TEXTS.get(sup.get("status"), "")
+    return i18n.tr(t).format(py=sup.get("python", ""), need=sup.get("need", ""),
+                             oe=f"openEMS {version}" if version else "openEMS",
+                             av=", ".join(sup.get("available") or []) or "—") if t else ""
+
+
+def supported_pythons(inst: OpenEMSInstall) -> list[str]:
+    """Interpreters on this PC that openEMS' wheels can go into."""
+    return [p for p in python_candidates() if python_support(py_info(p), inst)["status"] == "ok"]
+
+
+_CHECK = ("import sys, os\n"
+          "r = os.environ.get('OPENEMS_INSTALL_PATH')\n"
+          "if r and hasattr(os, 'add_dll_directory'):\n"
+          "    try: os.add_dll_directory(r)\n"
+          "    except OSError: pass\n"
+          "import numpy, CSXCAD, openEMS\n"
+          "import h5py\n"
+          "from openEMS import openEMS as _O\n"
+          "print('OK', 'cp%d%d' % sys.version_info[:2], getattr(openEMS, '__version__', '?'), "
+          "getattr(CSXCAD, '__version__', '?'), int(hasattr(_O, 'AddCircWaveGuidePort')))\n")
+
+
+def check_bindings(python: str, inst: OpenEMSInstall | None = None, timeout: float = 60) -> dict:
+    """Does `import CSXCAD, openEMS, h5py` work with this interpreter?"""
+    inst = inst or find_install()
+    try:
+        r = subprocess.run([python, "-c", _CHECK], capture_output=True, text=True, timeout=timeout,
+                           env=sim_env(inst), creationflags=NO_WINDOW)
+    except Exception as e:
+        return {"ok": False, "python": python, "error": str(e)}
+    out = (r.stdout + r.stderr).strip()
+    if r.returncode == 0 and out.startswith("OK"):
+        parts = out.split()
+        # openEMS 0.0.36 and older have no AddCircWaveGuidePort: the scripts of the round feeds need it
+        return {"ok": True, "python": python, "tag": parts[1], "openems": parts[2], "csxcad": parts[3],
+                "circ_port": len(parts) < 5 or parts[4] == "1"}
+    last = out.splitlines()[-1] if out else f"exit {r.returncode}"
+    return {"ok": False, "python": python, "error": last, "tag": py_tag(python)}
+
+
+def find_working_python(inst: OpenEMSInstall | None = None) -> dict | None:
+    inst = inst or find_install()
+    for p in python_candidates():
+        c = check_bindings(p, inst)
+        if c["ok"]:
+            return c
+    return None
+
+
+def matching_wheels(inst: OpenEMSInstall, tag: str) -> list[str]:
+    return [w for w in inst.wheels if f"-{tag}-" in Path(w).name]
+
+
+def install_bindings(python: str, inst: OpenEMSInstall, log=print) -> bool:
+    """pip-install the openEMS/CSXCAD wheels shipped with openEMS (matching this Python) plus h5py."""
+    info = py_info(python)
+    tag = info.get("tag", "")
+    sup = python_support(info, inst)
+    if sup["status"] not in ("ok", "no_wheels"):
+        log(support_message(sup, inst.version))
+        return False
+    wh = matching_wheels(inst, tag)
+    if not wh:
+        log(f"Nessuna wheel per {tag} in {inst.root}\\python (disponibili: {', '.join(inst.wheel_tags()) or 'nessuna'}).")
+        return False
+    cmd = [python, "-m", "pip", "install", "--upgrade", "--disable-pip-version-check", "--no-warn-script-location"]
+    cmd += wh + ["h5py", "numpy"]
+    log("pip install " + " ".join(Path(w).name for w in wh) + " h5py numpy")
+    r = subprocess.run(cmd, capture_output=True, text=True, env=sim_env(inst), creationflags=NO_WINDOW)
+    log((r.stdout + r.stderr)[-3000:])
+    return r.returncode == 0
+
+
+# ------------------------------------------------------------------ download & guided install
+def _http_json(url: str, timeout: float = 30):
+    import urllib.request
+    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "FeedLab"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode())
+
+
+def pick_windows_asset(release: dict) -> dict | None:
+    assets = [a for a in release.get("assets", []) if a.get("name", "").lower().endswith(".zip")]
+
+    def score(a):
+        n = a["name"].lower()
+        return (("win" in n) * 4 + ("64" in n) * 2 + ("msvc" in n) * 1 - ("src" in n or "source" in n) * 10)
+    assets = [a for a in assets if score(a) > 0]
+    return max(assets, key=score) if assets else None
+
+
+def latest_release(include_prerelease: bool = False, timeout: float = 30) -> dict:
+    """Latest openEMS release with a Windows zip: {tag, name, url, size, published, page}."""
+    rels = _http_json(RELEASES_API + "?per_page=15", timeout=timeout)
+    for rel in rels:
+        if rel.get("draft") or (rel.get("prerelease") and not include_prerelease):
+            continue
+        a = pick_windows_asset(rel)
+        if a:
+            return {"tag": rel["tag_name"], "name": a["name"], "url": a["browser_download_url"], "size": a.get("size", 0),
+                    "published": rel.get("published_at", ""), "page": rel.get("html_url", RELEASES_PAGE)}
+    raise RuntimeError("nessuna release openEMS con zip per Windows trovata")
+
+
+def version_tuple(v: str) -> tuple:
+    """'0.37.0_msvc', 'v0.37.0', '0.0.36-93' -> (0, 37, 0, ...): numeric parts for comparison"""
+    m = re.search(r"(\d+)\.(\d+)\.(\d+)(?:-(\d+))?", v or "")
+    return tuple(int(x) for x in m.groups(default="0")) if m else ()
+
+
+def newer_release(installed: str, max_age_h: float = 24.0, fetch=None) -> dict | None:
+    """The latest openEMS release if it is newer than `installed`, else None. Asked to GitHub at most once a day
+    (cached in the FeedLab settings); offline or rate-limited -> None, silently."""
+    if fetch is None and os.environ.get("FEEDLAB_NO_UPDATE_CHECK"):
+        return None
+    s = load_settings()
+    cached = s.get("openems_latest") or {}
+    rel = cached.get("release")
+    if not rel or time.time() - float(cached.get("t", 0)) > max_age_h * 3600:
+        try:
+            rel = fetch() if fetch else latest_release(timeout=5)
+            save_settings(openems_latest={"t": time.time(), "release": rel})
+        except Exception:
+            if not rel:
+                return None
+    mine, new = version_tuple(installed), version_tuple(rel.get("tag", ""))
+    return rel if mine and new and new > mine else None
+
+
+def download(url: str, dest: Path, progress=None, chunk: int = 1 << 16) -> Path:
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": "FeedLab"})
+    with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as fh:
+        total = int(r.headers.get("Content-Length") or 0)
+        done = 0
+        while True:
+            b = r.read(chunk)
+            if not b:
+                break
+            fh.write(b)
+            done += len(b)
+            if progress:
+                progress(done, total)
+    return dest
+
+
+def extract(zip_path: Path, target: Path) -> Path:
+    target.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(zip_path) as z:
+        for m in z.infolist():                      # refuse paths escaping the target folder
+            p = (target / m.filename).resolve()
+            if not str(p).startswith(str(target.resolve())):
+                raise RuntimeError(f"percorso non valido nello zip: {m.filename}")
+        z.extractall(target)
+    root = _scan_root(target)
+    if not root:
+        raise RuntimeError(f"{EXE} non trovato nello zip estratto in {target}")
+    return root
+
+
+def set_user_env(name: str, value: str) -> bool:
+    """Persistent user environment variable (HKCU\\Environment), like `setx`."""
+    if not IS_WIN:
+        return False
+    try:
+        import ctypes
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment", 0, winreg.KEY_SET_VALUE) as k:
+            winreg.SetValueEx(k, name, 0, winreg.REG_EXPAND_SZ, value)
+        ctypes.windll.user32.SendMessageTimeoutW(0xFFFF, 0x001A, 0, "Environment", 0x0002, 5000, None)
+        return True
+    except Exception:
+        return False
+
+
+class StatusFile:
+    """Progress of the guided install, readable by the app while it runs in another process."""
+
+    def __init__(self, path: Path | None):
+        self.path = Path(path) if path else None
+        self.d = {"step": "", "steps_done": [], "progress": 0.0, "log": [], "state": "running", "error": ""}
+
+    def set(self, **kw):
+        self.d.update(kw)
+        self._write()
+
+    def log(self, msg: str):
+        print(msg, flush=True)
+        self.d["log"] = (self.d["log"] + [str(msg)])[-200:]
+        self._write()
+
+    def _write(self):
+        if self.path:
+            tmp = self.path.with_suffix(".tmp")
+            for i in range(40):
+                try:
+                    tmp.write_text(json.dumps(self.d))
+                    os.replace(tmp, self.path)
+                    break
+                except OSError:
+                    time.sleep(0.05)
+
+
+INSTALL_STEPS = ["release", "download", "extract", "env", "bindings", "verify", "test"]
+STEP_LABELS = {"release": "Cerco l'ultima versione", "download": "Scarico openEMS", "extract": "Estraggo i file",
+               "env": "Imposto OPENEMS_INSTALL_PATH", "bindings": "Installo i binding Python",
+               "verify": "Verifico l'importazione", "test": "Simulazione di prova"}
+
+
+def guided_install(target: str | Path | None = None, zip_path: str | Path | None = None, python: str | None = None,
+                   status_path: str | Path | None = None, run_test: bool = True, prerelease: bool = False) -> dict:
+    """The whole guided procedure. Returns the final status dictionary."""
+    st = StatusFile(status_path)
+    target = Path(target) if target else default_install_dir()
+    python = python or own_python() or (python_candidates() or [None])[0]
+    try:
+        rel = None
+        if not zip_path:
+            st.set(step="release", progress=0.02)
+            rel = latest_release(prerelease)
+            st.log(f"openEMS {rel['tag']} — {rel['name']} ({rel['size'] / 1e6:.0f} MB)")
+            st.set(step="download", steps_done=["release"], release=rel)
+            zip_path = Path(tempfile.gettempdir()) / rel["name"]
+
+            def prog(done, total):
+                if total:
+                    st.d["progress"] = 0.05 + 0.55 * done / total
+                    if done == total or done % (8 << 20) < (1 << 16):
+                        st.set(downloaded_mb=done / 1e6, total_mb=total / 1e6)
+            download(rel["url"], Path(zip_path), prog)
+            st.log(f"Scaricato in {zip_path}")
+        st.set(step="extract", steps_done=["release", "download"], progress=0.62)
+        root = extract(Path(zip_path), target)
+        st.log(f"openEMS estratto in {root}")
+        save_settings(openems_root=str(root), openems_version=(rel or {}).get("tag", ""))
+        st.set(step="env", steps_done=["release", "download", "extract"], progress=0.7, root=str(root))
+        if set_user_env("OPENEMS_INSTALL_PATH", str(root)):
+            st.log("Variabile OPENEMS_INSTALL_PATH impostata per l'utente")
+        os.environ["OPENEMS_INSTALL_PATH"] = str(root)
+        inst = find_install(root)
+        st.set(step="bindings", steps_done=INSTALL_STEPS[:4], progress=0.75)
+        st.log(f"Wheel Python incluse: {', '.join(inst.wheel_tags()) or 'nessuna'}")
+        if python:
+            st.log(support_message(python_support(py_info(python), inst), inst.version))
+        ok = False
+        if python:
+            chk = check_bindings(python, inst)
+            if chk["ok"]:
+                ok = True
+                st.log("Binding già presenti in " + python)
+            else:
+                ok = install_bindings(python, inst, st.log)
+        if not ok:
+            for p in python_candidates():
+                if p != python and python_support(py_info(p), inst)["status"] == "ok":
+                    st.log(f"Provo con {p}")
+                    if install_bindings(p, inst, st.log):
+                        python, ok = p, True
+                        break
+        st.set(step="verify", steps_done=INSTALL_STEPS[:5], progress=0.85)
+        chk = check_bindings(python, inst) if python else {"ok": False, "error": "nessun Python"}
+        if not chk["ok"]:
+            sup = python_support(py_info(python), inst) if python else {}
+            hint = support_message(sup, inst.version) if sup and not sup["ok"] else \
+                f"servono Python {', '.join(_dotted(t) for t in inst.wheel_tags())} (64 bit)"
+            raise RuntimeError("i binding Python di openEMS non si importano: " + chk.get("error", "") + " — " + hint)
+        save_settings(python=python)
+        st.log(f"openEMS {chk['openems']} / CSXCAD {chk['csxcad']} importati con {python}")
+        if run_test:
+            st.set(step="test", steps_done=INSTALL_STEPS[:6], progress=0.9)
+            t = quick_test(python, inst, log=st.log)
+            st.log(f"Simulazione di prova completata in {t['seconds']:.0f} s (S11 = {t['s11_db']:.1f} dB)")
+        st.set(step="done", steps_done=INSTALL_STEPS, progress=1.0, state="done", python=python, root=str(root))
+    except Exception as e:
+        st.set(state="error", error=f"{type(e).__name__}: {e}")
+        st.log("ERRORE: " + str(e))
+    return st.d
+
+
+def quick_test(python: str, inst: OpenEMSInstall, log=print, timeout: float = 900) -> dict:
+    """Tiny real FDTD run (open circular guide, coarse mesh) to prove the chain works end to end."""
+    from . import geometry
+    from .openems_sim import DeepConfig, make_deep_script
+    geo = geometry.build("open_circular", 10.368, fD=0.35)
+    d = Path(tempfile.mkdtemp(prefix="feedlab_oems_test_"))
+    cfg = DeepConfig(cells_per_lambda=10, nr_ts=20000, end_db=25, n_freq=21, ff_freqs=[10.368], sphere=False,
+                     theta_step=5.0, pad_lambda=0.3, openems_root=inst.root or "", label="test")
+    script = make_deep_script(geo, d, cfg)
+    t0 = time.time()
+    r = subprocess.run([python, "-u", str(script)], cwd=str(d), capture_output=True, text=True, timeout=timeout,
+                       env=sim_env(inst), creationflags=NO_WINDOW)
+    if r.returncode != 0 or not (d / "results.json").exists():
+        log((r.stdout + r.stderr)[-2000:])
+        raise RuntimeError("la simulazione di prova non è riuscita (vedi log)")
+    st = read_json(d / "status.json")
+    return {"seconds": time.time() - t0, "s11_db": st.get("s11_f0_db", float("nan")), "dir": str(d)}
+
+
+def start_guided_install(target: str | Path | None = None, zip_path: str | None = None, run_test: bool = True) -> Path:
+    """Launch guided_install in a separate process; returns the status file the app polls."""
+    status = config_dir() / "openems_install_status.json"
+    if status.exists():
+        status.unlink()
+    py = own_python() or sys.executable
+    cmd = [py, "-m", "feedlab.openems_local", "install", "--status", str(status)]
+    if target:
+        cmd += ["--target", str(target)]
+    if zip_path:
+        cmd += ["--zip", str(zip_path)]
+    if not run_test:
+        cmd += ["--no-test"]
+    _spawn_detached(cmd, cwd=str(Path(__file__).resolve().parent.parent), log=config_dir() / "openems_install.log")
+    return status
+
+
+def read_status(path: str | Path) -> dict | None:
+    return read_json(path) or None
+
+
+# ------------------------------------------------------------------ background jobs
+_RUNNER = r'''# FeedLab queue runner (auto-generated, stdlib only): runs openEMS jobs one after the other.
+import json, os, subprocess, sys, time
+q = json.load(open(sys.argv[1]))
+env = os.environ.copy(); env.update(q.get("env", {}))
+NO_WINDOW = 0x08000000 if os.name == "nt" else 0
+def put(jd, **kw):
+    p = os.path.join(jd, "runner.json")
+    try:
+        d = json.load(open(p))
+    except Exception:
+        d = {}
+    d.update(kw)
+    for i in range(40):                      # Windows: retry while the app is reading runner.json
+        try:
+            with open(p + ".tmp", "w") as fh:
+                fh.write(json.dumps(d))
+            os.replace(p + ".tmp", p)
+            break
+        except OSError:
+            time.sleep(0.05)
+for jd in q["jobs"]:
+    put(jd, state="queued", runner_pid=os.getpid())
+for jd in q["jobs"]:
+    if os.path.exists(os.path.join(os.path.dirname(sys.argv[1]), "STOP_" + q["id"])):
+        put(jd, state="stopped"); continue
+    script = os.path.join(jd, q["scripts"][jd])
+    log = open(os.path.join(jd, "run.log"), "w")
+    t0 = time.time()
+    p = subprocess.Popen([q["python"], "-u", script], cwd=jd, stdout=log, stderr=subprocess.STDOUT, env=env,
+                         creationflags=NO_WINDOW)
+    put(jd, state="running", pid=p.pid, start=t0, runner_pid=os.getpid())
+    rc = p.wait(); log.close()
+    ok = rc == 0 and os.path.exists(os.path.join(jd, "results.json"))
+    stopped = os.path.exists(os.path.join(jd, "STOP"))
+    put(jd, state="done" if ok else ("stopped" if stopped else "error"), rc=rc, end=time.time())
+'''
+
+
+def _spawn_detached(cmd: list, cwd: str, log: Path | None = None) -> subprocess.Popen:
+    out = open(log, "w") if log else subprocess.DEVNULL
+    kw = dict(cwd=cwd, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
+    if IS_WIN:
+        kw["creationflags"] = DETACHED | NO_WINDOW
+    else:
+        kw["start_new_session"] = True
+    return subprocess.Popen(cmd, **kw)
+
+
+def _slug(s: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_.-]+", "_", s).strip("_")[:60] or "job"
+
+
+def create_job(geo, cfg, label: str = "", study: str = "", project: dict | None = None) -> Path:
+    from .openems_sim import make_deep_script, mesh_estimate
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    name = _slug(f"{stamp}_{geo.kind}_{geo.f_ghz:g}GHz_{label}")
+    jd = work_dir() / name
+    i = 1
+    while jd.exists():
+        jd = work_dir() / f"{name}_{i}"
+        i += 1
+    cfg.label = label
+    inst = find_install()
+    cfg.openems_root = inst.root or ""
+    script = make_deep_script(geo, jd, cfg)
+    meta = {"label": label or geo.kind, "study": study, "kind": geo.kind, "f_ghz": geo.f_ghz, "created": time.time(),
+            "script": script.name, "params": {k: v for k, v in geo.params.items() if isinstance(v, (int, float))},
+            "cells_per_lambda": cfg.cells_per_lambda, "project": project or {}}
+    try:
+        meta["est_time_s"] = 60.0 * float(mesh_estimate(geo, cfg)["time_min"])     # uncalibrated, for calibration
+    except Exception:
+        pass
+    (jd / "job.json").write_text(json.dumps(meta, indent=1, default=str))
+    return jd
+
+
+def start_batch(job_dirs: list[Path], python: str, inst: OpenEMSInstall | None = None) -> str:
+    """Run the jobs one after the other in a detached process (they survive closing FeedLab)."""
+    inst = inst or find_install()
+    wd = work_dir()
+    runner = wd / "_queue_runner.py"
+    runner.write_text(_RUNNER)
+    qid = time.strftime("%Y%m%d%H%M%S")
+    jobs = [str(Path(j).resolve()) for j in job_dirs]
+    scripts = {j: json.loads((Path(j) / "job.json").read_text())["script"] for j in jobs}
+    env = {"OPENEMS_INSTALL_PATH": inst.root or "", "PYTHONIOENCODING": "utf-8"}
+    if inst.root:
+        env["PATH"] = inst.root + os.pathsep + os.environ.get("PATH", "")
+    q = {"id": qid, "python": python, "jobs": jobs, "scripts": scripts, "env": env}
+    qf = wd / f"queue_{qid}.json"
+    qf.write_text(json.dumps(q, indent=1))
+    for j in jobs:
+        (Path(j) / "runner.json").write_text(json.dumps({"state": "queued", "queue": qid}))
+    _spawn_detached([python, str(runner), str(qf)], cwd=str(wd), log=wd / f"queue_{qid}.log")
+    return qid
+
+
+def pid_alive(pid: int | None) -> bool:
+    if not pid:
+        return False
+    if IS_WIN:
+        import ctypes
+        h = ctypes.windll.kernel32.OpenProcess(0x1000, False, int(pid))   # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code))
+        ctypes.windll.kernel32.CloseHandle(h)
+        return code.value == 259                                           # STILL_ACTIVE
+    try:
+        os.kill(int(pid), 0)
+        return True
+    except OSError:
+        return False
+
+
+_TS = re.compile(r"Timestep:\s*(\d+)")
+_EN = re.compile(r"Energy:\s*~?\s*([0-9.eE+-]+)\s*\(\s*-?\s*([0-9.]+)\s*dB\)")
+_SPEED = re.compile(r"Speed:\s*([0-9.]+)\s*MC/s")
+_MAXTS = re.compile(r"[Mm]ax\.? (?:number of )?timesteps:?\s*(\d+)")
+
+
+def _tail(p: Path, n: int = 40000) -> str:
+    try:
+        with open(p, "rb") as fh:
+            fh.seek(0, 2)
+            size = fh.tell()
+            fh.seek(max(0, size - n))
+            return fh.read().decode("utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def read_json(p: str | Path, default=None, tries: int = 20):
+    """Read a JSON file another process replaces atomically (on Windows the read can hit the replace)."""
+    p = Path(p)
+    for i in range(tries):
+        if not p.exists():
+            return {} if default is None else default
+        try:
+            return json.loads(p.read_text())
+        except (OSError, ValueError):
+            time.sleep(0.05)
+    return {} if default is None else default
+
+
+ACTIVE_WINDOW_S = 180.0
+
+
+def recently_active(jd: str | Path, window_s: float = ACTIVE_WINDOW_S) -> bool:
+    """The job wrote its log or status in the last few minutes. Used next to the PID check, which on some
+    Windows set-ups cannot see the detached processes: a job is called interrupted only once it has gone quiet."""
+    jd = Path(jd)
+    now = time.time()
+    for f in ("run.log", "status.json", "runner.json"):
+        try:
+            if now - (jd / f).stat().st_mtime < window_s:
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def job_state(jd: str | Path) -> dict:
+    jd = Path(jd)
+    meta = read_json(jd / "job.json")
+    run = read_json(jd / "runner.json")
+    stt = read_json(jd / "status.json")
+    cfg = {}
+    try:
+        cfg = json.loads((jd / "feed.json").read_text())["config"]
+    except Exception:
+        pass
+    state = run.get("state", "nuovo")
+    if (jd / "results.json").exists() and stt.get("stage") == "done":
+        state = "done"
+    elif stt.get("stage") == "error":
+        state = "error"
+    elif state in ("running", "queued"):
+        alive = pid_alive(run.get("pid")) or pid_alive(run.get("runner_pid")) or recently_active(jd)
+        if not alive:
+            state = "stopped" if (jd / "STOP").exists() else "interrotto"
+    log = _tail(jd / "run.log")
+    ts = [int(x) for x in _TS.findall(log)]
+    en = _EN.findall(log)
+    sp = _SPEED.findall(log)
+    mx = _MAXTS.findall(log)
+    end_db = float(cfg.get("end_db", 40))
+    stage = stt.get("stage", "")
+    e_db = float(en[-1][1]) if en else 0.0
+    prog = {"": 0.0, "setup": 0.02, "fdtd": 0.05, "port": 0.9, "nf2ff": 0.93, "done": 1.0, "error": 0.0}.get(stage, 0.0)
+    if stage == "fdtd":
+        f_e = min(1.0, e_db / end_db) if e_db > 0 else 0.0
+        f_t = ts[-1] / int(mx[-1]) if (ts and mx) else 0.0
+        prog = 0.05 + 0.85 * max(f_e, f_t)
+    start = run.get("start")
+    elapsed = (run.get("end") or time.time()) - start if start else stt.get("elapsed", 0)
+    eta = elapsed * (1 - prog) / prog if 0.06 < prog < 1 and state == "running" else None
+    return {"dir": str(jd), "name": jd.name, "label": meta.get("label", jd.name), "study": meta.get("study", ""),
+            "kind": meta.get("kind", ""), "f_ghz": meta.get("f_ghz"), "created": meta.get("created", 0),
+            "cells_per_lambda": meta.get("cells_per_lambda"), "params": meta.get("params", {}),
+            "state": state, "stage": stage, "progress": prog, "timestep": ts[-1] if ts else None,
+            "energy_db": -e_db if en else None, "speed_mcs": float(sp[-1]) if sp else None,
+            "elapsed_s": elapsed, "eta_s": eta, "error": stt.get("error", ""), "summary": stt,
+            "has_results": (jd / "results.json").exists(), "log_tail": log[-4000:]}
+
+
+def time_calibration(jobs: list[dict] | None = None, last: int = 10) -> tuple[float, int]:
+    """(factor, n): median of real / estimated duration of the last `last` completed simulations on this PC
+    (their folder is local), so that the estimate of new runs follows this machine. (1.0, 0) without data."""
+    jobs = list_jobs() if jobs is None else jobs
+    ratios = []
+    for j in jobs:
+        if j["state"] != "done":
+            continue
+        est = read_json(Path(j["dir"]) / "job.json").get("est_time_s")
+        real = (j.get("summary") or {}).get("total_s")
+        if est and real and est > 0 and real > 0:
+            ratios.append(float(real) / float(est))
+        if len(ratios) >= last:
+            break
+    if not ratios:
+        return 1.0, 0
+    ratios.sort()
+    m = len(ratios) // 2
+    med = ratios[m] if len(ratios) % 2 else 0.5 * (ratios[m - 1] + ratios[m])
+    return min(20.0, max(0.05, med)), len(ratios)
+
+
+def list_jobs() -> list[dict]:
+    out = []
+    for jd in sorted(work_dir().iterdir(), reverse=True):
+        if jd.is_dir() and (jd / "job.json").exists():
+            try:
+                out.append(job_state(jd))
+            except Exception:
+                pass
+    return out
+
+
+def stop_job(jd: str | Path) -> None:
+    jd = Path(jd)
+    (jd / "STOP").write_text("stop")
+    run = read_json(jd / "runner.json")
+    q = run.get("queue")
+    if q:
+        (work_dir() / f"STOP_{q}").write_text("stop")       # the rest of the queue is skipped
+    pid = run.get("pid")
+    if pid and pid_alive(pid):
+        if IS_WIN:
+            subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, creationflags=NO_WINDOW)
+        else:
+            import signal
+            try:
+                os.kill(int(pid), signal.SIGTERM)
+            except OSError:
+                pass
+
+
+def delete_job(jd: str | Path) -> None:
+    jd = Path(jd).resolve()
+    if work_dir().resolve() in jd.parents:
+        shutil.rmtree(jd, ignore_errors=True)
+
+
+def open_folder(path: str | Path) -> None:
+    if IS_WIN:
+        os.startfile(str(path))  # noqa: S606
+    elif sys.platform == "darwin":
+        subprocess.Popen(["open", str(path)])
+    else:
+        subprocess.Popen(["xdg-open", str(path)])
+
+
+def preview_geometry(script: str | Path, python: str, inst: OpenEMSInstall | None = None,
+                     wait_s: float = 45.0) -> dict:
+    """Open the model in AppCSXCAD (no simulation). The script builds the model, starts AppCSXCAD and exits:
+    wait for it and return {"ok", "rc", "log", "error"} so that a failure (old openEMS, missing API, wrong
+    Python) is shown in FeedLab instead of nothing happening. The full output is kept in preview.log."""
+    script = Path(script)
+    logf = script.parent / "preview.log"
+    with open(logf, "w", encoding="utf-8", errors="replace") as out:
+        p = subprocess.Popen([python, "-u", str(script), "--preview"], cwd=str(script.parent), env=sim_env(inst),
+                             stdout=out, stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
+        try:
+            rc = p.wait(timeout=wait_s)
+        except subprocess.TimeoutExpired:
+            rc = None                                    # still building: AppCSXCAD will open by itself
+    log = _tail(logf, 20000)
+    err = ""
+    if rc not in (0, None):
+        lines = [x for x in log.strip().splitlines() if x.strip()]
+        err = lines[-1] if lines else f"exit {rc}"
+    return {"ok": rc in (0, None), "rc": rc, "log": log, "error": err, "log_path": str(logf)}
+
+
+# ------------------------------------------------------------------ status summary / CLI
+def summary() -> dict:
+    inst = find_install()
+    py = find_working_python(inst) if inst.found else None
+    own = own_python()
+    return {"install": asdict(inst), "wheel_tags": inst.wheel_tags(), "python_ok": py,
+            "own_support": python_support(py_info(own), inst) if own else None,
+            "own_python": own_python(), "own_tag": py_tag(own_python()) if own_python() else "",
+            "work_dir": str(work_dir()), "default_dir": str(default_install_dir())}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="feedlab.openems_local")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("status")
+    i = sub.add_parser("install")
+    i.add_argument("--target")
+    i.add_argument("--zip")
+    i.add_argument("--python")
+    i.add_argument("--status")
+    i.add_argument("--no-test", action="store_true")
+    i.add_argument("--prerelease", action="store_true")
+    a = ap.parse_args(argv)
+    if a.cmd == "status":
+        print(json.dumps(summary(), indent=1))
+        return 0
+    d = guided_install(a.target, a.zip, a.python, a.status, not a.no_test, a.prerelease)
+    print("RISULTATO:", d["state"], d.get("error", ""))
+    return 0 if d["state"] == "done" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
