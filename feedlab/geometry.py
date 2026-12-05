@@ -27,7 +27,7 @@ FEED_TYPES = {
     "kb2sa": "KB2SA, un choke profondo",
 }
 
-# feeds of FeedLab (10-134 GHz) that FeedLab LSCX does not offer (PIANO_LSC.md, phase 1: W2IMU, VE4MA, Chaparral;
+# feeds of FeedLab (10-134 GHz) that FeedLab cm does not offer (PIANO_LSC.md, phase 1: W2IMU, VE4MA, Chaparral;
 # the septum feeds come in phase 2). Their builders stay, but they are not in the feed type list or in the wizard,
 # and a project file made with one of them is refused with a clear message
 RETIRED_FEED_TYPES = {
@@ -401,7 +401,7 @@ OUTER_PROFILE = {"mode": "wall", "fillet": 0.0}
 COLLAR = {"diam": None, "length": 25.0, "z0": 3.0}    # set COLLAR["diam"] = 40 for standard LNB holders
 # bolted stack WR component | λ/4 plate | feed: set MOUNT["wg"] (e.g. "WR-28") to drill the feed flange
 MOUNT = {"wg": None, "system": "metric", "pol": "V", "plate_screw": None, "plate_t": None}
-# FeedLab LSCX: coaxial input (N or SMA probe on the wall of the input guide, backshort at z = 0). connector None =
+# FeedLab cm: coaxial input (N or SMA probe on the wall of the input guide, backshort at z = 0). connector None =
 # no coaxial input (a bare horn, as FeedLab). ports: 1 = one linear probe, 2 = two orthogonal probes
 COAX = {"connector": "auto", "ports": 1, "flange": None, "custom": None, "fix": "tap", "seat": "shim"}
 # base of the feed: "round" (disc) or "square" = same size as the square flange of BASE["wg"] (WR-90, WR-75, WR-42…)
@@ -450,7 +450,7 @@ def _finish(kind, f, params, profile, t, extra_polys=None, notes=None, design=No
     t_user = BASE.get("thickness")
     fl_t = (max(1.0, float(t_user)) if t_user else
             max(max(2.5, 0.12 * lam), t_need if mnt is not None else 0.0)) if flange else None
-    # FeedLab LSCX: coaxial probe input. The base is the backshort plate (sheet), the input guide is long enough
+    # FeedLab cm: coaxial probe input. The base is the backshort plate (sheet), the input guide is long enough
     # for the probe(s) λg/4 (and 3λg/4) from it plus λg/2 of plain guide before the horn
     launcher = None
     if flange and mnt is None and COAX.get("connector") and f <= F_LSC_MAX + 0.1:
@@ -744,9 +744,9 @@ def _input_len(f, d_in):
 
 
 def wall_default(f):
-    """FeedLab LSCX: wall of rolled sheet or commercial tube, not machined metal (0.06 λ would be 14 mm on 23 cm).
+    """FeedLab cm: wall of rolled sheet or commercial tube, not machined metal (0.06 λ would be 14 mm on 23 cm).
     2.5 mm sheet on every band and feed (Ivan, 2026-12-05: sturdy and easy to solder and drill); editable."""
-    if f > F_LSC_MAX + 0.1:                # outside FeedLab LSCX (old FeedLab projects, tests): machined wall
+    if f > F_LSC_MAX + 0.1:                # outside FeedLab cm (old FeedLab projects, tests): machined wall
         return round(max(2.0, 0.06 * wavelength_mm(f)), 2)
     return WALL_LSC_MM
 

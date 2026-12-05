@@ -39,7 +39,7 @@ def test_overrides_and_tunables():
 
 def test_not_in_lsc_wizard_but_translated():
     d = wizard.dish_from_prime(1200, 0.8)
-    assert "iz0jny" not in [c.kind for c in wizard.recommend(d, 10.368, quick_sim=False)]      # FeedLab LSCX
+    assert "iz0jny" not in [c.kind for c in wizard.recommend(d, 10.368, quick_sim=False)]      # FeedLab cm
     assert i18n.tr(geometry.RETIRED_FEED_TYPES["iz0jny"], "en") == "Dual-Flare, IZ0JNY"
 
 

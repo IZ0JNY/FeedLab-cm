@@ -1,11 +1,11 @@
-# FeedLab LSCX — Guida rapida
+# FeedLab cm — Guida rapida
 
 **Progettazione di feed per parabole a 23, 13, 9 e 6 cm (1,2–9,5 GHz)**
 Versione {VERSION} · Software progettato da Ivan De Cesaris, IZ0JNY
 
-## 1. Cos'è FeedLab LSCX
+## 1. Cos'è FeedLab cm
 
-FeedLab LSCX progetta il **feed (illuminatore) della tua parabola** per le bande EME e microonde basse: **23 cm (1296 MHz), 13 cm (2320 e 2304 MHz), 9 cm (3400 MHz) e 6 cm (5760 MHz)**, oppure una **frequenza libera da 1200 a 9500 MHz**, e **3 cm (10368 MHz)**, dove il programma diventa FeedLab 1.1.0 (guida WR-90 o WR-75, piastrina λ/4, CNC). Il nome **LSCX** viene dalle bande IEEE: **L** (1–2 GHz: 23 cm), **S** (2–4 GHz: 13 e 9 cm), **C** (4–8 GHz: 6 cm), **X** (8–12 GHz: 3 cm). Dalla parabola che hai in giardino arriva al feed finito: quote, disegno PDF, modello STEP e STL, fori del connettore, prezzo indicativo e officine online, e infine la verifica full-wave di **feed e parabola insieme** con openEMS (gratuito) o CST, con il **G/T in funzione dell'elevazione**.
+FeedLab cm progetta il **feed (illuminatore) della tua parabola** per le bande EME e microonde basse: **23 cm (1296 MHz), 13 cm (2320 e 2304 MHz), 9 cm (3400 MHz) e 6 cm (5760 MHz)**, oppure una **frequenza libera da 1200 a 9500 MHz**, e **3 cm (10368 MHz)**, dove il programma diventa FeedLab 1.1.0 (guida WR-90 o WR-75, piastrina λ/4, CNC). Dalla parabola che hai in giardino arriva al feed finito: quote, disegno PDF, modello STEP e STL, fori del connettore, prezzo indicativo e officine online, e infine la verifica full-wave di **feed e parabola insieme** con openEMS (gratuito) o CST, con il **G/T in funzione dell'elevazione**.
 
 In breve:
 
@@ -21,15 +21,15 @@ Il manuale completo, con ogni scheda e ogni campo spiegati, è nel pulsante **�
 
 ## 2. Installazione
 
-Scarica l'ultima versione dalla pagina **Releases** del repository GitHub **IZ0JNY/FeedLab-LSCX**:
+Scarica l'ultima versione dalla pagina **Releases** del repository GitHub **IZ0JNY/FeedLab-cm**:
 
 | Sistema | File | Come si avvia |
 |---|---|---|
-| Windows | `FeedLab-LSCX-Setup-{VERSION}.exe` | installer, senza diritti di amministratore; voce **FeedLab LSCX** nel menu Start |
-| Windows | `FeedLab-LSCX-{VERSION}-portable.zip` | estrai la cartella e doppio clic su `FeedLab.bat` |
-| Linux | `FeedLab-LSCX-{VERSION}-x86_64.AppImage` | `chmod +x` sul file, poi doppio clic |
+| Windows | `FeedLab-cm-Setup-{VERSION}.exe` | installer, senza diritti di amministratore; voce **FeedLab cm** nel menu Start |
+| Windows | `FeedLab-cm-{VERSION}-portable.zip` | estrai la cartella e doppio clic su `FeedLab.bat` |
+| Linux | `FeedLab-cm-{VERSION}-x86_64.AppImage` | `chmod +x` sul file, poi doppio clic |
 
-Se Windows mostra «Windows ha protetto il PC», premi **Ulteriori informazioni → Esegui comunque**. A ogni avvio FeedLab LSCX controlla se esiste una versione nuova; il pulsante **🔄 Controlla aggiornamenti** lo fa quando vuoi.
+Se Windows mostra «Windows ha protetto il PC», premi **Ulteriori informazioni → Esegui comunque**. A ogni avvio FeedLab cm controlla se esiste una versione nuova; il pulsante **🔄 Controlla aggiornamenti** lo fa quando vuoi.
 
 openEMS non serve per iniziare: si installa dopo, dalla scheda **🖥️ Full-wave openEMS**, solo se vuoi la verifica full-wave.
 
@@ -79,7 +79,7 @@ Il **3D del connettore montato** (anche esploso) mostra tubo sezionato, flangia,
 
 Qui si scaricano il **disegno PDF quotato** (con il foglio dei fori del connettore), lo **STEP** per il CAD, l'**STL** per la stampa 3D e i parametri JSON.
 
-![Disegno PDF del KB2SA generato da FeedLab LSCX]({IMG}/s22_drawing_pdf1.jpg)
+![Disegno PDF del KB2SA generato da FeedLab cm]({IMG}/s22_drawing_pdf1.jpg)
 
 ### 3.7 Feed + parabola con openEMS o CST (🖥️ Full-wave openEMS → ⑥)
 
@@ -127,4 +127,4 @@ Esempio: **2320 MHz, parabola piena da 120 cm, f/D 0,6, polarizzazione lineare**
 | 🧪 Misure vs simulazione | S11, diagramma, Sole e cielo freddo, lobo da CST/HFSS/GRASP |
 | ℹ️ Credits | autore, licenza, contributori (tra cui Bill KB2SA), fonti tecniche |
 
-FeedLab LSCX è software libero (GNU GPL v3). Segnalazioni e idee: pulsante **🐞 Segnala un problema** nella barra laterale, oppure github.com/IZ0JNY/FeedLab-LSCX.
+FeedLab cm è software libero (GNU GPL v3). Segnalazioni e idee: pulsante **🐞 Segnala un problema** nella barra laterale, oppure github.com/IZ0JNY/FeedLab-cm.

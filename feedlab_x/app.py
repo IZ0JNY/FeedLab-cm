@@ -76,7 +76,7 @@ def _fragment(fn):
 if "lang" not in S:
     S.lang = i18n.default_lang()
 i18n.set_lang(S.lang)
-st.set_page_config(page_title="FeedLab LSCX — feed per parabole a 23, 13, 9, 6 e 3 cm", page_icon="📡", layout="wide")
+st.set_page_config(page_title="FeedLab cm — feed per parabole a 23, 13, 9, 6 e 3 cm", page_icon="📡", layout="wide")
 from feedlab_x import beta as _beta
 _bst = _beta.status()
 if _bst["expiry"]:                                 # 30-day test builds only (off since 0.4.15)
@@ -124,7 +124,7 @@ def _band_name(k: str) -> str:
     return re.sub(r"(?<=\d)(cm|mm)$", r" \1", k)
 
 
-# FeedLab LSCX: the sidebar has FeedLab LSCX's band list (23, 13, 9, 6 and 3 cm, same labels and key as on 23-6 cm);
+# FeedLab cm: the sidebar has FeedLab cm's band list (23, 13, 9, 6 and 3 cm, same labels and key as on 23-6 cm);
 # this interface (FeedLab 1.1.0) runs only on 3 cm, feedlab_main.py runs the 23-6 cm one for the other choices
 from feedlab.waveguide import BAND_LABELS as _LSCX_BANDS, OTHER_FREQ as _OTHER, X_BAND_LABEL as _X_LABEL  # noqa: E402
 BANDS = dict(_LSCX_BANDS)
@@ -900,12 +900,11 @@ def _diag_dialog():
 
 
 from feedlab import freqlock as _freqlock  # noqa: E402
-_LSCX_NAME = "Il nome **LSCX** viene dalle bande IEEE: **L** (1–2 GHz: 23 cm), **S** (2–4 GHz: 13 e 9 cm), **C** (4–8 GHz: 6 cm), **X** (8–12 GHz: 3 cm)."   # Ivan 5/12/2026: «scriviamolo nelle info, bande IEEE»
 
 with st.sidebar:
-    st.title(f"📡 FeedLab LSCX {feedlab.__version__}")
+    st.title(f"📡 FeedLab cm {feedlab.__version__}")
     st.subheader("Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm")
-    st.caption("LSCX = bande IEEE L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY", help=_LSCX_NAME)
+    st.caption("Bande L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY")
     _bands = list(BANDS) + [_OTHER]
     band = st.selectbox("Banda", _bands, index=None, placeholder="Seleziona frequenza", key="band_sel",
                         on_change=_freqlock.changed)
@@ -1149,7 +1148,7 @@ def _apply_project(p: dict):
     """Open a project file: restore dish, band, feed, dimensions, material, illumination and mounting."""
     from feedlab_x import project as _project
     from feedlab_x.waveguide import suggest_rect_wg as _sug
-    if abs(float(p["inputs"]["f_ghz"]) - BANDS[_X_LABEL]) > 0.2:     # FeedLab LSCX, 3 cm: only 10 GHz projects
+    if abs(float(p["inputs"]["f_ghz"]) - BANDS[_X_LABEL]) > 0.2:     # FeedLab cm, 3 cm: only 10 GHz projects
         raise _project.OtherBandError(float(p["inputs"]["f_ghz"]))
     _project.apply(S, p)             # clean session first; also maps a feed type no longer in the list to its base type
     i = p["inputs"]

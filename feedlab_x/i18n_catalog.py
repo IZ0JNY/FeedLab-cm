@@ -6,16 +6,15 @@ contain numbers). Longer phrases win over shorter ones, so a sentence and its wo
 """
 
 ENTRIES = [
-    # FeedLab LSCX (3 cm interface)
-    ('FeedLab LSCX — feed per parabole a 23, 13, 9, 6 e 3 cm', 'FeedLab LSCX — dish feeds for 23, 13, 9, 6 and 3 cm'),
+    # FeedLab cm (3 cm interface)
+    ('FeedLab cm — feed per parabole a 23, 13, 9, 6 e 3 cm', 'FeedLab cm — dish feeds for 23, 13, 9, 6 and 3 cm'),
     ('Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm', 'Dish feed design for 23, 13, 9, 6 and 3 cm'),
-    ('LSCX = bande IEEE L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY', 'LSCX = IEEE L, S, C and X bands · 1.2–10.4 GHz · Software designed by Ivan IZ0JNY'),
-    ('Il nome **LSCX** viene dalle bande IEEE: **L** (1–2 GHz: 23 cm), **S** (2–4 GHz: 13 e 9 cm), **C** (4–8 GHz: 6 cm), **X** (8–12 GHz: 3 cm).', 'The name **LSCX** comes from the IEEE bands: **L** (1–2 GHz: 23 cm), **S** (2–4 GHz: 13 and 9 cm), **C** (4–8 GHz: 6 cm), **X** (8–12 GHz: 3 cm).'),
+    ('Bande L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY', 'L, S, C and X bands · 1.2–10.4 GHz · Software designed by Ivan IZ0JNY'),
     ('La frequenza del progetto è bloccata: resta {f}. Per passare a {n} riparti dalla Procedura guidata (il feed scelto si perde).', "The project's frequency is locked: it stays {f}. To move to {n} start again from the Guided procedure (the chosen feed is dropped)."),
     ('🧭 Ricomincia dalla procedura guidata', '🧭 Start again from the guided procedure'),
     ('Tieni questa frequenza', 'Keep this frequency'),
     ('Questo progetto è a {f:g} MHz: scegli prima la sua banda nella barra laterale, poi aprilo.', 'This project is at {f:g} MHz: choose its band in the sidebar first, then open it.'),
-    ('Questo progetto è a {f:g} GHz, fuori dalle bande di FeedLab LSCX: è un progetto di FeedLab.', 'This project is at {f:g} GHz, outside the FeedLab LSCX bands: it is a FeedLab project.'),
+    ('Questo progetto è a {f:g} GHz, fuori dalle bande di FeedLab cm: è un progetto di FeedLab.', 'This project is at {f:g} GHz, outside the FeedLab cm bands: it is a FeedLab project.'),
     ('🛠️ Verifica la fattibilità meccanica', '🛠️ Check mechanical feasibility'),
     ('controlla fori, viti, filetti, teste, pareti, lamature e interno RF prima di produrre', 'checks holes, screws, threads, heads, walls, counterbores and the RF interior before production'),
     ('🛠️ Fattibilità meccanica: pronto per la produzione?', '🛠️ Mechanical feasibility: ready for production?'),

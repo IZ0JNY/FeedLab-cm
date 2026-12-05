@@ -116,7 +116,7 @@ def _title_block(fig, geo, title, material, sheet):
             ("Materiale", material), ("Tolleranze generali", f"±{general_tolerance(geo.f_ghz):g} mm  (Ø interni: precisione λ/100)"),
             ("Tolleranze fori", HOLE_TOLERANCES),
             ("Quote", "mm  —  z = 0 faccia flangia d'ingresso"),
-            ("Data / Foglio", f"{_dt.date.today().isoformat()}  —  {sheet}"), ("Generato da", "FeedLab LSCX")]
+            ("Data / Foglio", f"{_dt.date.today().isoformat()}  —  {sheet}"), ("Generato da", "FeedLab cm")]
     # translate whole texts first, then wrap (a wrapped line would no longer match the translation)
     cells = [(i18n.tr(k), textwrap.wrap(i18n.tr(str(v)), 52) or [""]) for k, v in rows]
     n_lines = sum(len(v) for _, v in cells)
@@ -362,7 +362,7 @@ def _probe_flange_makers(lau) -> str:
 
 
 def _coax_sheet(geo, title, material, sheet):
-    """FeedLab LSCX: drilling of the input guide for the N/SMA connector(s): side view of the input tube with the
+    """FeedLab cm: drilling of the input guide for the N/SMA connector(s): side view of the input tube with the
     centre hole and the 4 fixing holes of each connector, quoted from the base, and the hole table."""
     from matplotlib.patches import Circle, Rectangle
     from . import i18n

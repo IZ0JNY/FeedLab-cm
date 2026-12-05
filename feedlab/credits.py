@@ -8,7 +8,7 @@ from . import __version__, dishes
 
 AUTHOR = "Ivan De Cesaris, IZ0JNY"
 EMAIL = "ivan@iz0jny.it"
-REPO = "https://github.com/IZ0JNY/FeedLab-LSCX"
+REPO = "https://github.com/IZ0JNY/FeedLab-cm"
 COPYRIGHT = "© 2026 Ivan De Cesaris, IZ0JNY"
 LICENSE_NAME = "GNU General Public License v3.0 o successiva (GPL-3.0-or-later)"
 LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
@@ -146,14 +146,13 @@ def dish_sources() -> list[str]:
 def render(st, header: bool = True) -> None:
     if header:
         st.header("ℹ️ Credits")
-    st.markdown(f"**FeedLab LSCX — feed per parabole a 23, 13, 9, 6 e 3 cm**  \n"
+    st.markdown(f"**FeedLab cm — feed per parabole a 23, 13, 9, 6 e 3 cm**  \n"
                 f"Versione **{__version__}**")
-    st.caption("Il nome **LSCX** viene dalle bande IEEE: **L** (1–2 GHz: 23 cm), **S** (2–4 GHz: 13 e 9 cm), **C** (4–8 GHz: 6 cm), **X** (8–12 GHz: 3 cm).")
     st.markdown(f"Software sviluppato da **{AUTHOR}**  \n"
                 f"✉️ [{EMAIL}](mailto:{EMAIL}) · GitHub: [{REPO.split('//')[1]}]({REPO})")
     from . import donate, i18n
     _lang = i18n.get_lang()
-    if donate.account():   # «Sostieni FeedLab LSCX» box: choose the level below, then the big PayPal button above
+    if donate.account():   # «Sostieni FeedLab cm» box: choose the level below, then the big PayPal button above
         _key = "donate_box_tab" if header else "donate_box_dlg"
         st.markdown(donate.BOX_CSS.format(key=_key), unsafe_allow_html=True)
         _en = _lang == "en"

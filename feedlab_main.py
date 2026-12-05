@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT).startswith("/mount/src/"):            # Streamlit Community Cloud checkout
     import streamlit as st
     st.error("FeedLab non è disponibile come app web: scarica il programma per Windows da "
-             "https://github.com/IZ0JNY/FeedLab-LSCX/releases")
+             "https://github.com/IZ0JNY/FeedLab-cm/releases")
     st.stop()
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -21,7 +21,7 @@ if str(ROOT) not in sys.path:
 from feedlab import diagnostics as _diag  # noqa: E402
 
 _diag.setup()                                       # errors go to <config>/FeedLab/logs/feedlab.log
-# FeedLab LSCX: 23, 13, 9 and 6 cm run FeedLab LSC's interface (feedlab/app.py); 3 cm runs FeedLab 1.1.0 as it is
+# FeedLab cm: 23, 13, 9 and 6 cm run FeedLab LSC's interface (feedlab/app.py); 3 cm runs FeedLab 1.1.0 as it is
 # (feedlab_x/app.py: WR-90/WR-75, λ/4 plate, mounting, CNC options, costs). Both sidebars have the same band list
 # and key, so choosing a band there switches interface; the design of the other one is not kept (a band change
 # always redesigns the feed). Program-level state (language, update and beta notices) stays.

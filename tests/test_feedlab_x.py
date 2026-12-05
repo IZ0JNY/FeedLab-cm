@@ -1,4 +1,4 @@
-"""FeedLab LSCX, 3 cm: the copy of FeedLab 1.1.0 (feedlab_x) imports only itself, uses FeedLab LSCX's folders,
+"""FeedLab cm, 3 cm: the copy of FeedLab 1.1.0 (feedlab_x) imports only itself, uses FeedLab cm's folders,
 log, updates and Credits, and gives metric M4/M3 screws on WR-90/WR-75 (Ivan: metric default at 10 GHz)."""
 import pathlib
 import re
@@ -12,7 +12,7 @@ def test_no_import_of_feedlab_engine():
     for p in (ROOT / "feedlab_x").glob("*.py"):
         for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
             if re.match(r"\s*(from|import) feedlab(\.|\s)", line) and "_sys" not in p.read_text(encoding="utf-8")[:400]:
-                if "import APP_DIR" not in line and "BAND_LABELS" not in line:
+                if "import APP_DIR" not in line and "BAND_LABELS" not in line and "import freqlock" not in line:
                     bad.append(f"{p.name}:{n}: {line.strip()}")
     assert not bad, bad
 
@@ -23,7 +23,7 @@ def test_program_modules_are_lscx():
     import feedlab_x
     from feedlab_x import credits as c2, diagnostics as d2, outdir as o2, updates as u2
     assert (c2, d2, o2, u2) == (credits, diagnostics, outdir, updates)
-    assert feedlab_x.__version__ == feedlab.__version__ and "FeedLab-LSCX" in updates.API_URL
+    assert feedlab_x.__version__ == feedlab.__version__ and "FeedLab-cm" in updates.API_URL
 
 
 def test_x_band_feedlab_110():

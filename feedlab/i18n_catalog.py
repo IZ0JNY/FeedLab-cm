@@ -6,7 +6,7 @@ contain numbers). Longer phrases win over shorter ones, so a sentence and its wo
 """
 
 ENTRIES = [
-    # FeedLab LSCX phase 2: septum feeds (tab «Feed septum»)
+    # FeedLab cm phase 2: septum feeds (tab «Feed septum»)
     ('🌀 Feed septum', '🌀 Septum feed'),
     ('Feed septum (polarizzazione circolare, due porte coassiali)', 'Septum feed (circular polarisation, two coaxial ports)'),
     ("Un setto a gradini divide la guida in due metà, ognuna con la sua sonda N o SMA: una porta riceve in RHCP, l'altra in LHCP, senza ibrido. Il setto è una lamiera tagliata: c'è il disegno di taglio e il DXF.", 'A stepped septum splits the waveguide into two halves, each with its own N or SMA probe: one port receives RHCP, the other LHCP, with no hybrid. The septum is a cut metal sheet: the cutting drawing and the DXF are provided.'),
@@ -100,7 +100,7 @@ ENTRIES = [
     ('oltre la sua frequenza massima', 'beyond its maximum frequency'),
     ('la flangia del connettore sporge dietro la piastra di fondo: allontana la sonda dal fondo', 'the connector flange sticks out behind the back plate: move the probe away from it'),
     ('la flangia del connettore va oltre il tratto a tutta altezza del setto', 'the connector flange goes beyond the full-height section of the septum'),
-    # FeedLab LSCX: price estimate, quote package and online workshops (costing.py, cnc_services.py)
+    # FeedLab cm: price estimate, quote package and online workshops (costing.py, cnc_services.py)
     ('Fai da te: tubo e lamiere già tagliati, calandri e rivetti o stagni tu', 'Do it yourself: tube and sheet blanks bought cut, you roll and rivet or solder'),
     ('💶 Quanto costa farlo? STIMA del prezzo e preventivo', '💶 What does it cost to make? Price ESTIMATE and quote'),
     ("Stima calcolata da FeedLab sulle quote del feed: tubo tagliato e sfacciato al tornio, lamiera tagliata al laser (fondo, anelli, cono), lamiera calandrata dove il tubo commerciale non basta, giunzioni e fori del connettore. Per il prezzo vero carica il pacchetto qui sotto sul sito di un'officina: FeedLab non invia nessun file.", 'Estimate computed by FeedLab from the feed dimensions: tube cut and faced on the lathe, laser-cut sheet (backshort, rings, cone), rolled sheet where a commercial tube is not wide enough, joints and connector holes. For the real price upload the package below to a workshop website: FeedLab sends no file.'),
@@ -163,7 +163,7 @@ ENTRIES = [
     ('Paul Wade N1BWT (oggi W1GHZ)', 'Paul Wade N1BWT (now W1GHZ)'),
     ('QEX (gennaio 1995)', 'QEX (January 1995)'),
     ('feed Kumar con connettore SMA, trombe e misure di efficienza a 6 cm', 'Kumar feed with SMA connector, horns and efficiency measurements on 6 cm'),
-    # FeedLab LSCX: feed + dish in one openEMS model (Bill KB2SA), G/T against elevation (ANTC), free frequency in MHz
+    # FeedLab cm: feed + dish in one openEMS model (Bill KB2SA), G/T against elevation (ANTC), free frequency in MHz
     ('Frequenza (MHz)', 'Frequency (MHz)'),
     ("modello feed + parabola insieme, G/T in funzione dell'elevazione, codice ANTC e tabelle (0.2.0)", 'feed + dish in one model, G/T against elevation, ANTC code and tables (0.2.0)'),
     ('*High performance 1.9m station for 23cm EME* (2024) e metodo feed + parabola nello stesso modello full-wave (CST)', '*High performance 1.9m station for 23cm EME* (2024) and feed + dish in one full-wave model (CST)'),
@@ -242,7 +242,7 @@ ENTRIES = [
     ('Campo lontano CST (.txt)', 'CST far field (.txt)'),
     ('{q} massima {d:.2f} dBi · T antenna a 10°/30°/90°: {a:.1f} / {b:.1f} / {c:.1f} K.', '{q} peak {d:.2f} dBi · antenna T at 10°/30°/90°: {a:.1f} / {b:.1f} / {c:.1f} K.'),
     ('fuoco', 'focus'),
-    # FeedLab LSCX: KB2SA ideas (receive chain, feed position, measured dish, KB2SA feed, choke sweep, tuning)
+    # FeedLab cm: KB2SA ideas (receive chain, feed position, measured dish, KB2SA feed, choke sweep, tuning)
     ("Appoggia un'asta dritta sul bordo, attraverso il centro, e misura la profondità della superficie a varie distanze dal centro (anche su due o tre diametri diversi). FeedLab trova la parabola che passa meglio per i punti: focale, f/D e quanto la superficie si scosta.", 'Lay a straight bar across the rim, through the centre, and measure the depth of the surface at several distances from the centre (also along two or three different diameters). FeedLab finds the parabolic profile that best fits the points: focal length, f/D and how far the surface deviates.'),
     ('parabola misurata a punti: {n} punti, f = {f:.1f} cm', 'dish measured by points: {n} points, f = {f:.1f} cm'),
     ('Punti misurati', 'Measured points'),
@@ -320,7 +320,7 @@ ENTRIES = [
     ('feed a un choke profondo, arretramento del choke, supporti del feed, isolamento delle sonde, perdita sonda → LNA, posizione del feed in RX e TX, taratura col sole e col cielo freddo', 'feed with one deep choke, choke setback, feed struts, probe isolation, probe → LNA loss, feed position for RX and TX, tuning with the sun and the cold sky'),
     ('trasmissione e perdita delle parabole a rete', 'transmission and loss of mesh dishes'),
     ('ombra e diffusione dei supporti del feed', 'shadow and scattering of the feed struts'),
-    # FeedLab LSCX: connector flange variants, openEMS coaxial port
+    # FeedLab cm: connector flange variants, openEMS coaxial port
     ("Con queste celle per λ la lamiera da {t:g} mm è più sottile di 1,5 celle e la mesh non la vedrebbe: nel modello le pareti sono ispessite verso l'esterno di {d:.2f} mm (le superfici interne restano dove sono).", 'With these cells per λ the {t:g} mm sheet is thinner than 1.5 cells and the mesh would not see it: in the model the walls are thickened outward by {d:.2f} mm (the inner surfaces stay where they are).'),
     ("Per chi ha openEMS o CST Studio Suite: il feed progettato, con contorni aperti e monitor del campo lontano, pronto da simulare: ingresso coassiale (sonda, piastra di fondo e porta da 50 Ω per sonda), anche con la parabola davanti. Ogni ZIP contiene le istruzioni (LEGGIMI).", 'For openEMS or CST Studio Suite users: the designed feed, with open boundaries and far-field monitors, ready to simulate: coaxial input (probe, backshort and a 50 Ω port per probe), also with the dish in front of it. Each ZIP contains the instructions (README).'),
     ('Flangia del connettore', 'Connector flange'),
@@ -446,11 +446,10 @@ ENTRIES = [
     ('Simmetria: modello intero (la sonda coassiale non è simmetrica)', 'Symmetry: full model (the coaxial probe is not symmetric)'),
     ('Ingresso coassiale: connettore {con}, sonda Ø {d:.1f} mm lunga {l:.1f} mm a {z:.1f} mm dal fondo, porta concentrata da 50 Ω tra parete e sonda{p2}. S11 è quello visto dal connettore.', 'Coaxial input: {con} connector, probe Ø {d:.1f} mm, {l:.1f} mm long, {z:.1f} mm from the backshort, 50 Ω lumped port between wall and probe{p2}. S11 is the one seen from the connector.'),
     ('; la seconda sonda è chiusa su 50 Ω', '; the second probe is terminated in 50 Ω'),
-    # FeedLab LSCX (23/13/9/6/3 cm)
-    ('FeedLab LSCX — feed per parabole a 23, 13, 9, 6 e 3 cm', 'FeedLab LSCX — dish feeds for 23, 13, 9, 6 and 3 cm'),
+    # FeedLab cm (23/13/9/6/3 cm)
+    ('FeedLab cm — feed per parabole a 23, 13, 9, 6 e 3 cm', 'FeedLab cm — dish feeds for 23, 13, 9, 6 and 3 cm'),
     ('Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm', 'Dish feed design for 23, 13, 9, 6 and 3 cm'),
-    ('LSCX = bande IEEE L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY', 'LSCX = IEEE L, S, C and X bands · 1.2–10.4 GHz · Software designed by Ivan IZ0JNY'),
-    ('Il nome **LSCX** viene dalle bande IEEE: **L** (1–2 GHz: 23 cm), **S** (2–4 GHz: 13 e 9 cm), **C** (4–8 GHz: 6 cm), **X** (8–12 GHz: 3 cm).', 'The name **LSCX** comes from the IEEE bands: **L** (1–2 GHz: 23 cm), **S** (2–4 GHz: 13 and 9 cm), **C** (4–8 GHz: 6 cm), **X** (8–12 GHz: 3 cm).'),
+    ('Bande L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY', 'L, S, C and X bands · 1.2–10.4 GHz · Software designed by Ivan IZ0JNY'),
     ('La frequenza del progetto è bloccata: resta {f}. Per passare a {n} riparti dalla Procedura guidata (il feed scelto si perde).', "The project's frequency is locked: it stays {f}. To move to {n} start again from the Guided procedure (the chosen feed is dropped)."),
     ('🧭 Ricomincia dalla procedura guidata', '🧭 Start again from the guided procedure'),
     ('Tieni questa frequenza', 'Keep this frequency'),
@@ -458,7 +457,7 @@ ENTRIES = [
     ('f/D troppo basso per il W2IMU', 'f/D too low for the W2IMU'),
     ('TM11 sotto il taglio): apertura portata a 1.25 λ; per f/D 0.35-0.5 usa VE4MA o Chaparral', 'TM11 below cutoff): aperture set to 1.25 λ; for f/D 0.35-0.5 use VE4MA or Chaparral'),
     ('B oltre 1.9 λ: propagano modi superiori (TE12)', 'B above 1.9 λ: higher modes propagate (TE12)'),
-    ('Questo progetto è a {f:g} GHz, fuori dalle bande di FeedLab LSCX ({a:g}–{b:g} GHz): è un progetto di FeedLab. Un progetto a 10 GHz si apre scegliendo prima la banda 3 cm.', 'This project is at {f:g} GHz, outside the FeedLab LSCX bands ({a:g}–{b:g} GHz): it is a FeedLab project. A 10 GHz project opens after choosing the 3 cm band first.'),
+    ('Questo progetto è a {f:g} GHz, fuori dalle bande di FeedLab cm ({a:g}–{b:g} GHz): è un progetto di FeedLab. Un progetto a 10 GHz si apre scegliendo prima la banda 3 cm.', 'This project is at {f:g} GHz, outside the FeedLab cm bands ({a:g}–{b:g} GHz): it is a FeedLab project. A 10 GHz project opens after choosing the 3 cm band first.'),
     ('Primo fuoco', 'Prime focus'),
     ('Su 23, 13 e 9 cm quasi tutte le parabole EME sono a primo fuoco; le offset si usano soprattutto a 6 cm', 'On 23, 13 and 9 cm almost all EME dishes are prime focus; offset dishes are used mostly on 6 cm'),
     ('convenzione dei costruttori di parabole offset (f diviso la larghezza)', 'convention of offset dish makers (f divided by the width)'),
@@ -491,7 +490,7 @@ ENTRIES = [
     ('scarto quadratico medio della superficie dal paraboloide ideale (perdita di Ruze)', 'root mean square deviation of the surface from the ideal paraboloid (Ruze loss)'),
     ('Ø ostacolo centrale (mm)', 'Central obstruction Ø (mm)'),
     ('vuoto = ingombro del feed', 'empty = size of the feed'),
-    ("feed, supporto o sottoriflettore davanti alla parabola; vuoto = l'ingombro del feed calcolato da FeedLab LSCX", 'feed, support or subreflector in front of the dish; empty = the feed size computed by FeedLab LSCX'),
+    ("feed, supporto o sottoriflettore davanti alla parabola; vuoto = l'ingombro del feed calcolato da FeedLab cm", 'feed, support or subreflector in front of the dish; empty = the feed size computed by FeedLab cm'),
     ('Perdita della rete: **{l:.2f} dB** (passa il {p:.1f}% della potenza)', 'Mesh loss: **{l:.2f} dB** ({p:.1f}% of the power goes through)'),
     ('Maglia troppo larga per questa banda: oltre il 5% della potenza passa dietro la parabola (e il rumore del terreno entra). Usa una rete più fitta.', 'Mesh too coarse for this band: more than 5% of the power goes behind the dish (and ground noise comes in). Use a finer mesh.'),
     ('Ostacolo centrale Ø {b:.0f} mm: bloccaggio **{l:.2f} dB**', 'Central obstruction Ø {b:.0f} mm: blockage **{l:.2f} dB**'),
@@ -500,7 +499,7 @@ ENTRIES = [
     ("piastra che chiude il fondo della guida d'ingresso (backshort); vuoto = automatico (3 mm su 23 cm, 2 mm su 13 e 9 cm, 1,5 mm su 6 cm). Le sonde si misurano dalla sua faccia interna", 'plate that closes the back of the input guide (backshort); empty = automatic (3 mm on 23 cm, 2 mm on 13 and 9 cm, 1.5 mm on 6 cm). The probes are measured from its inner face'),
     ("Connettore, sonde e fori dell'ingresso coassiale si scelgono nella scheda Ingresso coassiale.", 'Connector, probes and holes of the coaxial input are chosen in the Coaxial input tab.'),
     ("Fori del connettore {c} nella guida d'ingresso ({n} × foro centrale + 4 di fissaggio): nel PDF (foglio dei fori), nello STEP e nell'STL. Si scelgono nella scheda Ingresso coassiale.", '{c} connector holes in the input guide ({n} × centre hole + 4 fixing holes): in the PDF (drilling sheet), STEP and STL. They are chosen in the Coaxial input tab.'),
-    ("Il feed si alimenta con una sonda coassiale: un connettore N o SMA avvitato sulla parete della guida d'ingresso, con il pin (o un tondino saldato al pin) che entra nella guida. Il fondo della guida è chiuso da una piastra piana (backshort). FeedLab LSCX calcola dove fare i fori e li mette nel modello 3D, nello STEP/STL e nel disegno PDF.", 'The feed is driven by a coaxial probe: an N or SMA connector screwed on the wall of the input guide, its pin (or a rod soldered to the pin) going into the guide. The back of the guide is closed by a flat plate (backshort). FeedLab LSCX works out where to drill and puts the holes in the 3D model, the STEP/STL files and the PDF drawing.'),
+    ("Il feed si alimenta con una sonda coassiale: un connettore N o SMA avvitato sulla parete della guida d'ingresso, con il pin (o un tondino saldato al pin) che entra nella guida. Il fondo della guida è chiuso da una piastra piana (backshort). FeedLab cm calcola dove fare i fori e li mette nel modello 3D, nello STEP/STL e nel disegno PDF.", 'The feed is driven by a coaxial probe: an N or SMA connector screwed on the wall of the input guide, its pin (or a rod soldered to the pin) going into the guide. The back of the guide is closed by a flat plate (backshort). FeedLab cm works out where to drill and puts the holes in the 3D model, the STEP/STL files and the PDF drawing.'),
     ('Connettore', 'Connector'),
     ('N su 23, 13 e 9 cm (potenza, robustezza); SMA comune su 6 cm e per i soli ricevitori', 'N on 23, 13 and 9 cm (power, strength); SMA is common on 6 cm and for receive-only feeds'),
     ('Sonde', 'Probes'),
@@ -746,7 +745,7 @@ ENTRIES = [
     ('Progetti salvati da FeedLab nella cartella output, i più recenti in cima.', 'Projects saved by FeedLab in the output folder, newest first.'),
     ('Nessun progetto nella cartella output: i progetti compaiono qui dopo «⚙️ Genera».', 'No projects in the output folder yet: they appear here after «⚙️ Generate».'),
     ('1 file pronto.', '1 file ready.'),
-    ("Il feed «{name}» non è nella lista dei feed di FeedLab LSCX: questo progetto non si può aprire. Scegli un altro feed nella scheda Progetto feed.", 'The feed «{name}» is not in the FeedLab LSCX feed list: this project cannot be opened. Choose another feed in the Feed design tab.'),
+    ("Il feed «{name}» non è nella lista dei feed di FeedLab cm: questo progetto non si può aprire. Scegli un altro feed nella scheda Progetto feed.", 'The feed «{name}» is not in the FeedLab cm feed list: this project cannot be opened. Choose another feed in the Feed design tab.'),
     ('💾 1 file salvato in: `{p}`', '💾 1 file saved to: `{p}`'),
     ('💾 Salva anche nella cartella output', '💾 Also save to the output folder'),
     ("I file vanno in una sottocartella col nome scelto qui sopra; quelli con lo stesso nome vengono sostituiti.", 'The files go to a subfolder named as chosen above; files with the same name are replaced.'),
@@ -759,10 +758,10 @@ ENTRIES = [
     ('Salvataggio nella cartella output non riuscito: {e}', 'Saving to the output folder failed: {e}'),
     ('💾 Salva nella cartella output', '💾 Save to the output folder'),
     ('Elenco degli sponsor su GitHub', 'List of sponsors on GitHub'),
-    ('FeedLab LSCX è il frutto di centinaia di ore di progettazione e sviluppo. Se lo usi e lo apprezzi, considera una piccola donazione per il suo continuo sviluppo. FeedLab LSCX te ne sarà grato!', 'FeedLab LSCX is the result of hundreds of hours of design and development. If you use it and find it useful, please consider a small donation towards its continued development. FeedLab LSCX will be grateful!'),
+    ('FeedLab cm è il frutto di centinaia di ore di progettazione e sviluppo. Se lo usi e lo apprezzi, considera una piccola donazione per il suo continuo sviluppo. FeedLab cm te ne sarà grato!', 'FeedLab cm is the result of hundreds of hours of design and development. If you use it and find it useful, please consider a small donation towards its continued development. FeedLab cm will be grateful!'),
     ('Dona con PayPal', 'Donate with PayPal'),
     ('Offerta libera', 'Any amount'),
-    ('Sostieni FeedLab LSCX', 'Support FeedLab LSCX'),
+    ('Sostieni FeedLab cm', 'Support FeedLab cm'),
     ('Scegli il livello, poi premi il pulsante:', 'Choose a level, then press the button:'),
     ('☕ Offrimi un caffè', '☕ Buy me a coffee'),
     ('feedback sulla 0.4.34: sezione a quarto della tromba diagonale, nota OE2IGL sulle parabole prime focus, flangia WR-22 rotonda nel modello 3D (0.4.35)', 'feedback on 0.4.34: quarter cut of the diagonal horn, OE2IGL note on prime-focus dishes, round WR-22 flange in the 3D model (0.4.35)'),
@@ -1795,7 +1794,7 @@ ENTRIES = [
     ('per contenere lo scalino più profondo', 'to hold the deepest step'),
     ('facile al tornio fino a 47 GHz; da 76 GHz si usano Pickett-Potter o cavity feed', 'easy on the lathe up to 47 GHz; from 76 GHz Pickett-Potter or cavity feeds are used'),
     ('Chiudere questa finestra per continuare (✕ in alto a destra).', 'Close this window to continue (✕ at the top right).'),
-    ('FeedLab LSCX — Laboratorio di Progettazione di feed/illuminatori a microonde', 'FeedLab LSCX — Microwave Feed/Illuminator Design Lab'),
+    ('FeedLab cm — Laboratorio di Progettazione di feed/illuminatori a microonde', 'FeedLab cm — Microwave Feed/Illuminator Design Lab'),
     ('Laboratorio di Progettazione di feed/illuminatori a microonde', 'Microwave Feed/Illuminator Design Lab'),
     ('basato su W1GHZ Antenna Book, design guide OE2IGL e letteratura', 'based on the W1GHZ Antenna Book, OE2IGL design guides and the literature'),
     ('Lingua / Language', 'Language'),
@@ -2339,7 +2338,7 @@ ENTRIES = [
     ('Bloccaggio', 'Blockage'),
     ('f/D ottimo', 'optimum f/D'),
     ('T sistema', 'T system'),
-    ('Generato da FeedLab LSCX. Simulazione FDTD openEMS; efficienza con il metodo', 'Generated by FeedLab LSCX. openEMS FDTD simulation; efficiency with the'),
+    ('Generato da FeedLab cm. Simulazione FDTD openEMS; efficienza con il metodo', 'Generated by FeedLab cm. openEMS FDTD simulation; efficiency with the'),
     ('sui tagli E/H (ipotesi BOR1).', 'method on the E/H cuts (BOR1 assumption).'),
     ('Efficienza vs f/D (feed nel centro di fase)', 'Efficiency vs f/D (feed at the phase centre)'),
     ('Lobo a', 'Pattern at'),

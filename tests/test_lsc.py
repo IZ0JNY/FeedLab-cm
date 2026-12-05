@@ -1,4 +1,4 @@
-"""FeedLab LSCX (23/13/9/6 cm): bands, sheet wall, coaxial probe input with the connector holes, custom dish with
+"""FeedLab cm (23/13/9/6 cm): bands, sheet wall, coaxial probe input with the connector holes, custom dish with
 wire mesh."""
 import math
 

@@ -1,17 +1,17 @@
 [Desktop Entry]
 Type=Application
-Name=FeedLab LSCX
+Name=FeedLab cm
 GenericName=Dish feed designer (23/13/9/6/3 cm)
 GenericName[it]=Progettazione di feed per parabole (23/13/9/6/3 cm)
 Comment=Design and simulate dish feeds for 1.2-10.5 GHz EME (23, 13, 9, 6 and 3 cm)
 Comment[it]=Progetta e simula illuminatori per parabole da 1,2 a 10,5 GHz (EME a 23, 13, 9, 6 e 3 cm)
-Exec=feedlab-lscx
-Icon=feedlab-lscx
+Exec=feedlab-cm
+Icon=feedlab-cm
 Terminal=false
 Categories=Science;Engineering;HamRadio;
 Keywords=antenna;feed;horn;dish;EME;openEMS;23cm;13cm;9cm;6cm;
 Actions=browser;
 
 [Desktop Action browser]
-Name=FeedLab LSCX (browser)
-Exec=feedlab-lscx --browser
+Name=FeedLab cm (browser)
+Exec=feedlab-cm --browser

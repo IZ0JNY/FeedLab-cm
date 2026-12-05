@@ -259,7 +259,7 @@ class RetiredFeedError(ValueError):
 
 
 class OtherBandError(RetiredFeedError):
-    """FeedLab LSCX, 3 cm interface: a project of another band (23-6 cm: choose that band first; from 24 GHz: a
+    """FeedLab cm, 3 cm interface: a project of another band (23-6 cm: choose that band first; from 24 GHz: a
     FeedLab project)."""
 
     def __init__(self, f_ghz: float):
@@ -270,7 +270,7 @@ class OtherBandError(RetiredFeedError):
         if self.f_ghz < 9.6:
             return i18n.tr("Questo progetto è a {f:g} MHz: scegli prima la sua banda nella barra laterale, poi "
                            "aprilo.", lang).format(f=self.f_ghz * 1000)
-        return i18n.tr("Questo progetto è a {f:g} GHz, fuori dalle bande di FeedLab LSCX: è un progetto di FeedLab.",
+        return i18n.tr("Questo progetto è a {f:g} GHz, fuori dalle bande di FeedLab cm: è un progetto di FeedLab.",
                        lang).format(f=self.f_ghz)
 
 

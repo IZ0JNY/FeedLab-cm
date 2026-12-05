@@ -1,6 +1,6 @@
-# FeedLab LSCX — feed per parabole a 23, 13, 9, 6 e 3 cm
+# FeedLab cm — feed per parabole a 23, 13, 9, 6 e 3 cm
 
-*(repository: [IZ0JNY/FeedLab-LSCX](https://github.com/IZ0JNY/FeedLab-LSCX))*
+*(repository: [IZ0JNY/FeedLab-cm](https://github.com/IZ0JNY/FeedLab-cm))*
 
 Software per **progettare e simulare illuminatori (feed) per parabole EME sulle bande L, S, C e X: 23, 13, 9, 6 e
 3 cm (1,2–10,5 GHz)**. Nasce da [FeedLab LSC](https://github.com/IZ0JNY/FeedLab-LSC) (23–6 cm, beta 0.3) con in più
@@ -8,7 +8,7 @@ la **banda X a 10368 MHz** presa da [FeedLab](https://github.com/IZ0JNY/FeedLab)
 **WR-90 o WR-75** tramite la piastrina λ/4, con le viti metriche di default (M4 per WR-90, M3 per WR-75), e la lista
 dei feed è quella di FeedLab 1.1.0. Le bande da 24 GHz in su sono in FeedLab mm. Progetto separato, con versioni,
 release, installer e cartella di installazione propri, così i programmi convivono sullo stesso PC. Piano di lavoro,
-bande, feed e fasi in [`PIANO_LSC.md`](PIANO_LSC.md). Il nome **LSCX** viene dalle bande IEEE: **L** (1–2 GHz: 23 cm), **S** (2–4 GHz: 13 e 9 cm), **C** (4–8 GHz: 6 cm), **X** (8–12 GHz: 3 cm).
+bande, feed e fasi in [`PIANO_LSC.md`](PIANO_LSC.md).
 
 Differenze da FeedLab:
 - **bande** 1296 MHz (23 cm), 2320 e 2304 MHz (13 cm), 3400 MHz (9 cm), 5760 MHz (6 cm), 10368 MHz (3 cm) e frequenza libera da 1200 a 10500 MHz (anche non canonica, es. 8400 MHz); fino a 9500 MHz ingresso coassiale, sopra guida WR;
@@ -39,35 +39,35 @@ Le basi di conoscenza sono:
 | `noise` | T_sky (con correzione di Planck), T_rx, T_spillover, T_antenna integrata sul pattern, G/T, sun noise atteso |
 
 
-## 💙 Sostieni FeedLab LSCX
+## 💙 Sostieni FeedLab cm
 
-FeedLab LSCX è il frutto di centinaia di ore di progettazione e sviluppo. Se lo usi e lo apprezzi, considera una piccola donazione per il suo continuo sviluppo. FeedLab LSCX te ne sarà grato! Nella finestra **ℹ️ Credits** del programma scegli il livello, ognuno con un piccolo feed colorato nel suo metallo (Alluminio 5 €, Ottone 10 €, Rame 20 €, Argento 50 €, Oro 100 €, Platino offerta libera), e premi **Dona con PayPal**; gli stessi livelli sono anche in fondo alla [pagina di download](https://github.com/IZ0JNY/FeedLab-LSCX/releases/latest).
+FeedLab cm è il frutto di centinaia di ore di progettazione e sviluppo. Se lo usi e lo apprezzi, considera una piccola donazione per il suo continuo sviluppo. FeedLab cm te ne sarà grato! Nella finestra **ℹ️ Credits** del programma scegli il livello, ognuno con un piccolo feed colorato nel suo metallo (Alluminio 5 €, Ottone 10 €, Rame 20 €, Argento 50 €, Oro 100 €, Platino offerta libera), e premi **Dona con PayPal**; gli stessi livelli sono anche in fondo alla [pagina di download](https://github.com/IZ0JNY/FeedLab-cm/releases/latest).
 
-*FeedLab LSCX is the result of hundreds of hours of design and development. If you use it and find it useful, please consider a small donation towards its continued development. FeedLab LSCX will be grateful! In the program's **ℹ️ Credits** window choose the level, each with a little feed coloured in its metal (Aluminium €5, Brass €10, Copper €20, Silver €50, Gold €100, Platinum any amount), and press **Donate with PayPal**; the same levels are also at the bottom of the [download page](https://github.com/IZ0JNY/FeedLab-LSCX/releases/latest).*
+*FeedLab cm is the result of hundreds of hours of design and development. If you use it and find it useful, please consider a small donation towards its continued development. FeedLab cm will be grateful! In the program's **ℹ️ Credits** window choose the level, each with a little feed coloured in its metal (Aluminium €5, Brass €10, Copper €20, Silver €50, Gold €100, Platinum any amount), and press **Donate with PayPal**; the same levels are also at the bottom of the [download page](https://github.com/IZ0JNY/FeedLab-cm/releases/latest).*
 
-## FeedLab LSCX per Windows
+## FeedLab cm per Windows
 
-Scarica **`FeedLab-LSCX-Setup-<versione>.exe`** dalla pagina [Releases](https://github.com/IZ0JNY/FeedLab-LSCX/releases) e avvialo: si installa per l'utente corrente in `%LOCALAPPDATA%\Programs\FeedLab-LSCX` (accanto a FeedLab, senza toccarlo), senza diritti di amministratore, con icona nel menu Start (e sul desktop, se vuoi). C'è anche lo zip *portable*: estrai e avvia `FeedLab.bat`.
+Scarica **`FeedLab-cm-Setup-<versione>.exe`** dalla pagina [Releases](https://github.com/IZ0JNY/FeedLab-cm/releases) e avvialo: si installa per l'utente corrente in `%LOCALAPPDATA%\Programs\FeedLab-cm` (accanto a FeedLab, senza toccarlo), senza diritti di amministratore, con icona nel menu Start (e sul desktop, se vuoi). C'è anche lo zip *portable*: estrai e avvia `FeedLab.bat`.
 
 - **Bilingue**: italiano e inglese, sia nell'installer sia nell'app (selettore nella barra laterale; la lingua scelta nell'installazione è quella iniziale). Disegni PDF e report seguono la lingua scelta.
 - Tutte le schede di FeedLab in una **finestra propria** (Microsoft Edge WebView2); funziona senza internet. Se WebView2 manca, si apre nel browser.
 - **openEMS è facoltativo.** Il simulatore rapido interno risponde in secondi; openEMS serve solo per l'analisi full-wave di riferimento, che richiede da minuti a ore. Si installa dall'interno del programma, nella scheda **🖥️ Full-wave openEMS → ① Installazione**, con la procedura guidata: scarica l'ultima versione ufficiale per Windows, la estrae in `%LOCALAPPDATA%\Programs\openEMS`, imposta `OPENEMS_INSTALL_PATH`, installa i binding Python nel Python di FeedLab e fa una simulazione di prova. L'installer di FeedLab non scarica nulla.
 - **② Nuova analisi**: singola simulazione, **convergenza della mesh** (più risoluzioni) o **sweep di una quota**, con stima di celle, RAM e durata. Gli script openEMS sono generati in automatico dal feed corrente; puoi anche solo scaricarli per un altro PC.
 - **Feed + parabola nello stesso modello** (opzione di ② Nuova analisi, metodo di Bill KB2SA): la parabola a fuoco primario e i supporti entrano nella simulazione insieme al feed, così si vede l'interazione tra feed e parabola su guadagno, isolamento S12 tra le due sonde, rapporto assiale e lobo. Con due sonde si fanno due simulazioni (sonda 1 e sonda 2) e FeedLab le combina come un ibrido a 90°. Nei risultati c'è anche il **G/T in funzione dell'elevazione** dal lobo intero, col metodo ANTC (Martin Macaš e Rastislav Galuščák, 2009) che Bill usa con CST. È molto più lunga del solo feed: su 23 cm una parabola da 1 m richiede alcune ore. Gli stessi modelli si scaricano anche come script openEMS o macro CST (scheda dei file per la produzione).
-- **③ Simulazioni**: girano in background una dopo l'altra, con avanzamento (energia residua, tempo stimato), e continuano anche se chiudi FeedLab. Si trovano in `Documenti\FeedLab-LSCX\openEMS`.
+- **③ Simulazioni**: girano in background una dopo l'altra, con avanzamento (energia residua, tempo stimato), e continuano anche se chiudi FeedLab. Si trovano in `Documenti\FeedLab-cm\openEMS`.
 - **④ Risultati (deep analysis)**: S11, VSWR, banda a −15/−20 dB, impedenza; lobi co/cross-polari (Ludwig-3) a più frequenze; direttività dalla sfera completa e verifica dell'ipotesi BOR1; potenza irradiata/accettata come controllo di convergenza; **centro di fase** (metodo PHASEPAT e formula W1GHZ) e sua deriva in banda; **efficienza vs f/D** scomposta; guadagno, T antenna e **G/T** sulla tua parabola; confronto con il modello rapido; confronto fra simulazioni; report HTML, CSV e file `.dat` W1GHZ. Il lobo full-wave si può usare anche nelle altre schede.
 
 - **Firma digitale**: l'installer è predisposto per la firma gratuita di SignPath Foundation (policy e attivazione in [`docs/CODE_SIGNING.md`](docs/CODE_SIGNING.md)); finché non è attiva, SmartScreen può chiedere *Ulteriori informazioni → Esegui comunque*.
 
 Compilazione: GitHub Actions (`.github/workflows/windows.yml`) esegue i test su Windows e crea installer e zip; in locale `windows\build.ps1` (Python embedded + pacchetti + Inno Setup).
 
-## FeedLab LSCX per Linux
+## FeedLab cm per Linux
 
-Nella stessa pagina [Releases](https://github.com/IZ0JNY/FeedLab-LSCX/releases) c'è il file per Linux (x86_64) (dalla 0.4.30 solo AppImage, niente più .deb):
+Nella stessa pagina [Releases](https://github.com/IZ0JNY/FeedLab-cm/releases) c'è il file per Linux (x86_64) (dalla 0.4.30 solo AppImage, niente più .deb):
 
-- **`FeedLab-LSCX-<versione>-x86_64.AppImage`**, per qualsiasi distribuzione e senza installazione: un solo file; rendilo eseguibile (`chmod +x FeedLab-LSCX-*.AppImage`, oppure Proprietà → «Consenti l'esecuzione») e avvialo con un doppio clic. Se il sistema non ha FUSE (`libfuse2`), avvialo con `--appimage-extract-and-run`.
+- **`FeedLab-cm-<versione>-x86_64.AppImage`**, per qualsiasi distribuzione e senza installazione: un solo file; rendilo eseguibile (`chmod +x FeedLab-cm-*.AppImage`, oppure Proprietà → «Consenti l'esecuzione») e avvialo con un doppio clic. Se il sistema non ha FUSE (`libfuse2`), avvialo con `--appimage-extract-and-run`.
 
-L'app si apre in una finestra propria (GTK/WebKit, pacchetti `gir1.2-webkit2-4.1` e `gir1.2-gtk-3.0`); se mancano, si apre nel browser (`feedlab-lscx --browser` per sceglierlo). openEMS su Linux si installa dal gestore di pacchetti o si compila, poi si indica la cartella nella scheda **🖥️ Full-wave openEMS → ① Installazione**.
+L'app si apre in una finestra propria (GTK/WebKit, pacchetti `gir1.2-webkit2-4.1` e `gir1.2-gtk-3.0`); se mancano, si apre nel browser (`feedlab-cm --browser` per sceglierlo). openEMS su Linux si installa dal gestore di pacchetti o si compila, poi si indica la cartella nella scheda **🖥️ Full-wave openEMS → ① Installazione**.
 
 Compilazione: lo stesso workflow GitHub Actions compila anche per Linux (`linux/build.sh`: Python autonomo + pacchetti + app, poi AppImage) e mette i file nella stessa release di Windows.
 
@@ -81,7 +81,7 @@ Si apre nel browser (Windows, Linux, macOS). Schede:
 
 | Scheda | Cosa fa |
 |---|---|
-| 🧭 Procedura guidata | Descrivi la parabola: **primo fuoco o offset** (da f/D, focale, profondità, misure o angolo di illuminazione), **piena o a rete** (maglia e Ø del filo), precisione della superficie, ostacolo centrale; valori tipici della banda se non li inserisci. Indica polarizzazione, obiettivo (guadagno o G/T) e mezzi di costruzione: FeedLab LSCX confronta i feed adatti e li ordina per efficienza stimata |
+| 🧭 Procedura guidata | Descrivi la parabola: **primo fuoco o offset** (da f/D, focale, profondità, misure o angolo di illuminazione), **piena o a rete** (maglia e Ø del filo), precisione della superficie, ostacolo centrale; valori tipici della banda se non li inserisci. Indica polarizzazione, obiettivo (guadagno o G/T) e mezzi di costruzione: FeedLab cm confronta i feed adatti e li ordina per efficienza stimata |
 | 📐 Progetto feed | Quote del feed modificabili, sezione assiale, regola di progetto usata |
 | 🎛️ Laboratorio | **Cursori sulle quote** con ricalcolo immediato e confronto col progetto di partenza: Δ S/N, efficienza, guadagno, G/T, T antenna, S11, taper, perdite ohmiche del materiale. Obiettivo **TX / RX / EME**, consigli ragionati, **analisi di sensibilità** per ogni quota, **ottimizzazione automatica**. **Tolleranze di lavorazione**: Monte Carlo della resa, quote critiche con la tolleranza che serve a ciascuna (anche nel PDF), **ottimizzazione robusta** |
 | 📈 Simulazione & S11 | S11 in banda e contenuto modale (mode matching), lobo polare e cartesiano con fase, efficienza vs f/D scomposta, centro di fase, G/T |

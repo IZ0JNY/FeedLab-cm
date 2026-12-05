@@ -27,7 +27,7 @@ class Dish:
     fD: float                 # prime f/D, or offset-equivalent f/D seen by the feed
     f_mm: float | None = None
     note: str = ""
-    # FeedLab LSCX: the surface of the dish (solid or wire mesh), its accuracy and an optional central obstruction
+    # FeedLab cm: the surface of the dish (solid or wire mesh), its accuracy and an optional central obstruction
     surface: str = "solid"    # "solid" | "mesh"
     mesh_mm: float | None = None   # pitch of the square grid (centre to centre) used by Otoshi's formula
     wire_mm: float | None = None   # wire diameter of that grid
@@ -176,7 +176,7 @@ def recommend(dish: Dish, f_ghz: float, polarization: str = "linear", priority: 
     cands = []
 
     def add(kind, why, warn=(), **kw):
-        if kind not in geometry.FEED_TYPES:      # FeedLab LSCX: only the feeds in its list
+        if kind not in geometry.FEED_TYPES:      # FeedLab cm: only the feeds in its list
             return
         try:
             geo = geometry.build(kind, f_ghz, fD=fD_feed, **kw) if kind not in geometry.RECT_KINDS else \

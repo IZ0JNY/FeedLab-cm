@@ -4,7 +4,7 @@
 sidebar is refused, the project keeps its frequency and the sidebar says to start again from 🧭 Procedura guidata.
 Without a project the new frequency is taken and the page goes to the procedure.
 
-Used by both interfaces of FeedLab LSCX (feedlab/app.py for 23-6 cm, feedlab_x/app.py for 3 cm): same band
+Used by both interfaces of FeedLab cm (feedlab/app.py for 23-6 cm, feedlab_x/app.py for 3 cm): same band
 selectbox key ("band_sel"), so the lock holds across the switch between them.
 """
 from __future__ import annotations

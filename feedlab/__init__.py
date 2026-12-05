@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
-"""FeedLab LSCX — design and analysis of dish feeds for the L, S, C and X bands (23/13/9/6/3 cm, free frequency 1.2-10.5 GHz).
+"""FeedLab cm — design and analysis of dish feeds for the L, S, C and X bands (23/13/9/6/3 cm, free frequency 1.2-10.5 GHz).
 
 Knowledge base: W1GHZ Online Microwave Antenna Book (Paul W1GHZ), OE2IGL design guides (Gerald OE2IGL),
 Kildal, Milligan, Baars. See docs/KNOWLEDGE_BASE.md.
@@ -9,7 +9,7 @@ from . import waveguide, reflector, patterns, efficiency, horns, cassegrain, noi
 
 __version__ = "0.4.0"
 
-# name shown to the user, and the folder name of settings / documents (FeedLab LSCX must live next to FeedLab on the
+# name shown to the user, and the folder name of settings / documents (FeedLab cm must live next to FeedLab on the
 # same PC: different folders, AppId and shortcuts)
-APP_NAME = "FeedLab LSCX"
-APP_DIR = "FeedLab-LSCX"
+APP_NAME = "FeedLab cm"
+APP_DIR = "FeedLab-cm"
