@@ -40,9 +40,9 @@ def draw(size: int, moon: bool = False, lsc: bool = False) -> bytes:
     if lsc:                                     # FeedLab cm: «cm» badge, so it is not mistaken for FeedLab (Ivan)
         if size >= 32:
             # sizes in points on a 1-inch figure (72 pt = whole icon), so the badge scales with the icon
-            ax.add_patch(FancyBboxPatch((0.64, 0.07), 0.27, 0.135, boxstyle="round,pad=0,rounding_size=0.035",
+            ax.add_patch(FancyBboxPatch((0.62, 0.07), 0.29, 0.135, boxstyle="round,pad=0,rounding_size=0.035",
                                         fc="#f2a900", ec="#12324f", lw=0.7, zorder=5))
-            ax.text(0.775, 0.1375, "cm", ha="center", va="center", color="#12324f", fontsize=6.5,
+            ax.text(0.765, 0.1375, "cm", ha="center", va="center", color="#12324f", fontsize=5.3,
                     fontweight="bold", family="DejaVu Sans", zorder=6)
         else:                                   # too small for letters: an orange band at the bottom
             ax.add_patch(FancyBboxPatch((0.04, 0.04), 0.92, 0.22, boxstyle="round,pad=0,rounding_size=0.08",
