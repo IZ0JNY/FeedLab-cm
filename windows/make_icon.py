@@ -1,4 +1,4 @@
-"""Draw FeedLab LSC's icon (a dish with its feed and an «LSC» badge) and EMELab's (the same dish looking at the Moon) and write
+"""Draw FeedLab LSCX's icon (a dish with its feed and an «LSC» badge) and EMELab's (the same dish looking at the Moon) and write
 windows/feedlab.ico and windows/emelab.ico (PNG-compressed ICO).  python windows/make_icon.py [feedlab|emelab]"""
 import io
 import struct
@@ -37,7 +37,7 @@ def draw(size: int, moon: bool = False, lsc: bool = False) -> bytes:
                          fc="#f2a900", ec="none"))
     ax.add_patch(Polygon([[xf + 0.10, 0.47], [xf + 0.10, 0.53], [xf + 0.17, 0.53], [xf + 0.17, 0.47]], closed=True,
                          fc="#f2a900", ec="none"))
-    if lsc:                                     # FeedLab LSC: «LSC» badge, so it is not mistaken for FeedLab (Ivan)
+    if lsc:                                     # FeedLab LSCX: «LSC» badge, so it is not mistaken for FeedLab (Ivan)
         if size >= 32:
             # sizes in points on a 1-inch figure (72 pt = whole icon), so the badge scales with the icon
             ax.add_patch(FancyBboxPatch((0.14, 0.06), 0.80, 0.34, boxstyle="round,pad=0,rounding_size=0.08",

@@ -3,9 +3,9 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "feedlab-lsc"
-version = "0.3.1"
-description = "Design and analysis of parabolic-dish feeds for 23/13/9/6 cm EME (1.2-6 GHz) (W1GHZ / OE2IGL methods)"
+name = "feedlab-lscx"
+version = "1.0.0"
+description = "Design and analysis of parabolic-dish feeds for 23/13/9/6/3 cm EME (L, S, C and X bands, 1.2-10.5 GHz) (W1GHZ / OE2IGL methods)"
 readme = "README.md"
 license = {text = "GPL-3.0-or-later"}
 authors = [{name = "Ivan De Cesaris IZ0JNY", email = "ivan@iz0jny.it"}]

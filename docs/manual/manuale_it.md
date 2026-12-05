@@ -1,15 +1,15 @@
-# FeedLab LSC — Manuale d'uso
+# FeedLab LSCX — Manuale d'uso
 
 **Progettazione di feed per parabole a 23, 13, 9 e 6 cm (1,2–9,5 GHz)**
 Versione {VERSION} · Software progettato da Ivan De Cesaris, IZ0JNY
 
-## 1. Benvenuto in FeedLab LSC
+## 1. Benvenuto in FeedLab LSCX
 
-FeedLab LSC progetta il **feed** (l'illuminatore che sta nel fuoco della parabola) per le bande radioamatoriali basse delle microonde, dove si fa quasi tutto l'EME: **23 cm, 13 cm, 9 cm e 6 cm**, più una **frequenza libera da 1200 a 9500 MHz**. È la versione per le bande L, S e C di FeedLab (che copre 10–134 GHz): stesso metodo, ma feed, parabole, costruzione e simulazioni pensati per queste lunghezze d'onda, dove la parabola è grande, spesso a rete, e il feed è fatto di tubo e lamiera con un connettore N o SMA.
+FeedLab LSCX progetta il **feed** (l'illuminatore che sta nel fuoco della parabola) per le bande radioamatoriali basse delle microonde, dove si fa quasi tutto l'EME: **23 cm, 13 cm, 9 cm e 6 cm**, più una **frequenza libera da 1200 a 9500 MHz**. È la versione per le bande L, S e C di FeedLab (che copre 10–134 GHz): stesso metodo, ma feed, parabole, costruzione e simulazioni pensati per queste lunghezze d'onda, dove la parabola è grande, spesso a rete, e il feed è fatto di tubo e lamiera con un connettore N o SMA.
 
-Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AGO, KB2SA, OE2IGL), un simulatore rapido che risponde in pochi secondi e, quando serve, **openEMS**, un simulatore full-wave gratuito che FeedLab LSC installa e pilota da solo. Per chi usa **CST Studio Suite** prepara anche la macro con feed e parabola.
+Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AGO, KB2SA, OE2IGL), un simulatore rapido che risponde in pochi secondi e, quando serve, **openEMS**, un simulatore full-wave gratuito che FeedLab LSCX installa e pilota da solo. Per chi usa **CST Studio Suite** prepara anche la macro con feed e parabola.
 
-### 1.1 Cosa fa FeedLab LSC
+### 1.1 Cosa fa FeedLab LSCX
 
 - **Descrivi la tua parabola**, anche autocostruita: primo fuoco oppure offset, diametro in **cm**, f/D, focale, profondità o **punti misurati** sulla superficie, superficie **piena o a rete** (quattro tipi di rete), precisione RMS, ostacolo centrale. Se non conosci un valore, FeedLab parte da un valore medio tipico per la banda.
 - **Sceglie il feed** più adatto tra W2IMU dual-mode, VE4MA / Super-VE4MA, Chaparral e KB2SA, secondo la tua parabola, l'obiettivo (guadagno in TX, G/T in RX ed EME) e i mezzi (tornio o solo lamiera).
@@ -21,7 +21,7 @@ Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AG
 - **Stima il prezzo** del feed (Asia, Europa, USA, fai da te), prepara il pacchetto **STEP + DXF delle lamiere + distinta** e ti dà l'elenco delle **officine online** che lo accettano.
 - **Confronta le misure** (S11, diagramma, Sole e cielo freddo, lobo da CST/HFSS/GRASP) con la simulazione e guida la **messa a punto del feed col Sole**.
 
-### 1.2 Cosa FeedLab LSC non fa
+### 1.2 Cosa FeedLab LSCX non fa
 
 - **Non sostituisce le misure**: i risultati sono stime di progetto. Sulle parabole reali l'efficienza è di solito 12–15 punti sotto il valore calcolato (W1GHZ, WD5AGO); le **differenze** tra due varianti invece sono affidabili.
 - **Non fa feed in guida d'onda**: a 23–6 cm il feed si alimenta con una sonda coassiale. Non ci sono piastrine o flange WR.
@@ -29,7 +29,7 @@ Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AG
 - Il **simulatore rapido non calcola i choke** (VE4MA, Chaparral, KB2SA): per questi feed fanno fede openEMS o CST.
 - I **feed septum** (OK1DFC, OM6AA, W1GHZ) arriveranno in una versione successiva.
 
-> **Regola pratica.** Usa il simulatore rapido per **scegliere e mettere a punto**, openEMS o CST per **confermare** con feed e parabola insieme, e il rumore del Sole e del cielo freddo per **verificare** il feed costruito. FeedLab LSC ti accompagna in tutti e tre i passi.
+> **Regola pratica.** Usa il simulatore rapido per **scegliere e mettere a punto**, openEMS o CST per **confermare** con feed e parabola insieme, e il rumore del Sole e del cielo freddo per **verificare** il feed costruito. FeedLab LSCX ti accompagna in tutti e tre i passi.
 
 ### 1.3 Il flusso di lavoro in dieci passi
 
@@ -46,7 +46,7 @@ Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AG
 | 9 | 📦 Output di progetto | generi i documenti, stimi il prezzo, prepari il pacchetto per l'officina, salvi il progetto |
 | 10 | 🧪 Misure vs simulazione | a feed costruito confronti le misure e lo regoli col Sole |
 
-### 1.4 Le versioni di FeedLab LSC
+### 1.4 Le versioni di FeedLab LSCX
 
 | Versione | Novità principali |
 |---|---|
@@ -56,7 +56,7 @@ Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AG
 
 ## 2. Un po' di teoria, per le bande da 23 a 6 cm
 
-Questo capitolo spiega in poche pagine cosa deve fare un feed e come si leggono i numeri che FeedLab LSC mostra: f/D, taper al bordo, spillover, efficienza, centro di fase, cross-polarizzazione, S11, temperatura d'antenna e G/T. Le curve sono calcolate con gli stessi modelli dell'app.
+Questo capitolo spiega in poche pagine cosa deve fare un feed e come si leggono i numeri che FeedLab LSCX mostra: f/D, taper al bordo, spillover, efficienza, centro di fase, cross-polarizzazione, S11, temperatura d'antenna e G/T. Le curve sono calcolate con gli stessi modelli dell'app.
 
 ### 2.1 Cosa deve fare un feed
 
@@ -142,7 +142,7 @@ A 23–6 cm il feed si alimenta con una **sonda**: il pin di un connettore N o S
 
 A 23 e 13 cm molte parabole sono **a rete**. Una parte della potenza passa attraverso le maglie (perdita di guadagno) e da dietro entra il rumore del terreno. FeedLab usa la formula di **Otoshi** per la rete quadrata saldata e per la lamiera forata; per la rete esagonale e la stirata usa una rete quadrata equivalente per eccesso (la perdita vera è uguale o minore). Come regola, a 23 cm una rete da 12,7 mm (1/2") con filo da 1 mm lascia passare circa il 3 % della potenza (0,12 dB).
 
-### 2.9 I feed di FeedLab LSC
+### 2.9 I feed di FeedLab LSCX
 
 | Feed | Principio | f/D tipico | Costruzione | Simulazione |
 |---|---|---|---|---|
@@ -162,10 +162,10 @@ Note dei progettisti, riportate anche in 📐 Progetto feed:
 
 ### 3.1 Windows
 
-1. Apri la pagina **Releases** del repository GitHub **IZ0JNY/FeedLab-LSC** e scarica l'ultima versione.
+1. Apri la pagina **Releases** del repository GitHub **IZ0JNY/FeedLab-LSCX** e scarica l'ultima versione.
 2. Scegli uno dei due pacchetti:
-   - **Installer** `FeedLab-LSC-Setup-{VERSION}.exe`: non servono diritti di amministratore; FeedLab LSC compare nel menu Start, nella sua finestra o nel browser. La lingua si sceglie durante l'installazione.
-   - **Portable** `FeedLab-LSC-{VERSION}-portable.zip`: estrai la cartella dove vuoi e fai doppio clic su `FeedLab.bat` (oppure `FeedLab (browser).bat`). Non installa nulla.
+   - **Installer** `FeedLab-LSCX-Setup-{VERSION}.exe`: non servono diritti di amministratore; FeedLab LSCX compare nel menu Start, nella sua finestra o nel browser. La lingua si sceglie durante l'installazione.
+   - **Portable** `FeedLab-LSCX-{VERSION}-portable.zip`: estrai la cartella dove vuoi e fai doppio clic su `FeedLab.bat` (oppure `FeedLab (browser).bat`). Non installa nulla.
 3. Facoltativo: controlla il file scaricato con `SHA256SUMS.txt`, pubblicato con la release.
 
 **Avviso SmartScreen.** Finché l'installer non è firmato, Windows può dire «Windows ha protetto il PC»: premi **Ulteriori informazioni → Esegui comunque**.
@@ -175,11 +175,11 @@ Note dei progettisti, riportate anche in 📐 Progetto feed:
 ### 3.2 Linux (AppImage)
 
 ```
-chmod +x FeedLab-LSC-{VERSION}-x86_64.AppImage
-./FeedLab-LSC-{VERSION}-x86_64.AppImage
+chmod +x FeedLab-LSCX-{VERSION}-x86_64.AppImage
+./FeedLab-LSCX-{VERSION}-x86_64.AppImage
 ```
 
-Python e tutte le librerie sono già dentro. La finestra usa GTK/WebKit2; se mancano, FeedLab LSC si apre nel browser.
+Python e tutte le librerie sono già dentro. La finestra usa GTK/WebKit2; se mancano, FeedLab LSCX si apre nel browser.
 
 ### 3.3 Dai sorgenti
 
@@ -192,20 +192,20 @@ Serve Python 3.10 o più recente. In alternativa `streamlit run feedlab/app.py` 
 
 ### 3.4 Nuove versioni
 
-A ogni avvio FeedLab LSC chiede a GitHub l'ultima release; se c'è una versione nuova si apre una finestra con le novità e il pulsante per scaricarla. In qualunque momento puoi premere **🔄 Controlla aggiornamenti** nella barra laterale. Non viene inviato nessun dato personale.
+A ogni avvio FeedLab LSCX chiede a GitHub l'ultima release; se c'è una versione nuova si apre una finestra con le novità e il pulsante per scaricarla. In qualunque momento puoi premere **🔄 Controlla aggiornamenti** nella barra laterale. Non viene inviato nessun dato personale.
 
-### 3.5 Dove FeedLab LSC tiene i dati
+### 3.5 Dove FeedLab LSCX tiene i dati
 
 | Cosa | Dove |
 |---|---|
-| Impostazioni, progetto corrente salvato in automatico, log | `%APPDATA%\FeedLab-LSC` su Windows, `~/.config/FeedLab-LSC` su Linux |
-| Simulazioni openEMS | *Documenti\FeedLab-LSC\openEMS* |
+| Impostazioni, progetto corrente salvato in automatico, log | `%APPDATA%\FeedLab-LSCX` su Windows, `~/.config/FeedLab-LSCX` su Linux |
+| Simulazioni openEMS | *Documenti\FeedLab-LSCX\openEMS* |
 | openEMS installato dalla procedura guidata | `%LOCALAPPDATA%\Programs\openEMS` (proposta, modificabile) |
-| File generati in 📦 Output di progetto | cartella `output\<nome file>` dentro la cartella del programma (su Linux accanto all'AppImage); se non è scrivibile, *Documenti\FeedLab-LSC\output* |
+| File generati in 📦 Output di progetto | cartella `output\<nome file>` dentro la cartella del programma (su Linux accanto all'AppImage); se non è scrivibile, *Documenti\FeedLab-LSCX\output* |
 
 ## 4. Lo schermo e la barra laterale
 
-![FeedLab LSC all'avvio: barra laterale a sinistra, schede in alto, nessuna banda scelta]({IMG}/s01_start.jpg)
+![FeedLab LSCX all'avvio: barra laterale a sinistra, schede in alto, nessuna banda scelta]({IMG}/s01_start.jpg)
 
 ### 4.1 Le schede
 
@@ -233,7 +233,7 @@ La finestra ha la **barra laterale** a sinistra e le **schede** in alto, da usar
 
 | Campo | Cos'è | Note |
 |---|---|---|
-| **📡 FeedLab LSC {VERSION}** | nome e versione | citala quando segnali un problema |
+| **📡 FeedLab LSCX {VERSION}** | nome e versione | citala quando segnali un problema |
 | **Banda** | frequenza di lavoro | **1296 MHz (23 cm)**, **2320 MHz (13 cm)**, **2304 MHz (13 cm, USA)**, **3400 MHz (9 cm)**, **5760 MHz (6 cm)**, oppure **Altra frequenza…** |
 | **Frequenza (MHz)** | compare con «Altra frequenza…» | **1200–9500 MHz**, per esempio 8400 MHz |
 | **λ** | lunghezza d'onda nello spazio libero, in cm | tutti i valori «in λ» si riferiscono a questa |
@@ -265,11 +265,11 @@ La finestra mostra per ogni materiale conducibilità, rugosità, densità e **pe
 
 ![La finestra «🩺 Info diagnostica»]({IMG}/s09_diagnostics.jpg)
 
-**🩺 Info diagnostica** apre un testo da copiare con: versione di FeedLab LSC, sistema operativo, Python e pacchetti; stato di openEMS e ultime simulazioni; progetto corrente (feed, frequenza, materiale, f/D e diametro); le ultime righe del log. Nella finestra: **💾 Salva come file**, **📂 Apri la cartella dei log**, **🐞 Segnala un problema**. FeedLab LSC non invia nulla da solo: sei tu a copiare il testo. Il log completo è in `logs/feedlab.log` nella cartella di configurazione.
+**🩺 Info diagnostica** apre un testo da copiare con: versione di FeedLab LSCX, sistema operativo, Python e pacchetti; stato di openEMS e ultime simulazioni; progetto corrente (feed, frequenza, materiale, f/D e diametro); le ultime righe del log. Nella finestra: **💾 Salva come file**, **📂 Apri la cartella dei log**, **🐞 Segnala un problema**. FeedLab LSCX non invia nulla da solo: sei tu a copiare il testo. Il log completo è in `logs/feedlab.log` nella cartella di configurazione.
 
 ## 5. 🧭 Procedura guidata
 
-Qui descrivi la parabola e cosa vuoi ottenere; FeedLab LSC ti propone i feed adatti. La pagina ha tre colonne: **parabola** a sinistra, **obiettivo e illuminazione** al centro, **riepilogo della parabola** a destra. Sotto ci sono i grafici dell'illuminazione e la classifica dei feed.
+Qui descrivi la parabola e cosa vuoi ottenere; FeedLab LSCX ti propone i feed adatti. La pagina ha tre colonne: **parabola** a sinistra, **obiettivo e illuminazione** al centro, **riepilogo della parabola** a destra. Sotto ci sono i grafici dell'illuminazione e la classifica dei feed.
 
 ![Procedura guidata: parabola primo fuoco da 190 cm, f/D 0,35, a rete, polarizzazione circolare, obiettivo G/T]({IMG}/s04_wizard.jpg)
 
@@ -511,7 +511,7 @@ Il riquadro **G/T (prime focus, modello W1GHZ 2014)** calcola il G/T con NF del 
 
 ## 10. 🔌 Ingresso coassiale
 
-Il feed si alimenta con una **sonda coassiale**: un connettore **N o SMA** avvitato sulla parete della guida d'ingresso, con il pin (o un tondino saldato al pin) che entra nella guida. Il fondo della guida è chiuso da una piastra piana (backshort). FeedLab LSC calcola dove fare i fori e li mette nel modello 3D, nello STEP/STL e nel disegno PDF. Per il connettore FeedLab si limita ai fori e al montaggio: non progetta piastrine o adattatori.
+Il feed si alimenta con una **sonda coassiale**: un connettore **N o SMA** avvitato sulla parete della guida d'ingresso, con il pin (o un tondino saldato al pin) che entra nella guida. Il fondo della guida è chiuso da una piastra piana (backshort). FeedLab LSCX calcola dove fare i fori e li mette nel modello 3D, nello STEP/STL e nel disegno PDF. Per il connettore FeedLab si limita ai fori e al montaggio: non progetta piastrine o adattatori.
 
 ![Ingresso coassiale: connettore, sonde, flangia, posizione della sonda e fori]({IMG}/s13_coax.jpg)
 
@@ -636,7 +636,7 @@ La tabella mostra quanto rumore aggiunge e quanto G/T costa ogni perdita tra la 
 
 ## 12. 🖥️ Full-wave openEMS
 
-FeedLab LSC funziona anche senza openEMS: le altre schede usano il simulatore rapido. **openEMS** (FDTD, gratuito) serve per un'analisi di riferimento e per i feed con choke. Una simulazione richiede da minuti a molte ore: la avvii tu e gira in background, anche se chiudi FeedLab.
+FeedLab LSCX funziona anche senza openEMS: le altre schede usano il simulatore rapido. **openEMS** (FDTD, gratuito) serve per un'analisi di riferimento e per i feed con choke. Una simulazione richiede da minuti a molte ore: la avvii tu e gira in background, anche se chiudi FeedLab.
 
 | Sottoscheda | Cosa fa |
 |---|---|
@@ -751,7 +751,7 @@ Scegli quali documenti generare (**✅ Seleziona tutto** per il pacchetto comple
 | **📐 Disegno del feed (PDF)** | il disegno quotato con i fori del connettore |
 | **🧊 Modello 3D del feed (STEP + STL)** | come in Disegno & STEP |
 | **📋 Tabella di tutte le quote e i dati (PDF + CSV)** | tutto in tabella |
-| **💾 File di progetto (.json)** | il progetto, da riaprire in FeedLab LSC o da scambiare |
+| **💾 File di progetto (.json)** | il progetto, da riaprire in FeedLab LSCX o da scambiare |
 
 **Nome file** dà il nome a tutti i file. **💾 Salva anche nella cartella output** (attiva) li copia anche nella cartella mostrata sotto, con **📂 Apri la cartella**.
 
@@ -775,7 +775,7 @@ FeedLab stima il prezzo **dalle quote del feed**: tubo commerciale tagliato e sf
 
 ### 13.4 Aprire e confrontare progetti
 
-- **📂 Apri un file di progetto**: carica un `.json` di FeedLab LSC e premi **📂 Apri progetto**; tutte le schede tornano come quando l'hai salvato (parabola, feed, quote, connettore, supporti, elevazione, misure).
+- **📂 Apri un file di progetto**: carica un `.json` di FeedLab LSCX e premi **📂 Apri progetto**; tutte le schede tornano come quando l'hai salvato (parabola, feed, quote, connettore, supporti, elevazione, misure).
 - **📁 Apri dai miei feed**: i progetti salvati nella cartella output, i più recenti in cima.
 - **🌐 Progetti dal repository pubblico**: progetti pronti (file di progetto, disegno PDF, STEP) nella cartella `projects` del repository GitHub.
 - **📊 Confronta progetti**: carica due o più file di progetto (anche con f/D, frequenze o parabole diverse) e confrontali; FeedLab usa i risultati salvati nei file, senza ricalcolare.
@@ -827,7 +827,7 @@ Carica il lobo del feed esportato da un altro simulatore (**CST .txt**, **HFSS .
 
 ## 15. ℹ️ Credits
 
-La scheda riporta versione, autore e contatti, il riquadro **💙 Sostieni FeedLab LSC** (livelli Alluminio 5 €, Ottone 10 €, Rame 20 €, Argento 50 €, Oro 100 €, Platino offerta libera, con **Dona con PayPal**), la **licenza** GNU GPL v3, i **contributori e beta tester** (tra cui **Bill KB2SA** per il modello feed + parabola, il G/T in funzione dell'elevazione, il codice ANTC e le tabelle) e le **fonti tecniche** per 23–6 cm: W1GHZ, VE4MA, WD5AGO, KB2SA, OK1DFC, OM6AA, KA1GT, Otoshi, Ruze, Kildal, Balanis, ANTC (Macaš, Galuščák).
+La scheda riporta versione, autore e contatti, il riquadro **💙 Sostieni FeedLab LSCX** (livelli Alluminio 5 €, Ottone 10 €, Rame 20 €, Argento 50 €, Oro 100 €, Platino offerta libera, con **Dona con PayPal**), la **licenza** GNU GPL v3, i **contributori e beta tester** (tra cui **Bill KB2SA** per il modello feed + parabola, il G/T in funzione dell'elevazione, il codice ANTC e le tabelle) e le **fonti tecniche** per 23–6 cm: W1GHZ, VE4MA, WD5AGO, KB2SA, OK1DFC, OM6AA, KA1GT, Otoshi, Ruze, Kildal, Balanis, ANTC (Macaš, Galuščák).
 
 ![Credits: autore, donazioni, licenza]({IMG}/s43_credits.jpg)
 
@@ -880,4 +880,4 @@ Con **Altra frequenza…** e per esempio **8400 MHz** tutto funziona come sulle 
 
 **Come segnalo un problema?** **🩺 Info diagnostica** → copia il testo → **🐞 Segnala un problema**.
 
-FeedLab LSC è software libero (GNU GPL v3): github.com/IZ0JNY/FeedLab-LSC.
+FeedLab LSCX è software libero (GNU GPL v3): github.com/IZ0JNY/FeedLab-LSCX.

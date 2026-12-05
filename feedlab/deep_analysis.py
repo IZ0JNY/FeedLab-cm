@@ -129,7 +129,7 @@ class DeepResult:
     mesh: dict = field(default_factory=dict)
     timing: dict = field(default_factory=dict)
     path: str = ""
-    s21: np.ndarray | None = None      # two probes: wave out of the other port's load (FeedLab LSC)
+    s21: np.ndarray | None = None      # two probes: wave out of the other port's load (FeedLab LSCX)
 
     @property
     def f0(self) -> float:
@@ -247,7 +247,7 @@ class DishSpec:
     t_ground: float = 290.0
     block_diam_mm: float = 0.0      # feed + support blockage (prime focus)
     offset_spill_ground_frac: float = 0.25
-    # FeedLab LSC receive chain (feedlab.rxchain)
+    # FeedLab LSCX receive chain (feedlab.rxchain)
     mesh_mm: float | None = None
     wire_mm: float | None = None
     struts_n: int = 0
@@ -650,7 +650,7 @@ Spostamento nella banda: {f(a['pc_spread_mm'])} mm.</p>
 <tr><th class=k>HPBW parabola (E / H)</th><td>{f(d0['hpbw_E_deg'], 3)}° / {f(d0['hpbw_H_deg'], 3)}°</td>
 <th class=k>Primo lobo laterale</th><td>{f(d0['sidelobe_db'], 1)} dB</td></tr>
 <tr><th class=k>T sistema</th><td>{f(d0['t_sys'], 1)} K</td><th class=k>G/T</th><td>{f(d0['g_over_t_db'])} dB/K</td></tr></table>
-<p style="color:#777;font-size:12px">Generato da FeedLab LSC. Simulazione FDTD openEMS; efficienza con il metodo
+<p style="color:#777;font-size:12px">Generato da FeedLab LSCX. Simulazione FDTD openEMS; efficienza con il metodo
 Kildal/W1GHZ sui tagli E/H (ipotesi BOR1).</p></body></html>"""
     from . import i18n
     html = i18n.tr(html).replace('<html lang="it">', f'<html lang="{i18n.get_lang()}">')

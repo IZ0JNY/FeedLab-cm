@@ -1,19 +1,36 @@
-"""FeedLab LSC (23/13/9/6 cm): bands, sheet wall, coaxial probe input with the connector holes, custom dish with
+"""FeedLab LSCX (23/13/9/6 cm): bands, sheet wall, coaxial probe input with the connector holes, custom dish with
 wire mesh."""
 import math
 
 import pytest
 
 from feedlab import geometry, probe, reflector, wizard
-from feedlab.waveguide import F_MAX_GHZ, F_MIN_GHZ, HAM_BANDS_GHZ, wavelength_mm
+from feedlab.waveguide import F_COAX_MAX_GHZ, F_MAX_GHZ, F_MIN_GHZ, HAM_BANDS_GHZ, is_x_band, wavelength_mm
 
 BANDS = [1.296, 2.32, 2.304, 3.4, 5.76]
 
 
 def test_bands_and_free_range():
-    assert sorted(HAM_BANDS_GHZ.values()) == sorted(BANDS)
-    assert (F_MIN_GHZ, F_MAX_GHZ) == (1.2, 9.5)
-    assert set(geometry.FEED_TYPES) == {"w2imu", "ve4ma", "chaparral", "kb2sa"}
+    assert sorted(HAM_BANDS_GHZ.values()) == sorted(BANDS + [10.368])
+    assert (F_MIN_GHZ, F_MAX_GHZ, F_COAX_MAX_GHZ) == (1.2, 10.5, 9.5)
+    for f in BANDS + [9.5]:
+        assert set(geometry.feed_types(f)) == {"w2imu", "ve4ma", "chaparral", "kb2sa"} and not is_x_band(f)
+
+
+def test_x_band_from_feedlab():
+    """3 cm (10368 MHz, Ivan 2026-12-05): FeedLab 1.1.0's feeds on a WR-90/WR-75 guide, machined wall ≥ 2 mm,
+    no coaxial probe, metric screws by default (M4 WR-90, M3 WR-75)."""
+    from feedlab import flanges
+    from feedlab.waveguide import suggest_rect_wg
+    f = 10.368
+    assert is_x_band(f) and set(geometry.feed_types(f)) == set(geometry.X_FEEDS) and len(geometry.X_FEEDS) == 10
+    assert "kb2sa" not in geometry.feed_types(f)
+    assert {"WR-90", "WR-75"} <= set(suggest_rect_wg(f))
+    assert geometry.wall_default(f) == 2.0
+    for kind in geometry.X_FEEDS:
+        g = geometry.build(kind, f, fD=0.4 if kind in geometry.CHOKE_KINDS else 0.6)
+        assert getattr(g, "coax", None) is None, kind
+    assert flanges.screw_for("WR-90") == "M4" and flanges.screw_for("WR-75") == "M3"     # default system: metric
 
 
 @pytest.mark.parametrize("f", BANDS)

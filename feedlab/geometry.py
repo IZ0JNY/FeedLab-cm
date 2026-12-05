@@ -16,24 +16,22 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import horns
-from .waveguide import F_MAX_GHZ as F_LSC_MAX, wavelength_mm
+from .waveguide import F_COAX_MAX_GHZ as F_LSC_MAX, wavelength_mm
 
 DEG = math.pi / 180.0
 
+# feeds of the L, S and C bands (23-6 cm, coaxial probe input, sheet metal; PIANO_LSC.md)
+LSC_FEEDS = ("w2imu", "ve4ma", "chaparral", "kb2sa")
+# feeds of the X band (3 cm, WR-90/WR-75 input through the λ/4 plate): the FeedLab 1.1.0 list (Ivan, 2026-12-05)
+X_FEEDS = ("open_circular", "w2imu", "w2imu_oe2igl", "large_w2imu", "skobelev", "pickett_potter", "ve4ma",
+           "chaparral", "axial_corrugated", "iz0jny")
+
+# names of every feed FeedLab LSCX can design (lookup); the list offered for a frequency is feed_types(f)
 FEED_TYPES = {
     "w2imu": "W2IMU dual-mode",
     "ve4ma": "VE4MA / Super-VE4MA (choke)",
     "chaparral": "Chaparral 3 anelli",
     "kb2sa": "KB2SA, un choke profondo",
-}
-
-# feeds of FeedLab (10-134 GHz) that FeedLab LSC does not offer (PIANO_LSC.md, phase 1: W2IMU, VE4MA, Chaparral;
-# the septum feeds come in phase 2). Their builders stay, but they are not in the feed type list or in the wizard,
-# and a project file made with one of them is refused with a clear message
-RETIRED_FEED_TYPES = {
-    "conical": "Horn conico",
-    "rect_horn": "Tromba rettangolare, G3RPE",
-    "diagonal_horn": "Tromba diagonale, Love",
     "open_circular": "Guida circolare aperta (coffee-can)",
     "w2imu_oe2igl": "W2IMU Dual-Mode Feedhorn, parametric calculation OE2IGL",
     "large_w2imu": "Large W2IMU flare 30°, W1GHZ/W1FKF",
@@ -41,6 +39,23 @@ RETIRED_FEED_TYPES = {
     "pickett_potter": "Pickett-Potter",
     "axial_corrugated": "Axial Corrugated Feedhorn CT1DMK, parametric calculation OE2IGL",
     "iz0jny": "Dual-Flare, IZ0JNY",
+}
+
+
+def feed_types(f_ghz=None) -> dict:
+    """Feeds offered at f_ghz: the LSC ones on 23-6 cm, the FeedLab ones on 3 cm; all of them with no frequency."""
+    if not f_ghz:
+        return dict(FEED_TYPES)
+    keys = X_FEEDS if f_ghz > F_LSC_MAX + 1e-9 else LSC_FEEDS
+    return {k: FEED_TYPES[k] for k in keys}
+
+
+# feeds of FeedLab that FeedLab LSCX does not offer on any band. Their builders stay, but they are not in the feed
+# type list or in the wizard, and a project file made with one of them is refused with a clear message
+RETIRED_FEED_TYPES = {
+    "conical": "Horn conico",
+    "rect_horn": "Tromba rettangolare, G3RPE",
+    "diagonal_horn": "Tromba diagonale, Love",
 }
 
 # pyramidal horns with a rectangular/square section (RectHornGeometry): no revolved profile
@@ -401,7 +416,7 @@ OUTER_PROFILE = {"mode": "wall", "fillet": 0.0}
 COLLAR = {"diam": None, "length": 25.0, "z0": 3.0}    # set COLLAR["diam"] = 40 for standard LNB holders
 # bolted stack WR component | λ/4 plate | feed: set MOUNT["wg"] (e.g. "WR-28") to drill the feed flange
 MOUNT = {"wg": None, "system": "metric", "pol": "V", "plate_screw": None, "plate_t": None}
-# FeedLab LSC: coaxial input (N or SMA probe on the wall of the input guide, backshort at z = 0). connector None =
+# FeedLab LSCX: coaxial input (N or SMA probe on the wall of the input guide, backshort at z = 0). connector None =
 # no coaxial input (a bare horn, as FeedLab). ports: 1 = one linear probe, 2 = two orthogonal probes
 COAX = {"connector": "auto", "ports": 1, "flange": None, "custom": None, "fix": "tap", "seat": "shim"}
 # base of the feed: "round" (disc) or "square" = same size as the square flange of BASE["wg"] (WR-90, WR-75, WR-42…)
@@ -450,7 +465,7 @@ def _finish(kind, f, params, profile, t, extra_polys=None, notes=None, design=No
     t_user = BASE.get("thickness")
     fl_t = (max(1.0, float(t_user)) if t_user else
             max(max(2.5, 0.12 * lam), t_need if mnt is not None else 0.0)) if flange else None
-    # FeedLab LSC: coaxial probe input. The base is the backshort plate (sheet), the input guide is long enough
+    # FeedLab LSCX: coaxial probe input. The base is the backshort plate (sheet), the input guide is long enough
     # for the probe(s) λg/4 (and 3λg/4) from it plus λg/2 of plain guide before the horn
     launcher = None
     if flange and mnt is None and COAX.get("connector") and f <= F_LSC_MAX + 0.1:
@@ -744,9 +759,9 @@ def _input_len(f, d_in):
 
 
 def wall_default(f):
-    """FeedLab LSC: wall of rolled sheet or commercial tube, not machined metal (0.06 λ would be 14 mm on 23 cm).
+    """FeedLab LSCX: wall of rolled sheet or commercial tube, not machined metal (0.06 λ would be 14 mm on 23 cm).
     2.5 mm sheet on every band and feed (Ivan, 2026-12-05: sturdy and easy to solder and drill); editable."""
-    if f > F_LSC_MAX + 0.1:                # outside FeedLab LSC (old FeedLab projects, tests): machined wall
+    if f > F_LSC_MAX + 0.1:                # X band (3 cm, from FeedLab): machined wall, at least 2 mm
         return round(max(2.0, 0.06 * wavelength_mm(f)), 2)
     return WALL_LSC_MM
 
