@@ -5,7 +5,7 @@ Versione {VERSION} · Software progettato da Ivan De Cesaris, IZ0JNY
 
 ## 1. Benvenuto in FeedLab LSCX
 
-FeedLab LSCX progetta il **feed** (l'illuminatore che sta nel fuoco della parabola) per le bande radioamatoriali basse delle microonde, dove si fa quasi tutto l'EME: **23 cm, 13 cm, 9 cm e 6 cm**, più una **frequenza libera da 1200 a 9500 MHz**. È la versione per le bande L, S e C di FeedLab (che copre 10–134 GHz): stesso metodo, ma feed, parabole, costruzione e simulazioni pensati per queste lunghezze d'onda, dove la parabola è grande, spesso a rete, e il feed è fatto di tubo e lamiera con un connettore N o SMA.
+FeedLab LSCX progetta il **feed** (l'illuminatore che sta nel fuoco della parabola) per le bande radioamatoriali basse delle microonde, dove si fa quasi tutto l'EME: **23 cm, 13 cm, 9 cm e 6 cm**, più una **frequenza libera da 1200 a 9500 MHz**, e dalla 0.4.0 i **3 cm (10368 MHz)**, dove il programma diventa **FeedLab 1.1.0** (vedi 1.5). Fino alla 0.3.1 si chiamava **FeedLab LSC**. Il nome **LSCX** viene dalle bande IEEE: **L** (1–2 GHz: 23 cm), **S** (2–4 GHz: 13 e 9 cm), **C** (4–8 GHz: 6 cm), **X** (8–12 GHz: 3 cm). È la versione per le bande basse di FeedLab (che copre 10–134 GHz): stesso metodo, ma feed, parabole, costruzione e simulazioni pensati per queste lunghezze d'onda, dove la parabola è grande, spesso a rete, e il feed è fatto di tubo e lamiera con un connettore N o SMA.
 
 Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AGO, KB2SA, OE2IGL), un simulatore rapido che risponde in pochi secondi e, quando serve, **openEMS**, un simulatore full-wave gratuito che FeedLab LSCX installa e pilota da solo. Per chi usa **CST Studio Suite** prepara anche la macro con feed e parabola.
 
@@ -40,7 +40,7 @@ Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AG
 | 3 | 📐 Progetto feed | controlli e ritocchi le quote, la parete e la piastra di fondo |
 | 4 | 🎛️ Laboratorio · 📈 Simulazione & S11 | provi varianti e guardi S11, lobi, efficienza, G/T (feed lisci) |
 | 5 | 🌐 Lobo 3D · 🧊 Modello 3D | guardi il lobo e il pezzo in 3D |
-| 6 | 🔌 Ingresso coassiale | scegli connettore, sonde e fori; supporti del feed e cavo verso l'LNA |
+| 6 | Ingresso coassiale | scegli connettore, sonde e fori; supporti del feed e cavo verso l'LNA |
 | 7 | 📄 Disegno & STEP | scarichi PDF, STEP e STL |
 | 8 | 🖥️ Full-wave openEMS | (facoltativo) simuli feed e parabola insieme, all'elevazione di lavoro |
 | 9 | 📦 Output di progetto | generi i documenti, stimi il prezzo, prepari il pacchetto per l'officina, salvi il progetto |
@@ -53,6 +53,23 @@ Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AG
 | **0.1.0** (4/12/2026) | prima beta: bande 23, 13, 9, 6 cm; parabole custom (primo fuoco e offset, piena o a rete); feed W2IMU, VE4MA, Chaparral, KB2SA; ingresso coassiale N/SMA al posto della guida WR; openEMS con porta coassiale da 50 Ω verificato a 100 celle/λ; idee dalla stazione 1,9 m di KB2SA (rete con la formula di Otoshi, supporti, isolamento delle sonde, parabola da punti misurati, taratura col Sole) |
 | **0.2.0** | **frequenza libera 1200–9500 MHz**; **feed + parabola nello stesso modello** openEMS e CST (metodo di Bill KB2SA); **T antenna e G/T in funzione dell'elevazione** col codice ANTC; esempio completo KB2SA 1,9 m |
 | **0.2.1** (5/12/2026) | connettore **«Altra»** con lettura del datasheet (PDF o immagine) e disegno quotato N/SMA, 3D del connettore montato con vista esplosa; appoggio della flangia (a mano, adattatore a sella, zona spianata); **quattro tipi di rete** con un piccolo 3D quotato; **stima del prezzo** e **officine online** con pacchetto STEP + DXF + CSV; misure delle parabole **in cm**; **elevazione di lavoro unica**, 3D di parabola e feed inclinato e script openEMS/CST generati per quell'elevazione; bibliografia per 23–6 cm |
+| **0.3.0 / 0.3.1** | scheda **🌀 Feed septum** (OK1DFC, W1GHZ, OM6AA) con due connettori per RHCP e LHCP, disegni del setto, simulazione openEMS a 2 porte; esempio OK1DFC + parabola 1,9 m per Bill KB2SA |
+| **0.4.0** (5/12/2026) | nuovo nome **FeedLab LSCX**, installer e cartelle nuove; banda dei **3 cm (10368 MHz)** dove il programma è **FeedLab 1.1.0 intero** (guida WR-90 o WR-75, piastrina λ/4, montaggio, CNC, costi, niente N né SMA); **frequenza del progetto bloccata** dopo la scelta del feed; icona SMA per la scheda Ingresso coassiale |
+
+### 1.5 I 3 cm: FeedLab 1.1.0 dentro FeedLab LSCX
+
+Scegliendo **10368 MHz (3 cm)** nella barra laterale il programma **diventa FeedLab 1.1.0**, con le sue schede e i suoi feed, ma solo per i 10 GHz (niente bande da 24 GHz in su). A 10 GHz i feed si fanno al tornio e alla **CNC** e si avvitano a una guida d'onda, quindi:
+
+- il feed esce in guida **WR-90 o WR-75**, mai con un connettore N o SMA;
+- ci sono le schede **🔩 Montaggio** (viti M4 per WR-90, M3 per WR-75, fori e lamature) e **🔲 Piastrina WR** (piastrina λ/4 di adattamento, PDF e STEP);
+- **📦 Output di progetto** dà i file di produzione, la stima del prezzo CNC e le officine CNC online;
+- Credits, cartelle, aggiornamenti e segnalazioni sono quelli di FeedLab LSCX.
+
+Tornando a 23, 13, 9 o 6 cm riparte l'interfaccia LSC, con l'ingresso coassiale N/SMA e il feed septum.
+
+### 1.6 La frequenza del progetto è bloccata
+
+Finché non hai scelto il feed puoi cambiare banda liberamente, e il programma ti porta alla **🧭 Procedura guidata**. Dopo la scelta del feed la frequenza **resta quella del progetto**: se la cambi nella barra laterale l'app rifiuta, tiene la frequenza del progetto e mostra un avviso con due pulsanti, **🧭 Ricomincia dalla procedura guidata** (passa alla nuova frequenza, il feed scelto si perde) e **Tieni questa frequenza**.
 
 ## 2. Un po' di teoria, per le bande da 23 a 6 cm
 
@@ -218,7 +235,7 @@ La finestra ha la **barra laterale** a sinistra e le **schede** in alto, da usar
 | 🎛️ **Laboratorio** | varianti, Δ S/N, G/T, sensibilità, ottimizzazione, tolleranze | §7 |
 | 📈 **Simulazione & S11** | S11, modi, lobo, efficienza, HPBW, G/T | §8 |
 | 🌐 **Lobo 3D** · 🧊 **Modello 3D** | lobo del feed e solido del feed | §9 |
-| 🔌 **Ingresso coassiale** | connettore, sonde, fori, supporti, cavo verso l'LNA | §10 |
+| **Ingresso coassiale** | connettore, sonde, fori, supporti, cavo verso l'LNA | §10 |
 | 📄 **Disegno & STEP** | PDF, STEP, STL | §11 |
 | 🖥️ **Full-wave openEMS** | installazione, analisi, risultati, feed + parabola | §12 |
 | 📦 **Output di progetto** | documenti, prezzo, officine, progetti | §13 |
@@ -233,8 +250,8 @@ La finestra ha la **barra laterale** a sinistra e le **schede** in alto, da usar
 
 | Campo | Cos'è | Note |
 |---|---|---|
-| **📡 FeedLab LSCX {VERSION}** | nome e versione | citala quando segnali un problema |
-| **Banda** | frequenza di lavoro | **1296 MHz (23 cm)**, **2320 MHz (13 cm)**, **2304 MHz (13 cm, USA)**, **3400 MHz (9 cm)**, **5760 MHz (6 cm)**, oppure **Altra frequenza…** |
+| **📡 FeedLab LSCX {VERSION}** | nome e versione | citala quando segnali un problema; LSCX = bande IEEE L, S, C, X |
+| **Banda** | frequenza di lavoro | **1296 MHz (23 cm)**, **2320 MHz (13 cm)**, **2304 MHz (13 cm, USA)**, **3400 MHz (9 cm)**, **5760 MHz (6 cm)**, **10368 MHz (3 cm**, FeedLab 1.1.0, §1.5), oppure **Altra frequenza…**. Scelto il feed, la frequenza resta bloccata (§1.6) |
 | **Frequenza (MHz)** | compare con «Altra frequenza…» | **1200–9500 MHz**, per esempio 8400 MHz |
 | **λ** | lunghezza d'onda nello spazio libero, in cm | tutti i valori «in λ» si riferiscono a questa |
 | **Parabola / Feed** | riepilogo della parabola (tipo, D in cm, f/D, angolo di apertura) e del feed scelto | compaiono dopo la scelta |
@@ -393,7 +410,7 @@ A destra la **sezione assiale** (con la parete indicata), la **sezione laterale*
 - le **note del progettista** (§2.9);
 - **Dati della regola di progetto**: i valori di partenza della regola pubblicata.
 
-Connettore, sonde e fori non si scelgono qui ma nella scheda 🔌 Ingresso coassiale.
+Connettore, sonde e fori non si scelgono qui ma nella scheda Ingresso coassiale.
 
 ![Progetto feed del W2IMU a 2320 MHz: ingresso A, apertura B, cono e cilindro di fasatura]({IMG}/s46_design_w2imu.jpg)
 
@@ -426,7 +443,7 @@ Ogni quota ha un cursore con il valore in mm, in λ e la variazione percentuale 
 | **S11** | −29,8 dB |
 | **Taper al bordo** | 12,4 dB |
 
-Sotto: perdita ohmica del feed (0,005 dB in alluminio), scomposizione di **Tsys** (antenna, perdite, preamplificatore), effetto dei **supporti del feed** (impostati in 🔌 Ingresso coassiale), scomposizione dell'efficienza e posizione del centro di fase. A destra il **lobo** della variante (pieno) sopra quello del progetto (tratteggio) e l'**efficienza vs f/D**.
+Sotto: perdita ohmica del feed (0,005 dB in alluminio), scomposizione di **Tsys** (antenna, perdite, preamplificatore), effetto dei **supporti del feed** (impostati in Ingresso coassiale), scomposizione dell'efficienza e posizione del centro di fase. A destra il **lobo** della variante (pieno) sopra quello del progetto (tratteggio) e l'**efficienza vs f/D**.
 
 ![Risultato rispetto al progetto, lobo variante/progetto ed efficienza vs f/D]({IMG}/s48_lab_result.jpg)
 
@@ -509,7 +526,7 @@ Il riquadro **G/T (prime focus, modello W1GHZ 2014)** calcola il G/T con NF del 
 
 ![Modello 3D del W2IMU a 2320 MHz]({IMG}/s58_model3d_w2imu.jpg)
 
-## 10. 🔌 Ingresso coassiale
+## 10. Ingresso coassiale
 
 Il feed si alimenta con una **sonda coassiale**: un connettore **N o SMA** avvitato sulla parete della guida d'ingresso, con il pin (o un tondino saldato al pin) che entra nella guida. Il fondo della guida è chiuso da una piastra piana (backshort). FeedLab LSCX calcola dove fare i fori e li mette nel modello 3D, nello STEP/STL e nel disegno PDF. Per il connettore FeedLab si limita ai fori e al montaggio: non progetta piastrine o adattatori.
 
@@ -711,7 +728,7 @@ Il **modello rapido** esplora, **openEMS** verifica pochi candidati e le differe
 | **Banda ± %**, **Celle per λ**, **Frequenze del lobo** | come in ② |
 | **Feed + parabola nello stesso modello** | acceso: la parabola entra nel modello |
 | **Posizione del feed: fuoco dall'apertura (mm)** | dove cade il fuoco rispetto all'apertura del feed (negativo = dentro il feed; KB2SA: −65 mm) |
-| **Supporti** | presi da 🔌 Ingresso coassiale (es. 4 × Ø 20 mm, metallo) |
+| **Supporti** | presi da Ingresso coassiale (es. 4 × Ø 20 mm, metallo) |
 | **Tutte e due le sonde (2 simulazioni)** | con 2 sonde, una simulazione per porta: S11, S21 e polarizzazione circolare |
 
 La parabola è modellata **piena e in metallo perfetto**: la rete non è nel modello, il passaggio di potenza attraverso le maglie (Otoshi) lo aggiunge dopo l'analisi. Il feed resta a piena risoluzione; nell'aria e sulla parabola vale «Celle per λ in aria».
@@ -841,7 +858,7 @@ La scheda riporta versione, autore e contatti, il riquadro **💙 Sostieni FeedL
 2. **🧭 Procedura guidata**: **Primo fuoco**, Diametro **190 cm**, Conosco **f/D**, f/D **0,35**, Superficie **A rete**, rete quadrata saldata **A 12,7 mm, d 1 mm**, RMS 3 mm; Polarizzazione **Circolare**, Obiettivo **Massimo G/T**, Mezzi **Solo lamiera e saldatura**, Illuminazione **Automatica**. Il riquadro Parabola dice angolo di apertura 142°, perdita della rete −0,12 dB.
 3. **🔎 Trova il feed migliore** → VE4MA 66,5 %, KB2SA 65 %, Chaparral 64,8 %. Scegli **KB2SA** (ottimizzato per il G/T proprio su questa parabola) → **➡️ Usa questo feed**.
 4. **📐 Progetto feed**: tromba Ø 200,1 mm, choke Ø 460 mm profondo 110 mm, arretramento 30 mm, lunghezza 472 mm, parete 2,5 mm.
-5. **🔌 Ingresso coassiale**: **N**, **2 sonde a 90°** (circolare con ibrido), flangia **25,4 mm**; sonda 1 a 78,6 mm dal fondo, lunga 53,2 mm, Ø 4 mm; fori Ø 7 mm + 4 × M3. Supporti 4 × 20 mm; LNA sul connettore.
+5. **Ingresso coassiale**: **N**, **2 sonde a 90°** (circolare con ibrido), flangia **25,4 mm**; sonda 1 a 78,6 mm dal fondo, lunga 53,2 mm, Ø 4 mm; fori Ø 7 mm + 4 × M3. Supporti 4 × 20 mm; LNA sul connettore.
 6. **📄 Disegno & STEP**: PDF, STEP, STL.
 7. **🖥️ Full-wave openEMS → ⑥**: posizione del feed −65 mm (fuoco dentro il feed), tutte e due le sonde, elevazione di lavoro **30°**; scarica gli script openEMS o la macro CST. Dopo la simulazione: ④ Risultati → G/T vs elevazione.
 8. **📦 Output di progetto**: genera i documenti, guarda la stima del prezzo (in Europa circa 200 € in officina, 85 € fai da te), prepara il pacchetto per l'officina.
@@ -854,7 +871,7 @@ La scheda riporta versione, autore e contatti, il riquadro **💙 Sostieni FeedL
 3. Classifica → **W2IMU dual-mode** (f/D ottimo 0,65).
 4. **🎛️ Laboratorio**: G/T 6,29 dB/K, guadagno 26,9 dBi, S11 −29,8 dB; sensibilità e tolleranze (con ±0,1 mm resa 100 %); eventuale ottimizzazione e **✅ Applica**.
 5. **📈 Simulazione & S11**: η 67,5 %, taper 12,4 dB, centro di fase 6,5 mm davanti all'apertura: metti lì il fuoco.
-6. **🔌 Ingresso coassiale**: N o SMA, 1 sonda; poi Disegno, Output, openEMS per confermare l'S11 visto dal connettore.
+6. **Ingresso coassiale**: N o SMA, 1 sonda; poi Disegno, Output, openEMS per confermare l'S11 visto dal connettore.
 
 ### 16.3 6 cm: parabola offset
 

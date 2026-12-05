@@ -899,14 +899,19 @@ def _diag_dialog():
     st.caption(_T("File di log: {p}", p=_diag.log_path()))
 
 
+from feedlab import freqlock as _freqlock  # noqa: E402
+_LSCX_NAME = "Il nome **LSCX** viene dalle bande IEEE: **L** (1–2 GHz: 23 cm), **S** (2–4 GHz: 13 e 9 cm), **C** (4–8 GHz: 6 cm), **X** (8–12 GHz: 3 cm)."   # Ivan 5/12/2026: «scriviamolo nelle info, bande IEEE»
+
 with st.sidebar:
     st.title(f"📡 FeedLab LSCX {feedlab.__version__}")
     st.subheader("Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm")
-    st.caption("Bande L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY")
+    st.caption("LSCX = bande IEEE L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY", help=_LSCX_NAME)
     _bands = list(BANDS) + [_OTHER]
-    band = st.selectbox("Banda", _bands, index=None, placeholder="Seleziona frequenza", key="band_sel")
+    band = st.selectbox("Banda", _bands, index=None, placeholder="Seleziona frequenza", key="band_sel",
+                        on_change=_freqlock.changed)
     if band != _X_LABEL:                  # another band: the 23-6 cm interface takes over (feedlab_main.py)
         st.rerun()
+    _freqlock.sidebar(band, _T)       # the project's frequency is locked once the feed is chosen (Ivan 5/12/2026)
     S.f_ghz = BANDS[band]
     _of = S.get("overrides_f")
     if S.f_ghz and _of and abs(S.f_ghz - _of) > 0.005 * _of:
@@ -1100,6 +1105,7 @@ with st.sidebar:
 tabs = st.tabs(["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🌐 Lobo 3D",
                 "🧊 Modello 3D", "🔩 Montaggio", "🔲 Piastrina WR", "📄 Disegno & STEP",
                 "🖥️ Full-wave openEMS", "📦 Output di progetto", "🧪 Misure vs simulazione", "ℹ️ Credits"])
+_freqlock.wizard_js()
 
 
 def _project_snapshot():

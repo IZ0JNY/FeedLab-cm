@@ -1,10 +1,16 @@
-## FeedLab LSC 0.3.1 beta per Windows e Linux / for Windows and Linux
+## FeedLab LSCX 0.4.0 beta per Windows e Linux / for Windows and Linux
 
 **Versione di prova per i beta tester / Test version for beta testers.** Segnalate i problemi con il pulsante «Segnala un problema» / Please report problems with the «Report a problem» button.
 
-**Installazione / Installation:** Windows: `FeedLab-LSC-Setup-0.3.1.exe` (senza diritti di amministratore / no admin rights) oppure / or `FeedLab-LSC-0.3.1-portable.zip`. Linux: `FeedLab-LSC-0.3.1-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click). Controllo del file scaricato / check the download: `SHA256SUMS.txt`.
+**Installazione / Installation:** Windows: `FeedLab-LSCX-Setup-0.4.0.exe` (senza diritti di amministratore / no admin rights) oppure / or `FeedLab-LSCX-0.4.0-portable.zip`. Linux: `FeedLab-LSCX-0.4.0-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
 
 ### 🇮🇹 Novità
+- **Nuovo nome: FeedLab LSCX** (prima FeedLab LSC), con installer, cartelle e icona propri: si installa accanto a FeedLab LSC e a FeedLab senza toccarli.
+- **Banda dei 3 cm (10368 MHz)**: scegliendola il programma **diventa FeedLab 1.1.0**, con le sue schede e i suoi 10 feed, solo per i 10 GHz. Il feed esce in guida **WR-90 o WR-75** (niente N né SMA), con piastrina λ/4, montaggio (viti M4 per WR-90, M3 per WR-75), file per la CNC, stima dei costi e officine CNC. Tornando a 23–6 cm riparte l'interfaccia di sempre.
+- **Frequenza del progetto bloccata**: scelto il feed, un cambio di banda nella barra laterale viene rifiutato con un avviso; «🧭 Ricomincia dalla procedura guidata» passa alla nuova frequenza e riparte dalla procedura. Senza feed scelto, cambiando banda si va alla Procedura guidata.
+- La scheda **Ingresso coassiale** ha come icona un connettore SMA.
+
+Dalla 0.3.1 / From 0.3.1:
 - **OM6AA migliorato**: sonda ottimizzata con openEMS, adattamento in banda da −11,8 a −18,4 dB (±2,5 %). **OK1DFC**: sonda a 41,8 mm dal fondo, lunga 42,5 mm (−21 dB in banda).
 - **Esempio OK1DFC + parabola 1,9 m** (f/D 0,35) per Bill KB2SA in `examples/septum_ok1dfc_1900`: macro CST, campo lontano per ANTC, S11/S21 e G/T vs elevazione. Guadagno 25,7 dBi, isolamento 15,6 dB con la parabola (29,5 dB feed da solo).
 - **🌀 Feed septum** (nuova scheda): OK1DFC a guida quadrata, septum con choke tondo W1GHZ e OM6AA a guida tonda, a 23, 13, 9 e 6 cm. Due connettori N o SMA, uno per RHCP e uno per LHCP, senza ibrido.
@@ -29,6 +35,12 @@
 - **Misure vs simulazione**: S11, diagramma di radiazione, Sole e cielo freddo (flusso RSTN 1415, 2695 e 4995 MHz) e guida alla taratura di feed e choke.
 
 ### 🇬🇧 What's new
+- **New name: FeedLab LSCX** (formerly FeedLab LSC), with its own installer, folders and icon: it installs next to FeedLab LSC and FeedLab without touching them.
+- **3 cm band (10368 MHz)**: choosing it turns the program into **FeedLab 1.1.0**, with its tabs and its 10 feeds, for 10 GHz only. The feed output is a **WR-90 or WR-75** waveguide (no N or SMA), with the λ/4 plate, mounting (M4 screws for WR-90, M3 for WR-75), CNC files, cost estimate and CNC workshops. Going back to 23–6 cm brings back the usual interface.
+- **Project frequency locked**: once the feed is chosen, a band change in the sidebar is refused with a warning; «🧭 Start again from the guided procedure» moves to the new frequency and starts the procedure again. With no feed chosen, a band change goes to the Guided procedure.
+- The **Coaxial input** tab now has an SMA connector as its icon.
+
+From 0.3.1:
 - **Better OM6AA**: probe optimised with openEMS, in-band match from −11.8 to −18.4 dB (±2.5 %). **OK1DFC**: probe 41.8 mm from the back, 42.5 mm long (−21 dB in band).
 - **OK1DFC + 1.9 m dish example** (f/D 0.35) for Bill KB2SA in `examples/septum_ok1dfc_1900`: CST macro, far field for ANTC, S11/S21 and G/T against elevation. Gain 25.7 dBi, isolation 15.6 dB with the dish (29.5 dB for the feed alone).
 - **🌀 Septum feed** (new tab): OK1DFC square guide, W1GHZ septum with round choke and OM6AA round guide, for 23, 13, 9 and 6 cm. Two N or SMA connectors, one for RHCP and one for LHCP, no hybrid.

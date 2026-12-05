@@ -868,22 +868,36 @@ def _diag_dialog():
     st.caption(_T("File di log: {p}", p=_diag.log_path()))
 
 
+from feedlab import freqlock as _freqlock  # noqa: E402
+_LSCX_NAME = "Il nome **LSCX** viene dalle bande IEEE: **L** (1–2 GHz: 23 cm), **S** (2–4 GHz: 13 e 9 cm), **C** (4–8 GHz: 6 cm), **X** (8–12 GHz: 3 cm)."   # Ivan 5/12/2026: «scriviamolo nelle info, bande IEEE»
+_SMA_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+            '<rect x="1" y="1" width="22" height="22" rx="2.5" fill="#c9ccd1" stroke="#5f646c" stroke-width="1"/>'
+            + "".join(f'<circle cx="{x}" cy="{y}" r="1.5" fill="#fff" stroke="#5f646c" stroke-width=".6"/>'
+                      for x in (4.6, 19.4) for y in (4.6, 19.4))
+            + '<circle cx="12" cy="12" r="7.3" fill="#e0aa22" stroke="#8a6510" stroke-width=".8"/>'
+              '<circle cx="12" cy="12" r="6.1" fill="none" stroke="#b5860f" stroke-width=".7"/>'
+              '<circle cx="12" cy="12" r="4.3" fill="#fbfbfb" stroke="#9a9a9a" stroke-width=".5"/>'
+              '<circle cx="12" cy="12" r="1.4" fill="#e0aa22" stroke="#8a6510" stroke-width=".5"/></svg>')
+SMA_ICON = "data:image/svg+xml;base64," + __import__("base64").b64encode(_SMA_SVG.encode()).decode()
+
 with st.sidebar:
     st.title(f"📡 FeedLab LSCX {feedlab.__version__}")
     st.subheader("Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm")
-    st.caption("Bande L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY")
+    st.caption("LSCX = bande IEEE L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY", help=_LSCX_NAME)
     _bands = list(BANDS) + ["Altra frequenza…"]
-    band = st.selectbox("Banda", _bands, index=None, placeholder="Seleziona frequenza", key="band_sel")
+    band = st.selectbox("Banda", _bands, index=None, placeholder="Seleziona frequenza", key="band_sel",
+                        on_change=_freqlock.changed)
     if band is None:
         S.f_ghz = None
     elif band == "Altra frequenza…":
         # any frequency 1200-9500 MHz, also a non-standard one (Ivan: «tipo 8400 MHz»)
         S.f_ghz = st.number_input("Frequenza (MHz)", F_MIN_GHZ * 1000, F_MAX_GHZ * 1000,
-                                  float(S.get("f_other_mhz") or 1296.0), 1.0, format="%.1f", key="f_other_mhz",
+                                  float(S.get("f_other_mhz") or 1296.0), 1.0, format="%.1f", key="f_other_mhz", on_change=_freqlock.changed,
                                   help="qualsiasi frequenza da 1200 a 9500 MHz, anche fuori dalle bande "
                                        "(es. 8400 MHz). La banda 3 cm è nell'elenco") / 1000.0
     else:
         S.f_ghz = BANDS[band]
+    _freqlock.sidebar(band, _T)       # the project's frequency is locked once the feed is chosen (Ivan 5/12/2026)
     _of = S.get("overrides_f")
     if S.f_ghz and _of and abs(S.f_ghz - _of) > 0.005 * _of:
         # another band: the dimensions of the old one (an opened project, the user's edits) never stay with the new
@@ -1080,9 +1094,18 @@ with st.sidebar:
     _wheel_js()
 
 tabs = st.tabs(["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🌐 Lobo 3D",
-                "🧊 Modello 3D", "🔌 Ingresso coassiale", "📄 Disegno & STEP",
+                "🧊 Modello 3D", "Ingresso coassiale", "📄 Disegno & STEP",
                 "🖥️ Full-wave openEMS", "📦 Output di progetto", "🧪 Misure vs simulazione", "🌀 Feed septum",
-                "ℹ️ Credits"])
+                "ℹ️ Credits"], key="main_tabs")
+_freqlock.wizard_js()
+# the icon of the coaxial input tab (7th): an SMA panel jack seen from the front, in place of the 🔌 plug
+# (Ivan 5/12/2026: «cambia l'icona del connettore coassiale, mettici un connettore SMA»)
+st.markdown(f"""<style>
+.st-key-main_tabs [role="tablist"]:not(.st-key-main_tabs [role="tabpanel"] [role="tablist"]) > [role="tab"]:nth-of-type(7) p::before {{
+  content: ""; display: inline-block; width: 1.15em; height: 1.15em; margin-right: .4em; vertical-align: -0.22em;
+  background: url("{SMA_ICON}") no-repeat center / contain;
+}}
+</style>""", unsafe_allow_html=True)
 
 
 def _project_snapshot():
@@ -1523,7 +1546,7 @@ with tabs[1], contextlib.suppress(_Skip):
     geometry.OUTER_PROFILE.update(mode=S.get("outer_mode", "wall"), fillet=float(S.get("outer_fillet") or 0.0))
     geo = current_geometry()
     if getattr(geo, "coax", None) is not None:
-        st.caption(i18n.tr("Connettore, sonde e fori dell'ingresso coassiale si scelgono nella scheda 🔌 Ingresso coassiale."))
+        st.caption(i18n.tr("Connettore, sonde e fori dell'ingresso coassiale si scelgono nella scheda Ingresso coassiale."))
     c1, c2 = st.columns([1, 2])
     with c1:
         st.subheader("Quote (modificabili)")
@@ -1863,7 +1886,7 @@ with tabs[7], contextlib.suppress(_Skip):
     elif getattr(geo, "coax_holes", None):
         _c = geo.coax
         st.success(_T("Fori del connettore {c} nella guida d'ingresso ({n} × foro centrale + 4 di fissaggio): nel PDF "
-                      "(foglio dei fori), nello STEP e nell'STL. Si scelgono nella scheda 🔌 Ingresso coassiale.",
+                      "(foglio dei fori), nello STEP e nell'STL. Si scelgono nella scheda Ingresso coassiale.",
                       c=_c.connector, n=len(geo.coax_holes)))
     fname = _filenames.pick(st, base.name, "feed")
     c1, c2, c3, c4 = st.columns(4, vertical_alignment="bottom")
@@ -2164,7 +2187,7 @@ with tabs[2], contextlib.suppress(_Skip):
             if _ts.get("iso"):
                 _extra.append(_T("rumore della seconda sonda attraverso l'isolamento: +{k:.1f} K", k=_ts["iso"]))
             if _extra:
-                st.caption(" · ".join(_extra) + " · " + i18n.tr("(si impostano nelle schede Parabola e 🔌 Ingresso coassiale)"))
+                st.caption(" · ".join(_extra) + " · " + i18n.tr("(si impostano nelle schede Parabola e Ingresso coassiale)"))
         m[0].metric("Δ S/N", f"{snr:+.2f} dB", help="TX: ΔG · RX: Δ(G/T) · EME: ΔG+Δ(G/T)")
         met(m[1], "Efficienza", 100 * cur.eta, 100 * base.eta, "{:.1f}", "%")
         met(m[2], "Guadagno", cur.gain_dbi, base.gain_dbi, "{:.2f}", "dBi")
@@ -2765,7 +2788,8 @@ def _coax_3d_section(geo, lau):
 
 with tabs[6], contextlib.suppress(_Skip):
     _need()
-    st.header("🔌 Ingresso coassiale")
+    st.markdown(f'<h2><img src="{SMA_ICON}" alt="" style="height:1em;vertical-align:-0.12em;margin-right:.35em">'
+                f'{i18n.tr("Ingresso coassiale")}</h2>', unsafe_allow_html=True)
     from feedlab import probe as _probe
     geo = current_geometry()
     st.caption("Il feed si alimenta con una sonda coassiale: un connettore N o SMA avvitato sulla parete della guida "
