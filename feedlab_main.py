@@ -32,9 +32,14 @@ from feedlab.waveguide import X_BAND_LABEL  # noqa: E402
 _S = st.session_state
 _app = "feedlab_x" if _S.get("band_sel") == X_BAND_LABEL else "feedlab"
 if _S.get("_lscx_app") not in (None, _app):
+    _from = _S.get("overrides_f")                   # band shown until now (see the band change in app.py)
     _KEEP = {"band_sel", "lang", "update_info", "beta_seen", "beta_info"}
     for _k in [k for k in list(_S.keys()) if k not in _KEEP and not str(k).startswith(("beta", "upd"))]:
         del _S[_k]
+    if _from:                                       # the other interface starts from its guided procedure too
+        import uuid
+        _S["band_reset"] = {"from": _from, "proj": None}
+        _S["wizard_restart"] = uuid.uuid4().hex
 _S["_lscx_app"] = _app
 try:
     runpy.run_path(str(ROOT / _app / "app.py"), run_name="__main__")

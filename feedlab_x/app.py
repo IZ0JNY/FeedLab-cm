@@ -11,6 +11,7 @@ import os
 import re
 import tempfile
 import time
+import uuid
 from pathlib import Path
 
 import numpy as np
@@ -899,6 +900,24 @@ def _diag_dialog():
     st.caption(_T("File di log: {p}", p=_diag.log_path()))
 
 
+def _feed_kind_picked():
+    """Feed type chosen in 📐 Progetto feed: set before the page runs, so the sidebar summary shows it at once."""
+    if S.get("feed_kind_sel") is not None:
+        S.feed_kind = S["feed_kind_sel"]
+
+
+def _wizard_tab_js(token: str):
+    """After a band change, show the 🧭 Procedura guidata tab (Streamlit keeps the tab that was open: the labels do
+    not change). Once per change: the page remembers the token, so the later runs leave the user's tab alone."""
+    _components.html("<script>(function () { const P = window.parent, t = " + json.dumps(token) + "; "
+                     "if (P.__flWizardTab === t) return; P.__flWizardTab = t; let n = 0; (function go() { "
+                     "const b = P.document.querySelector('[data-testid=\"stMain\"] [role=\"tab\"]'); "
+                     "if (!b) { if (n++ < 100) setTimeout(go, 100); return; } "
+                     "if (b.getAttribute('aria-selected') !== 'true') b.click(); "
+                     "const m = P.document.querySelector('[data-testid=\"stMain\"]'); if (m) m.scrollTo(0, 0); P.scrollTo(0, 0); "
+                     "})(); })();</script>", height=0)
+
+
 with st.sidebar:
     st.title(f"📡 FeedLab LSCX {feedlab.__version__}")
     st.subheader("Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm")
@@ -912,7 +931,6 @@ with st.sidebar:
     if S.f_ghz and _of and abs(S.f_ghz - _of) > 0.005 * _of:
         # another band: the dimensions of the old one (an opened project, the user's edits) never stay with the new
         # frequency — the feed is designed again for it, and the sidebar says so (Ivan: never a mixed state)
-        _had = any((S.get("overrides") or {}).values()) or S.get("proj_loaded") or S.get("wall") or S.get("base_t")
         S["overrides"] = {}
         S["wall"], S["base_t"] = None, None
         _pre = tuple(f"{p_}_{k_}_" for p_ in ("in", "lab") for k_ in geometry.FEED_TYPES)   # dimension fields
@@ -925,12 +943,13 @@ with st.sidebar:
         for _k in ("plate_rf", "plate_rf_src", "plate_w_dcirc", "plate_w_dcirc_src", "plate_w_rr", "mount_cfg",
                    "plate_pdf", "plate_step"):
             S.pop(_k, None)
-        if _had:
-            S["band_reset"] = {"from": _of, "to": S.f_ghz, "proj": (S.get("proj_loaded") or {}).get("name")}
-        elif S.get("band_reset"):            # a later change: the notice names the band shown now, never an old one
-            S["band_reset"] = {**S["band_reset"], "to": S.f_ghz}
-            if abs(S["band_reset"]["from"] - S.f_ghz) <= 0.005 * S.f_ghz:   # back where the edits were made
-                S.pop("band_reset", None)
+        # a new band starts again from the guided procedure (Ivan, 2026-12-05): the feed chosen for the old band and
+        # the candidates found for it are dropped (dish, material and illumination stay), and the page goes back to
+        # the 🧭 Procedura guidata tab (_wizard_tab_js)
+        S["band_reset"] = {"from": _of, "proj": (S.get("proj_loaded") or {}).get("name")}
+        S.feed_kind = None
+        S["cands"] = None
+        S["wizard_restart"] = uuid.uuid4().hex
         S.pop("proj_loaded", None)
     if S.f_ghz:
         S["overrides_f"] = S.f_ghz
@@ -946,12 +965,15 @@ with st.sidebar:
     if S.get("proj_loaded"):                         # where the dimensions come from, always visible
         st.info(_T("📂 Quote dal progetto aperto ({name}, {f:g} GHz). Cambiando banda il feed viene riprogettato "
                    "per la nuova frequenza.", name=S["proj_loaded"]["name"], f=S["proj_loaded"]["f"]))
-    elif S.get("band_reset"):
+    elif S.get("band_reset") and S.f_ghz and not S.feed_kind:     # until a feed is chosen for the new band
         _br = S["band_reset"]
-        st.warning(_T("Banda cambiata da {a:g} a {b:g} GHz: progetto scaricato, quote ricalcolate per {b:g} GHz.",
-                      a=_br["from"], b=_br["to"]) if _br.get("proj") else
-                   _T("Banda cambiata da {a:g} a {b:g} GHz: quote ricalcolate per {b:g} GHz (le modifiche fatte a "
-                      "{a:g} GHz non valgono più).", a=_br["from"], b=_br["to"]))
+        st.warning(_T("Banda cambiata da {a:g} a {b:g} GHz: progetto chiuso, si riparte dalla Procedura guidata. "
+                      "Premi «🔎 Trova il feed migliore» per la nuova banda.", a=_br["from"], b=S.f_ghz)
+                   if _br.get("proj") else
+                   _T("Banda cambiata da {a:g} a {b:g} GHz: si riparte dalla Procedura guidata. Premi «🔎 Trova il "
+                      "feed migliore» per la nuova banda.", a=_br["from"], b=S.f_ghz))
+    if S.get("wizard_restart"):
+        _wizard_tab_js(S["wizard_restart"])
     if st.button("ℹ️ Informazioni sui materiali", key="mat_info_btn", width="stretch",
                  help="tabella per scegliere il materiale: conducibilità, rugosità, peso, lavorabilità, prezzo, "
                       "reperibilità, resistenza agli agenti atmosferici, pro e contro"):
@@ -1368,11 +1390,12 @@ with tabs[0]:
 with tabs[1], contextlib.suppress(_Skip):
     st.header("Progetto del feed")
     kinds = sorted(geometry.FEED_TYPES, key=lambda k: i18n.tr(geometry.FEED_TYPES[k]).lower())   # alphabetical
-    _kind = st.selectbox("Tipo di feed", kinds, index=kinds.index(S.feed_kind) if S.feed_kind in kinds else None,
-                         placeholder="Seleziona tipo di feed", format_func=lambda k: geometry.FEED_TYPES[k])
-    if _kind is not None and _kind != S.feed_kind:   # rerun so the sidebar summary shows the new feed at once
-        S.feed_kind = _kind
-        st.rerun()
+    # the box shows the feed chosen anywhere (here, the guided procedure, a project) and none after a band change:
+    # an unkeyed box with index= came back with the feed of the old band (its first instance still held it)
+    if S.get("feed_kind_sel") != S.feed_kind:
+        S["feed_kind_sel"] = S.feed_kind if S.feed_kind in kinds else None
+    st.selectbox("Tipo di feed", kinds, key="feed_kind_sel", placeholder="Seleziona tipo di feed",
+                 format_func=lambda k: geometry.FEED_TYPES[k], on_change=_feed_kind_picked)
     _need()
     if S.feed_kind in geometry.RECT_KINDS:
         st.caption("Opzioni di lavorazione CNC dell'esterno (profilo semplificato, raccordi) non disponibili per questo feed.")
