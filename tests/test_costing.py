@@ -6,7 +6,7 @@ from feedlab import cnc_services, costing as C, geometry
 AL, CU, AG, PR = "Alluminio 6082/6061 T6", "Rame OFHC (Cu-ETP)", "Ottone argentato", "Stampa 3D + vernice al rame"
 
 
-@pytest.mark.parametrize("kind", list(geometry.LSC_FEEDS))
+@pytest.mark.parametrize("kind", list(geometry.FEED_TYPES))
 def test_parts_and_prices_follow_size_and_material(kind, tmp_path):
     big, small = geometry.build(kind, 1.296, fD=0.4), geometry.build(kind, 5.76, fD=0.4)
     parts, joints = C.parts_of(big)

@@ -193,7 +193,8 @@ justify-content:center;height:95vh;margin:0"><div style="text-align:center"><div
 def selftest() -> int:
     import importlib
     mods = ["numpy", "scipy", "matplotlib", "plotly", "streamlit", "feedlab", "feedlab.app_openems",
-            "feedlab.deep_analysis", "feedlab.openems_local", "feedlab.geometry", "feedlab.modematch"]
+            "feedlab.deep_analysis", "feedlab.openems_local", "feedlab.geometry", "feedlab.modematch",
+            "feedlab_x", "feedlab_x.app_openems", "feedlab_x.geometry", "feedlab_x.mounting", "feedlab_x.plate"]
     opt = ["cadquery", "webview", "h5py"]
     bad = 0
     for m in mods + opt:

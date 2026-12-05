@@ -21,4 +21,4 @@ feedlab-gui = "feedlab.gui:main"
 feedlab-desktop = "feedlab.desktop:main"
 
 [tool.setuptools]
-packages = ["feedlab"]
+packages = ["feedlab", "feedlab_x"]

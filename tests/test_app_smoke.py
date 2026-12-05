@@ -235,17 +235,27 @@ def test_only_lsc_feeds_in_feed_list(isolated, monkeypatch, lang):
 
 
 @pytest.mark.parametrize("lang", ["it", "en"])
-def test_x_band_feeds_and_waveguide(isolated, monkeypatch, lang):
-    """FeedLab LSCX on 3 cm (10368 MHz): FeedLab's 10 feeds and the WR-90/WR-75 guide instead of the coaxial probe."""
+def test_x_band_is_feedlab_110(isolated, monkeypatch, lang):
+    """FeedLab LSCX on 3 cm (Ivan, 2026-12-05: «selezionando 10 GHz il programma diventa FeedLab»): FeedLab 1.1.0's
+    tabs (mounting, WR plate), feeds and WR-90/WR-75 guide, no coaxial input; back to 23 cm the LSC interface."""
     monkeypatch.setenv("FEEDLAB_LANG", lang)
     at = AppTest.from_file(str(ROOT / "feedlab_main.py"), default_timeout=600)
     at.run()
     at.selectbox(key="band_sel").select("10368 MHz (3 cm)").run()
+    assert not at.exception, _errors(at)
+    assert at.session_state["_lscx_app"] == "feedlab_x"
+    labels = [t.label for t in at.tabs]
+    assert "🔩" in " ".join(labels) and any("WR" in l for l in labels), labels
+    assert not any("coassiale" in l or "Coaxial" in l or "septum" in l for l in labels), labels
     k = next(s for s in at.selectbox if s.label in ("Tipo di feed", "Feed type"))
     assert len(k.options) == 10 and not any(o.startswith("KB2SA") for o in k.options), k.options
-    wr = next(s for s in at.selectbox if s.label in ("Guida d'onda rettangolare", "Rectangular waveguide"))
-    assert set(wr.options) >= {"WR-90", "WR-75"}, wr.options
+    wr = next(s for s in at.selectbox if "WR" in " ".join(map(str, s.options)))
+    assert {"WR-90", "WR-75"} <= set(wr.options), wr.options
+    assert at.title[0].value.startswith("📡 FeedLab LSCX")
+    at.selectbox(key="band_sel").select("1296 MHz (23 cm)").run()
     assert not at.exception, _errors(at)
+    assert at.session_state["_lscx_app"] == "feedlab"
+    assert any("coassiale" in t.label or "Coaxial" in t.label for t in at.tabs)
 
 
 def _project_file(f, kind, dish, material, wall=None, over=None):

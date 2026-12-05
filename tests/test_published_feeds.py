@@ -15,9 +15,8 @@ def test_axial_corrugated_matches_spreadsheet_47ghz():
 
 
 def test_wizard_offers_only_lsc_feeds():
-    """FeedLab LSCX: on 23-6 cm the axial corrugated (and every other FeedLab feed) is not in the list or in the
-    wizard; on 3 cm it is (FeedLab's list)."""
-    assert "axial_corrugated" not in geometry.feed_types(5.76) and "axial_corrugated" in geometry.feed_types(10.368)
+    """FeedLab LSCX: the axial corrugated (and every other FeedLab feed) is not in the list or in the wizard."""
+    assert "axial_corrugated" not in geometry.FEED_TYPES and "axial_corrugated" in geometry.RETIRED_FEED_TYPES
     for f in (1.296, 2.32, 3.4, 5.76):
         for d in (wizard.dish_from_prime(3000, 0.4), wizard.dish_from_prime(2400, 0.6),
                   wizard.dish_from_offset_fD(1200, 720, 0.0)):
@@ -48,7 +47,7 @@ def test_axial_corrugated_circular_guide_section_and_base():
 
 def test_short_title_band_and_no_feedhorn():
     from feedlab import geometry
-    t = geometry.short_title(geometry.FEED_TYPES["w2imu_oe2igl"], 24.048)
+    t = geometry.short_title(geometry.RETIRED_FEED_TYPES["w2imu_oe2igl"], 24.048)
     assert t == "W2IMU Dual-Mode, parametric calculation OE2IGL 24 GHz"
     assert geometry.band_label(10.368) == "10" and geometry.band_label(75.976) == "76"
     assert geometry.band_label(134.928) == "134" and geometry.band_label(5.76) == "5.7"

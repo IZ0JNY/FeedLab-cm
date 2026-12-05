@@ -70,7 +70,7 @@ rm -rf "$SP/bin"
 
 # 3. the app (the manual's sources and the web site stay in the repository, as on Windows)
 mkdir -p "$DEST/app"
-cp -r "$ROOT/feedlab" "$ROOT/.streamlit" "$ROOT/docs" "$DEST/app/"
+cp -r "$ROOT/feedlab" "$ROOT/feedlab_x" "$ROOT/.streamlit" "$ROOT/docs" "$DEST/app/"
 rm -rf "$DEST/app/docs/manual/img" "$DEST/app/docs/manual/tools" "$DEST/app/docs/web"
 cp "$ROOT/feedlab_main.py" "$ROOT/README.md" "$ROOT/LICENSE" "$DEST/app/"
 cp "$ROOT/LICENSE" "$DEST/"

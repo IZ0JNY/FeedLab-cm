@@ -45,6 +45,7 @@ if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
 # 3. the app
 New-Item -ItemType Directory -Force "$build\app" | Out-Null
 Copy-Item -Recurse "$root\feedlab" "$build\app\feedlab"
+Copy-Item -Recurse "$root\feedlab_x" "$build\app\feedlab_x"      # 3 cm: FeedLab 1.1.0
 Copy-Item -Recurse "$root\.streamlit" "$build\app\.streamlit"
 Copy-Item -Recurse "$root\docs" "$build\app\docs"
 # the PDFs are enough: the manual sources (screenshots, scripts) stay in the repository
@@ -68,7 +69,7 @@ Progetto: https://github.com/IZ0JNY/FeedLab-LSCX
 "@
 
 # 5. precompile and self-test with the embedded interpreter
-& "$build\python\python.exe" -m compileall -q "$build\app\feedlab" | Out-Null
+& "$build\python\python.exe" -m compileall -q "$build\app\feedlab" "$build\app\feedlab_x" | Out-Null
 & "$build\python\python.exe" -m feedlab.desktop --selftest
 if ($LASTEXITCODE -ne 0) { throw "self-test failed" }
 

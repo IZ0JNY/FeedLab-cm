@@ -40,7 +40,7 @@ st = i18n.wrap(_st)
 
 from feedlab import (app_openems, cad, dishes, drawing, efficiency, explore, materials, plate, geometry, modematch, noise, openems_local, openems_sim, patterns, tolerance,
                      reflector, wizard)
-from feedlab.waveguide import F_MAX_GHZ, F_MIN_GHZ, HAM_BANDS_GHZ, is_x_band, wavelength_mm
+from feedlab.waveguide import BAND_LABELS, F_MAX_GHZ, F_MIN_GHZ, HAM_BANDS_GHZ, OTHER_FREQ, wavelength_mm
 
 S = st.session_state
 
@@ -871,17 +871,17 @@ def _diag_dialog():
 with st.sidebar:
     st.title(f"📡 FeedLab LSCX {feedlab.__version__}")
     st.subheader("Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm")
-    st.caption("Bande L, S, C e X · 1,2–10,5 GHz · Software progettato da Ivan IZ0JNY")
+    st.caption("Bande L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY")
     _bands = list(BANDS) + ["Altra frequenza…"]
     band = st.selectbox("Banda", _bands, index=None, placeholder="Seleziona frequenza", key="band_sel")
     if band is None:
         S.f_ghz = None
     elif band == "Altra frequenza…":
-        # any frequency 1200-10500 MHz, also a non-standard one (Ivan: «tipo 8400 MHz»)
+        # any frequency 1200-9500 MHz, also a non-standard one (Ivan: «tipo 8400 MHz»)
         S.f_ghz = st.number_input("Frequenza (MHz)", F_MIN_GHZ * 1000, F_MAX_GHZ * 1000,
                                   float(S.get("f_other_mhz") or 1296.0), 1.0, format="%.1f", key="f_other_mhz",
-                                  help="qualsiasi frequenza da 1200 a 10500 MHz, anche fuori dalle bande "
-                                       "(es. 8400 MHz). Fino a 9500 MHz ingresso coassiale, sopra guida WR-90/WR-75") / 1000.0
+                                  help="qualsiasi frequenza da 1200 a 9500 MHz, anche fuori dalle bande "
+                                       "(es. 8400 MHz). La banda 3 cm è nell'elenco") / 1000.0
     else:
         S.f_ghz = BANDS[band]
     _of = S.get("overrides_f")
@@ -910,10 +910,6 @@ with st.sidebar:
         S.pop("proj_loaded", None)
     if S.f_ghz:
         S["overrides_f"] = S.f_ghz
-    if S.f_ghz and S.feed_kind and S.feed_kind not in geometry.feed_types(S.f_ghz):
-        # FeedLab LSCX: the 3 cm feeds (from FeedLab) and the 23-6 cm ones are two lists; a feed of the other
-        # list is not kept when the band changes
-        S.feed_kind = None
     if S.f_ghz:
         st.metric("λ", f"{wavelength_mm(S.f_ghz) / 10:.0f} cm")
     if S.dish:
@@ -965,9 +961,8 @@ with st.sidebar:
     # rectangular waveguide the feed is screwed to (through the λ/4 plate): the usual ones for the band
     # (10 GHz WR-90 or WR-75, 24 GHz WR-42, 47 GHz WR-22 or WR-19 …). It drives the matching plate, the flange
     # drilling and the square base.
-    # FeedLab LSCX: coaxial output up to 9.5 GHz (Ivan), also where WR-90/WR-112 exist; the X band (3 cm) is fed
-    # by a WR-90 or WR-75 guide through the λ/4 plate, as in FeedLab
-    _wgs = _sug(S.f_ghz) if is_x_band(S.f_ghz) else []
+    # FeedLab LSCX: coaxial output only on 23-6 cm (Ivan), also where WR-90/WR-112 exist (3 cm is FeedLab 1.1.0)
+    _wgs = []
     _round = bool(_wgs) and all(_fl.FLANGES.get(w) is not None and _fl.FLANGES[w].shape == "round" for w in _wgs)
     if _round:                                    # from 47 GHz: round MIL flanges (UG-383/385/387)
         _wr_label = "Guida d'onda, flangia rotonda"
@@ -1516,8 +1511,7 @@ with tabs[0]:
 # ---------------------------------------------------------------- 2 design
 with tabs[1], contextlib.suppress(_Skip):
     st.header("Progetto del feed")
-    _ft = geometry.feed_types(S.f_ghz)                 # 23-6 cm: LSC feeds; 3 cm: FeedLab feeds
-    kinds = sorted(_ft, key=lambda k: i18n.tr(geometry.FEED_TYPES[k]).lower())   # alphabetical
+    kinds = sorted(geometry.FEED_TYPES, key=lambda k: i18n.tr(geometry.FEED_TYPES[k]).lower())   # alphabetical
     _kind = st.selectbox("Tipo di feed", kinds, index=kinds.index(S.feed_kind) if S.feed_kind in kinds else None,
                          placeholder="Seleziona tipo di feed", format_func=lambda k: geometry.FEED_TYPES[k])
     if _kind is not None and _kind != S.feed_kind:   # rerun so the sidebar summary shows the new feed at once
@@ -1538,17 +1532,10 @@ with tabs[1], contextlib.suppress(_Skip):
             S["wall_in"] = float(geo.params.get("wall", 1.0))
         if "base_t_in" not in S:
             S["base_t_in"] = S.get("base_t")
-        _xb = is_x_band(S.f_ghz)                       # 3 cm: machined feed on a WR flange, as in FeedLab
         st.number_input("Spessore parete (mm)", 0.2, 10.0, step=0.05, key="wall_in",
-                        help=None if _xb else
-                        "lamiera calandrata o tubo commerciale: si parte da 2,5 mm su tutte le bande "
-                        "(lamiere standard 0,5 · 0,8 · 1 · 1,2 · 1,5 · 2 · 2,5 · 3 mm)")
-        if _xb and not isinstance(geo, geometry.RectHornGeometry):
-            st.number_input("Spessore base del feed (mm)", min_value=1.0, max_value=30.0, step=0.5,
-                            key="base_t_in", placeholder=i18n.tr("automatico") + f" ({geo.params.get('flange_thickness', 0):.2f})",
-                            help="vuoto = automatico (almeno 2,5 mm, di più se lo chiedono fori, pin e viti); minimo 1 mm. "
-                                 "Più sottile: i fori filettati diventano passanti e il filetto utile è lo spessore")
-        elif not isinstance(geo, geometry.RectHornGeometry):
+                        help="lamiera calandrata o tubo commerciale: si parte da 2,5 mm su tutte le bande "
+                             "(lamiere standard 0,5 · 0,8 · 1 · 1,2 · 1,5 · 2 · 2,5 · 3 mm)")
+        if not isinstance(geo, geometry.RectHornGeometry):
             st.number_input("Spessore piastra di fondo (mm)", min_value=1.0, max_value=30.0, step=0.5,
                             key="base_t_in", placeholder=i18n.tr("automatico") + f" ({geo.params.get('flange_thickness', 0):.2f})",
                             help="piastra che chiude il fondo della guida d'ingresso (backshort); vuoto = automatico "
@@ -2779,13 +2766,6 @@ def _coax_3d_section(geo, lau):
 with tabs[6], contextlib.suppress(_Skip):
     _need()
     st.header("🔌 Ingresso coassiale")
-    if is_x_band(S.f_ghz):
-        # FeedLab LSCX, 3 cm: no coaxial probe, the feed is screwed to the WR-90/WR-75 guide through the λ/4 plate
-        # (FeedLab's mounting and plate tabs come with the shared FeedLab-core)
-        st.info(_T("A {f:g} MHz il feed non ha la sonda coassiale: si avvita alla guida {wg} tramite la piastrina "
-                   "λ/4, come in FeedLab. Guida e base del feed si scelgono nella barra laterale.",
-                   f=S.f_ghz * 1000, wg=S.get("wr_wg") or "WR-90 / WR-75"))
-        raise _Skip
     from feedlab import probe as _probe
     geo = current_geometry()
     st.caption("Il feed si alimenta con una sonda coassiale: un connettore N o SMA avvitato sulla parete della guida "

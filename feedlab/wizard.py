@@ -176,7 +176,7 @@ def recommend(dish: Dish, f_ghz: float, polarization: str = "linear", priority: 
     cands = []
 
     def add(kind, why, warn=(), **kw):
-        if kind not in geometry.feed_types(f_ghz):   # FeedLab LSCX: only the feeds of the band (LSC or X)
+        if kind not in geometry.FEED_TYPES:      # FeedLab LSCX: only the feeds in its list
             return
         try:
             geo = geometry.build(kind, f_ghz, fD=fD_feed, **kw) if kind not in geometry.RECT_KINDS else \
