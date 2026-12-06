@@ -13,7 +13,7 @@ import streamlit as st
 
 OTHER_F = "Altra frequenza…"
 # keys that survive the switch between the two interfaces (feedlab_main.py)
-KEEP_KEYS = ("_goto_wizard", "_goto_wizard_n")
+KEEP_KEYS = ("_goto_wizard", "_goto_wizard_n", "_goto_tab")
 
 
 def _S():
@@ -30,11 +30,25 @@ def goto_wizard():
     S["_goto_wizard"] = S.get("_goto_wizard_n", 0) + 1
 
 
+def goto_tab(index: int):
+    """Shows the main tab number `index` in the browser at the next run (wizard_js): the septum feed picked in the
+    feed list opens its own tab (Ivan, 6/12/2026)."""
+    S = _S()
+    S["_goto_wizard"] = S.get("_goto_wizard_n", 0) + 1
+    S["_goto_tab"] = int(index)
+
+
+def chosen() -> bool:
+    """A feed is chosen: a normal one (feed_kind) or a septum (sep_choice)."""
+    S = _S()
+    return bool(S.get("feed_kind") or S.get("sep_choice"))
+
+
 def changed():
     """on_change of the band selectbox and of the free-frequency field."""
     S = _S()
     lock = S.get("f_lock")
-    if lock and S.get("feed_kind"):
+    if lock and chosen():
         band, mhz = S.get("band_sel"), S.get("f_other_mhz")
         if band != lock["band"] or (band == OTHER_F and mhz != lock["mhz"]):
             S["_freq_refused"] = {"band": band, "mhz": mhz}
@@ -52,11 +66,27 @@ def restart():
     S = _S()
     req = S.pop("_freq_refused", None) or {}
     S["feed_kind"] = None
+    S.pop("sep_choice", None)
+    S.pop("sep_choice_applied", None)
+    S["cands"] = None
     S.pop("f_lock", None)
     S.pop("proj_loaded", None)
     S["band_sel"] = req.get("band")
     if req.get("mhz") is not None:
         S["f_other_mhz"] = req["mhz"]
+    goto_wizard()
+
+
+def drop_feed():
+    """«Ricomincia dalla procedura guidata» with the same frequency: the chosen feed (normal or septum) is dropped
+    and the page goes to 🧭 Procedura guidata."""
+    S = _S()
+    S["feed_kind"] = None
+    S.pop("sep_choice", None)
+    S.pop("sep_choice_applied", None)
+    S["cands"] = None
+    S.pop("f_lock", None)
+    S.pop("proj_loaded", None)
     goto_wizard()
 
 
@@ -75,7 +105,7 @@ def sidebar(band, T) -> None:
                      n=label(rq.get("band") or "—", rq.get("mhz"))))
         st.button("🧭 Ricomincia dalla procedura guidata", on_click=restart, width="stretch")
         st.button("Tieni questa frequenza", on_click=keep, width="stretch")
-    if S.get("feed_kind") and band is not None:
+    if chosen() and band is not None:
         S["f_lock"] = {"band": band, "mhz": S.get("f_other_mhz") if band == OTHER_F else None}
     else:
         S.pop("f_lock", None)
@@ -89,16 +119,17 @@ def wizard_js() -> None:
     if not n:
         return
     S["_goto_wizard_n"] = n
+    idx = int(S.pop("_goto_tab", 0) or 0)
     import streamlit.components.v1 as components
     components.html(r"""<script>
 /* %d */
 (function () {
   const D = window.parent.document;
   const go = (k) => {
-    const t = D.querySelector('[data-testid="stMain"] [role="tab"]');
+    const t = D.querySelectorAll('[data-testid="stMain"] [role="tab"]')[%d];
     if (t) { if (t.getAttribute('aria-selected') !== 'true') t.click(); }
     else if (k < 40) setTimeout(() => go(k + 1), 100);
   };
   go(0);
 })();
-</script>""" % n, height=0)
+</script>""" % (n, idx), height=0)

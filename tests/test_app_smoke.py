@@ -221,16 +221,23 @@ def test_measurements_tab_overlays_simulation(isolated):
 
 @pytest.mark.parametrize("lang", ["it", "en"])
 def test_only_lsc_feeds_in_feed_list(isolated, monkeypatch, lang):
-    """cm-FeedLab on 23-6 cm: W2IMU, VE4MA, Chaparral and KB2SA only (no horns, no FeedLab feeds)."""
+    """cm-FeedLab on 23-6 cm: W2IMU, VE4MA, Chaparral and KB2SA only (no horns, no FeedLab feeds); at 23, 13 and
+    9 cm also the three septum feeds (Ivan, 6/12/2026), not at 6 cm."""
     monkeypatch.setenv("FEEDLAB_LANG", lang)
     at = AppTest.from_file(str(ROOT / "feedlab_main.py"), default_timeout=600)
     at.run()
     at.selectbox(key="band_sel").select("1296 MHz (23 cm)").run()
     k = next(s for s in at.selectbox if s.label in ("Tipo di feed", "Feed type"))
-    assert len(k.options) == 4, k.options
-    assert [n for n in ("W2IMU", "VE4MA", "Chaparral", "KB2SA") if any(o.startswith(n) for o in k.options)] == \
-        ["W2IMU", "VE4MA", "Chaparral", "KB2SA"], k.options
-    assert not [o for o in k.options if re.search(r"\bhorn\b|tromba", o, re.I)], k.options
+    sep = [o for o in k.options if o.startswith("🌀")]
+    assert len(sep) == 3 and any("OK1DFC" in o for o in sep), k.options
+    k = [o for o in k.options if not o.startswith("🌀")]
+    assert len(k) == 4, k
+    assert [n for n in ("W2IMU", "VE4MA", "Chaparral", "KB2SA") if any(o.startswith(n) for o in k)] == \
+        ["W2IMU", "VE4MA", "Chaparral", "KB2SA"], k
+    assert not [o for o in k if re.search(r"\bhorn\b|tromba", o, re.I)], k
+    at.selectbox(key="band_sel").select(next(o for o in at.selectbox(key="band_sel").options if "6 cm" in o)).run()
+    k6 = next(s for s in at.selectbox if s.label in ("Tipo di feed", "Feed type"))
+    assert not [o for o in k6.options if o.startswith("🌀")], k6.options
     assert not at.exception, _errors(at)
 
 
@@ -441,3 +448,23 @@ def test_coax_custom_connector_fields_sketch_and_3d(isolated, band):
     assert not at.exception, _errors(at)
     assert at.number_input(key="coax_cu_ptfe_diam").value == (4.1 if other == "SMA" else 7.0)
     geometry.COAX.update(connector="auto", ports=1, flange=None, custom=None, fix="tap", seat="shim")
+
+
+def test_septum_from_feed_list_locks_normal_feeds(isolated, monkeypatch):
+    """Ivan, 6/12/2026: a septum picked in the feed list opens its tab, the normal feeds stay locked, the
+    frequency is locked for the project, the fast simulation shows the openEMS reference."""
+    monkeypatch.setenv("FEEDLAB_LANG", "it")
+    at = AppTest.from_file(str(ROOT / "feedlab_main.py"), default_timeout=600)
+    at.run()
+    at.selectbox(key="band_sel").select("1296 MHz (23 cm)").run()
+    k = next(s for s in at.selectbox if s.label == "Tipo di feed")
+    k.select("septum:ok1dfc").run()
+    assert not at.exception, _errors(at)
+    assert at.session_state["sep_choice"] == "ok1dfc" and at.session_state["feed_kind"] is None
+    assert any("Hai scelto il feed septum" in i.value for i in at.info), [i.value for i in at.info]
+    assert any("non modella il septum" in i.value for i in at.info)
+    assert next(s for s in at.selectbox if s.label == "Tipo di feed").disabled
+    at.selectbox(key="band_sel").select(next(o for o in at.selectbox(key="band_sel").options if "13 cm" in o)).run()
+    assert at.session_state["band_sel"] == "1296 MHz (23 cm)"
+    assert any("bloccata" in w.value for w in at.warning), [w.value for w in at.warning]
+    assert not at.exception, _errors(at)

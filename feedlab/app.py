@@ -22,6 +22,7 @@ from feedlab import credits as _credits_mod
 from feedlab import filenames as _filenames
 from feedlab import outdir as _outdir
 from feedlab import sim_export as _sim_export
+from feedlab import probe as _probe
 
 from feedlab import i18n
 from feedlab import diagnostics as _diag
@@ -127,8 +128,29 @@ def _missing():
                             ("materiale", S.material)) if not ok]
 
 
-def _need():
+SEPTUM_TAB = 11          # index of «🌀 Feed septum» in the main tabs
+
+
+def _septum_block(key: str):
+    """A septum feed is chosen: the tabs of the rotationally symmetric feeds (editable dimensions, fast solver)
+    stay locked; the septum is designed in its own tab (Ivan, 6/12/2026)."""
+    from feedlab import septum as _sep
+    st.info(_T("Hai scelto il feed septum **{name}**. Questa scheda è per i feed a simmetria circolare (quote "
+               "modificabili, simulazione rapida) e resta bloccata: il septum si progetta e si verifica nella scheda "
+               "🌀 Feed septum. Per tornare a un feed normale riparti dalla procedura guidata.",
+               name=i18n.tr(_sep.SEPTUM_TYPES.get(S.get("sep_choice"), "—"))))
+    b1, b2 = st.columns(2)
+    b1.button("🌀 Vai a Feed septum", key=f"sep_go_{key}", type="primary", width="stretch",
+              on_click=_freqlock.goto_tab, args=(SEPTUM_TAB,))
+    b2.button("🧭 Ricomincia dalla procedura guidata", key=f"sep_restart_{key}", width="stretch",
+              on_click=_freqlock.drop_feed)
+
+
+def _need(key: str = "tab"):
     """stop the current tab (not the whole page) until the start-up choices are made"""
+    if S.get("sep_choice"):
+        _septum_block(key)
+        raise _Skip
     miss = _missing()
     if miss:
         st.info(_T("Per iniziare seleziona: {what}. Frequenza e materiale nella barra laterale, la parabola nella "
@@ -292,7 +314,7 @@ def angle_at_db(theta_deg, level_db, at=-10.0) -> float | None:
 _INFO_DELTA = {"delta_color": "off", **({"delta_arrow": "off"} if "delta_arrow" in inspect.signature(_st.metric).parameters
                                          else {})}
 FILL_3D = 0.90         # every 3D view shows the whole part at 90 % of the largest size that fits the window (Ivan)
-LOBE_FILL_3D = 0.95    # 3D lobe: the circle it can turn in fills 95 % of the plot (whole lobe at any angle, Ivan)
+LOBE_FILL_3D = 0.6     # 3D lobe: the circle it can turn in fills 60 % of the plot (Ivan 6/12: «parti da uno zoom meno ravvicinato»)
 _ORTHO = 0.463         # orthographic camera: an axis with aspectratio 1 spans this fraction of the plot height (measured)
 
 
@@ -442,7 +464,17 @@ def model3d_fig(geo, cut: bool):
         v, f = cad.profile_mesh(geo, n_phi=64, cut_deg=90 if cut else 0)
     fig = go.Figure(go.Mesh3d(x=v[:, 0], y=v[:, 1], z=v[:, 2], i=f[:, 0], j=f[:, 1], k=f[:, 2],
                               color=materials.color(S.get("material", "")), flatshading=False, lighting=dict(ambient=0.45, diffuse=0.8, specular=0.6, facenormalsepsilon=0, vertexnormalsepsilon=0),
-                              opacity=1.0))
+                              opacity=1.0, name=i18n.tr("Feed"), showlegend=False))
+    lau = getattr(geo, "coax", None)
+    if lau is not None and getattr(geo, "coax_holes", None):
+        # the connectors chosen in «Coaxial input» mounted on the feed, with screws, nuts and saddle (Ivan, 6/12/2026)
+        try:
+            from feedlab import coax3d as _c3m
+            for tr_ in _c3m.parts(lau, geo.coax_holes, nuts=lau.fix == "nut", tr=i18n.tr, tube=False):
+                fig.add_trace(tr_)
+            fig.update_layout(legend=dict(orientation="h", y=-0.02))
+        except Exception:
+            _diag.log_exc("3D model: connectors")
     fig.update_layout(height=900, margin=dict(l=0, r=0, t=40, b=0),
                       scene=dict(aspectmode="data", xaxis_title="x mm", yaxis_title="y mm", zaxis_title="z mm",
                                  camera=dict(eye=dict(x=1.25, y=1.25, z=0.9))),
@@ -931,6 +963,9 @@ with st.sidebar:
                     f"f/D{' eq.' if d.kind == 'offset' else ''} {d.fD:.3f} · apertura {d.opening_deg:.1f}°")
     if S.feed_kind:
         st.markdown(f"**Feed:** {geometry.FEED_TYPES[S.feed_kind]}")
+    elif S.get("sep_choice"):
+        from feedlab import septum as _sep_sb
+        st.markdown(f"**Feed:** 🌀 {i18n.tr(_sep_sb.SEPTUM_TYPES[S['sep_choice']])}")
     if S.get("proj_loaded"):                         # where the dimensions come from, always visible
         st.info(_T("📂 Quote dal progetto aperto ({name}, {f:g} GHz). Cambiando banda il feed viene riprogettato "
                    "per la nuova frequenza.", name=S["proj_loaded"]["name"], f=S["proj_loaded"]["f"]))
@@ -1307,6 +1342,36 @@ def _mesh_inputs(_dn, _dd):
 
 
 # ---------------------------------------------------------------- 1 wizard
+@st.cache_data(show_spinner=False)
+def _septum_eta(kind: str, fD: float) -> float | None:
+    from feedlab import septum_results as _sr
+    d = _sr.reference(kind)
+    try:
+        return float(_sr.dish_efficiency(d, fD)["eta"]) if d else None
+    except Exception:
+        return None
+
+
+def _septum_cands(dish, f_ghz, circular: bool) -> list:
+    """The septum feeds as candidates of the guided procedure, only at 23, 13 and 9 cm and in circular polarisation
+    (Ivan, 6/12/2026). η from the openEMS reference at 100 cells/λ shipped with cm-FeedLab."""
+    from types import SimpleNamespace
+    from feedlab import septum as _sep
+    if not (circular and f_ghz and _sep.available(f_ghz)):
+        return []
+    out = []
+    for k in _sep.SEPTUM_TYPES:
+        lo, hi = _sep.FD_RANGE[k]
+        warn = [] if lo - 0.03 <= dish.fD <= hi + 0.03 else [_T("fatto per f/D {a:.2f}–{b:.2f}", a=lo, b=hi)]
+        out.append(SimpleNamespace(
+            kind=f"septum:{k}", label="🌀 " + i18n.tr(_sep.SEPTUM_TYPES[k]), eta_est=_septum_eta(k, round(dish.fD, 3)),
+            best_fD=(lo + hi) / 2, blockage_diam_mm=None,
+            reasons=[i18n.tr("polarizzazione circolare con due porte (RHCP e LHCP), senza ibrido"),
+                     i18n.tr("η da openEMS a 100 celle/λ")],
+            warnings=warn))
+    return out
+
+
 with tabs[0]:
     st.header("Scegli il feed migliore per la tua parabola")
     c1, c2, c3 = st.columns(3)
@@ -1511,19 +1576,30 @@ with tabs[0]:
             S.cands = wizard.recommend(dish, S.f_ghz, "circular" if pol == "Circolare" else "linear",
                                        _prio_k, "sheet" if "lamiera" in tools else "lathe", quick,
                                        fd_factor=_ill["factor"])
+            _sc = _septum_cands(dish, S.f_ghz, pol == "Circolare")
+            if _sc:                                  # septum feeds in their place by η
+                S.cands = sorted(list(S.cands) + _sc, key=lambda c: -(c.eta_est or 0.0))
     if S.cands:
         rows = []
         for i, c in enumerate(S.cands):
             rows.append({"#": i + 1, "Feed": c.label, "η stimata %": round(100 * c.eta_est, 1) if c.eta_est else "—",
                          "f/D ottimo del feed": f"{c.best_fD:.2f}" if c.best_fD else "—",
-                         "Ingombro Ø mm": round(c.blockage_diam_mm, 1) if c.blockage_diam_mm else "— (offset)",
+                         "Ingombro Ø mm": round(c.blockage_diam_mm, 1) if c.blockage_diam_mm else
+                         "—" if c.kind.startswith("septum:") else "— (offset)",
                          "Perché": "; ".join(c.reasons), "Attenzione": "; ".join(c.warnings)})
         st.dataframe(rows, width="stretch", hide_index=True)
         st.caption("η = illuminazione × spillover × fase × cross-pol × blocking, calcolata (modello d'apertura o "
                    "design guide). Su parabole reali aspettarsi 12–15 punti in meno (W1GHZ, WD5AGO).")
         pick = st.selectbox("Feed da progettare", [c.label for c in S.cands])
         if st.button("➡️ Usa questo feed"):
-            S.feed_kind = next(c.kind for c in S.cands if c.label == pick)
+            _pk = next(c.kind for c in S.cands if c.label == pick)
+            if _pk.startswith("septum:"):            # a septum feed opens its own tab; the normal ones stay locked
+                S.feed_kind = None
+                S["sep_choice"] = _pk[7:]
+                _freqlock.goto_tab(SEPTUM_TAB)
+                st.rerun()
+            S.pop("sep_choice", None)
+            S.feed_kind = _pk
             S.overrides = {}
             S["feed_picked"] = True
             st.rerun()                               # the sidebar (drawn before this tab) must show the new feed
@@ -1534,12 +1610,24 @@ with tabs[0]:
 with tabs[1], contextlib.suppress(_Skip):
     st.header("Progetto del feed")
     kinds = sorted(geometry.FEED_TYPES, key=lambda k: i18n.tr(geometry.FEED_TYPES[k]).lower())   # alphabetical
-    _kind = st.selectbox("Tipo di feed", kinds, index=kinds.index(S.feed_kind) if S.feed_kind in kinds else None,
-                         placeholder="Seleziona tipo di feed", format_func=lambda k: geometry.FEED_TYPES[k])
-    if _kind is not None and _kind != S.feed_kind:   # rerun so the sidebar summary shows the new feed at once
-        S.feed_kind = _kind
+    # 23, 13 and 9 cm: the septum feeds are in the list too; picking one opens their tab (Ivan, 6/12/2026)
+    from feedlab import septum as _sep
+    _sk = [f"septum:{k}" for k in _sep.SEPTUM_TYPES] if (S.f_ghz and _sep.available(S.f_ghz)) else []
+    kinds = kinds + _sk
+    _cur = f"septum:{S['sep_choice']}" if S.get("sep_choice") else S.feed_kind
+    _kind = st.selectbox("Tipo di feed", kinds, index=kinds.index(_cur) if _cur in kinds else None,
+                         placeholder="Seleziona tipo di feed", disabled=bool(S.get("sep_choice")),
+                         format_func=lambda k: ("🌀 " + i18n.tr(_sep.SEPTUM_TYPES[k[7:]])) if k.startswith("septum:")
+                         else geometry.FEED_TYPES[k])
+    if _kind is not None and _kind != _cur:   # rerun so the sidebar summary shows the new feed at once
+        if _kind.startswith("septum:"):
+            S.feed_kind = None
+            S["sep_choice"] = _kind[7:]
+            _freqlock.goto_tab(SEPTUM_TAB)
+        else:
+            S.feed_kind = _kind
         st.rerun()
-    _need()
+    _need("t1")
     # cm-FeedLab: no CNC outer-profile options (sheet metal and tubes: constant wall)
     S["outer_mode"], S["outer_fillet"] = "wall", 0.0
     geometry.OUTER_PROFILE.update(mode=S.get("outer_mode", "wall"), fillet=float(S.get("outer_fillet") or 0.0))
@@ -1676,7 +1764,15 @@ with tabs[1], contextlib.suppress(_Skip):
 
 # ---------------------------------------------------------------- 3 simulation
 with tabs[3], contextlib.suppress(_Skip):
-    _need()
+    if S.get("sep_choice") and S.f_ghz:      # the fast solver does not model the septum: openEMS reference
+        from feedlab import app_septum as _aps
+        st.header('Simulazione rapida: S11, contenuto modale, lobo, efficienza')
+        st.info(i18n.tr("La simulazione rapida di cm-FeedLab vale solo per i feed a simmetria circolare e non modella il "
+                        "septum. Qui ci sono i risultati openEMS a 100 celle/λ del feed septum scelto."))
+        _aps.reference_section(S, S["sep_choice"], key="sep_ref_sim", lobe_only=False)
+        _septum_block("sim")
+        raise _Skip
+    _need("t2")
     st.header("Simulazione rapida: S11, contenuto modale, lobo, efficienza")
     geo = current_geometry()
     is_rect = isinstance(geo, geometry.RectHornGeometry)
@@ -1789,14 +1885,31 @@ def _lobe3d_view(pat):
 
 
 @_fragment
+def _hardware_line(lau):
+    """Screws (and nuts) of the connectors, next to every 3D that shows them and in the drawing (Ivan, 6/12/2026)."""
+    si = _probe.seat_info(lau)
+    st.markdown(_T("🔩 Viteria: {v}", v=_probe.hardware_text(lau.con.screw, si["screw_len"], lau.fix, lau.ports)))
+
+
 def _model3d_view(geo):
     cut = st.checkbox("Sezione a quarto (vedi l'interno)", True)
     st.plotly_chart(model3d_fig(geo, cut), width="stretch")
+    if getattr(geo, "coax", None) is not None:
+        _hardware_line(geo.coax)
+        st.caption("Connettore, flangia, viti e appoggio si scelgono nella scheda 🔌 Ingresso coassiale.")
     _zoom_hint()
 
 
 with tabs[4], contextlib.suppress(_Skip):
-    _need()
+    if S.get("sep_choice") and S.f_ghz:      # the fast solver does not model the septum: openEMS reference
+        from feedlab import app_septum as _aps
+        st.header('Lobo di irradiazione 3D')
+        st.info(i18n.tr("La simulazione rapida di cm-FeedLab vale solo per i feed a simmetria circolare e non modella il "
+                        "septum. Qui ci sono i risultati openEMS a 100 celle/λ del feed septum scelto."))
+        _aps.reference_section(S, S["sep_choice"], key="sep_ref_lobe", lobe_only=True)
+        _septum_block("lobe")
+        raise _Skip
+    _need("t3")
     st.header("Lobo di irradiazione 3D")
     pat = S.get("last_pattern")
     if pat is None:
@@ -1806,7 +1919,7 @@ with tabs[4], contextlib.suppress(_Skip):
 
 # ---------------------------------------------------------------- 5 model 3D
 with tabs[5], contextlib.suppress(_Skip):
-    _need()
+    _need("t4")
     st.header("Modello 3D del feed")
     _model3d_view(current_geometry())
 
@@ -1860,7 +1973,7 @@ def _sim_export_section(geo, fname):
 
 
 with tabs[7], contextlib.suppress(_Skip):
-    _need()
+    _need("t5")
     st.header("Disegno meccanico (PDF) e file per la produzione")
     geo = current_geometry()
     _plate_rf_sync(geo)
@@ -1918,7 +2031,7 @@ with tabs[7], contextlib.suppress(_Skip):
 with tabs[8], contextlib.suppress(_Skip):
     if _missing():          # a whole STEP model (feed + dish) needs no FeedLab design: ⑦ is there anyway
         with contextlib.suppress(_Skip):
-            _need()
+            _need("t6")
         app_openems._step_section(S)
         raise _Skip
     _g9 = current_geometry()
@@ -2088,7 +2201,7 @@ def _lab_tools(kind, sc, lab_over, objective, _fdd, base, base_vals):
 
 
 with tabs[2], contextlib.suppress(_Skip):
-    _need()
+    _need("t7")
     st.header("Laboratorio: varia le quote e guarda cosa cambia")
     if "lab_ill_taper" not in S:
         S["lab_ill_taper"] = float(S.get("ill_taper", 10.0))
@@ -2776,6 +2889,7 @@ def _coax_3d_section(geo, lau):
     try:
         fig = _c3.figure(lau, geo.coax_holes, 0.0, None, lau.con.flange * 1.2 if ex else 0.0, nuts, i18n.tr)
         st.plotly_chart(fig, width="stretch", key="coax_3d_fig")
+        _hardware_line(lau)
     except Exception:
         _diag.log_exc("3D view of the coaxial connector")
         st.info(i18n.tr("Vista 3D del connettore non disponibile."))
@@ -2790,7 +2904,7 @@ def _coax_3d_section(geo, lau):
 
 
 with tabs[6], contextlib.suppress(_Skip):
-    _need()
+    _need("t8")
     st.markdown(f'<h2><img src="{SMA_ICON}" alt="" style="height:1em;vertical-align:-0.12em;margin-right:.35em">'
                 f'{i18n.tr("Ingresso coassiale")}</h2>', unsafe_allow_html=True)
     from feedlab import probe as _probe
@@ -3006,7 +3120,12 @@ with tabs[9]:
     st.caption("Scegli quali documenti generare: PDF delle simulazioni e dei disegni, tabella di tutte le quote e i dati, "
                "risultati openEMS, report completo e il file di progetto (.json), che si può scambiare e riaprire in "
                "cm-FeedLab.")
-    if _missing():
+    if S.get("sep_choice"):
+        st.info(i18n.tr("I file del feed septum (DXF, STEP, STL, PDF, script openEMS e CST) si scaricano nella scheda "
+                        "🌀 Feed septum."))
+        st.button("🌀 Vai a Feed septum", key="sep_go_out", type="primary", on_click=_freqlock.goto_tab,
+                  args=(SEPTUM_TAB,))
+    elif _missing():
         st.info(_T("Per iniziare seleziona: {m}.", m=", ".join(i18n.tr(x) for x in _missing())))
     else:
         from feedlab import project as _project, report as _report
@@ -3311,7 +3430,7 @@ def _measure_tab(geo, dish, f0):
 
 
 with tabs[10], contextlib.suppress(_Skip):
-    _need()
+    _need("t9")
     _measure_tab(current_geometry(), S.dish or wizard.dish_from_prime(600, 0.6), S.f_ghz)
 
 # ---------------------------------------------------------------- septum feeds (cm-FeedLab, phase 2)
