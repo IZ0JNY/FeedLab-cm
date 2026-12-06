@@ -1099,7 +1099,7 @@ La scheda riporta versione, autore e contatti, il riquadro **💙 Sostieni cm-Fe
 
 ## 18. Tutorial passo passo
 
-Tre percorsi completi, dall'avvio del programma ai file per costruire. Ogni passo dice **dove** cliccare, **cosa** scrivere e **cosa controllare** prima di andare avanti.
+Quattro percorsi completi: dall'avvio del programma ai file per costruire, e dal feed progettato alla simulazione full-wave dell'antenna intera. Ogni passo dice **dove** cliccare, **cosa** scrivere e **cosa controllare** prima di andare avanti.
 
 ### 18.1 Tutorial 1: feed KB2SA a 23 cm con connettore N, per l'EME
 
@@ -1117,7 +1117,7 @@ Tre percorsi completi, dall'avvio del programma ai file per costruire. Ogni pass
 10. **🧊 Modello 3D**: guarda il pezzo con la **sezione a quarto**.
 11. **Ingresso coassiale**: **Connettore** N; **Sonde** 2 sonde a 90°; **Flangia** 25,4 mm (o **Altra** con le quote del tuo connettore o il suo datasheet). Annota: sonda 1 a 78,6 mm dal fondo, lunga 53,2 mm, Ø 4 mm; seconda sonda a 3λg/4, ruotata di 90°. **Fori di fissaggio**: filettati M3 (o passanti con dado). **Appoggio della flangia**: guarda la luce agli angoli e scegli a mano, sella o zona spianata. Leggi la riga **🔩 Viteria**. **Supporti**: 4 × 20 mm (vetroresina se puoi), **isolamento** 25 dB. Nella tabella del cavo: metti l'LNA sul connettore.
 12. **📄 Disegno & STEP**: **📄 Genera PDF** (due fogli: sezione quotata e fori del connettore), **🧊 Genera STEP**, **🖨️ Genera STL**.
-13. **🖥️ Full-wave openEMS** (facoltativo): ① installa openEMS; ② **Singola simulazione**, 150 celle/λ, **▶️ Avvia in background** per l'S11 visto dal connettore; ⑥ **Feed + parabola**, posizione del feed −65 mm, tutte e due le sonde, elevazione di lavoro 30°: scarica gli script openEMS o la macro CST e falli girare su un PC potente. ④ Risultati → G/T da 0° a 90°.
+13. **🖥️ Full-wave openEMS** (facoltativo): ① installa openEMS; ② **Singola simulazione**, 150 celle/λ, **▶️ Avvia in background** per l'S11 visto dal connettore; ⑥ **Feed + parabola**, posizione del feed −65 mm, tutte e due le sonde, elevazione di lavoro 30°: scarica gli script openEMS o la macro CST e falli girare su un PC potente. ④ Risultati → G/T da 0° a 90°. Il percorso completo, passo passo, è il tutorial 4 (§18.4).
 14. **📦 Output di progetto**: **✅ Seleziona tutto** → **⚙️ Genera** → **⬇️ Scarica tutto**. Guarda la **stima del prezzo** e, se vuoi farlo fare, **📦 Prepara il pacchetto** e caricalo su un'officina della lista. Salva il **file di progetto**.
 15. **Costruzione**: taglia il tubo, fora il centro del connettore al Ø del PTFE, segna e fila i 4 fori, salda il tondino al pin un po' più lungo, chiudi il fondo (§10.3).
 16. **🧪 Misure vs simulazione**: ① carica l'S11 misurato e accorcia la sonda a piccoli passi; ③ col Sole e il cielo freddo sposta il feed a passi di 10 mm e l'arretramento del choke a passi di 5 mm, tenendo il massimo rapporto Sole/cielo freddo.
@@ -1156,9 +1156,69 @@ Tre percorsi completi, dall'avvio del programma ai file per costruire. Ogni pass
 13. **Rete**: nel piano di taglio scegli l'opzione (la ⭐ spreca meno), taglia i 16 spicchi (o le 32 metà da cucire) col DXF, sovrapponili sulla costola ben tesi e blocca con la piattina, una vite ogni 15 cm. Scarica la **🧾 Distinta materiali** (CSV o PDF) per gli acquisti.
 14. **Feed**: monta le 4 gambe e il feed con il centro di fase nel **fuoco della rete** indicato nei risultati; poi rifinisci col Sole (§14.3).
 
+### 18.4 Tutorial 4: progettare il feed ed esportare la simulazione feed + parabola (openEMS o CST)
+
+**Obiettivo**: partire dal feed KB2SA del tutorial 1 (parabola da 190 cm, f/D 0,35, due sonde N) e arrivare a **T antenna e G/T da 0° a 90° di elevazione** calcolati sul campo lontano dell'antenna intera, simulata in full-wave con **openEMS** (gratuito) oppure con **CST Studio Suite**. È il metodo di Bill KB2SA (§12.6). Lo stesso percorso vale per tutti i feed a simmetria di rotazione con ingresso coassiale; per i septum c'è lo script a 2 porte della scheda 🌀 (§15), per un modello fatto in un CAD c'è ⑦ Modello STEP (§12.7).
+
+**Parte A: il feed e la parabola nel progetto**
+
+1. **Barra laterale → Banda** 1296 MHz. Nella **🧭 Procedura guidata** scrivi la parabola: **Primo fuoco**, **Diametro (cm)** 190, **f/D** 0,35, superficie **A rete**, **Polarizzazione** Circolare (passi 2–6 del tutorial 1).
+2. **🔎 Trova il feed migliore** → in **Feed da progettare** scegli **KB2SA** → **➡️ Usa questo feed**. Da qui la frequenza è bloccata (§1.6).
+3. **Ingresso coassiale**: **Connettore** N, **Sonde** 2 sonde a 90°, **Supporti** 4 × 20 mm. Le sonde e i supporti scelti qui entrano nel modello della simulazione: sistemali prima di esportare.
+
+**Parte B: preparare la simulazione feed + parabola**
+
+4. Apri **🖥️ Full-wave openEMS** → sottoscheda **⑥ Simulazione feed + parabola**.
+
+![Tutorial 4, passi 4–6: le impostazioni della simulazione feed + parabola]({IMG}/s29_feeddish.jpg)
+
+5. **Banda ± %** 10 (da 1166 a 1426 MHz); **Celle per λ** quella proposta (150 nel feed; mai sotto 100 per i risultati); **Frequenze del lobo** 3.
+6. **Feed + parabola nello stesso modello**: acceso. **Posizione del feed: fuoco dall'apertura (mm)**: −65 (il fuoco cade 65 mm dentro il feed, come nella stazione di Bill KB2SA; se non sai il valore, parti da quello proposto). **Tutte e due le sonde (2 simulazioni)**: acceso, così hai S11, S21 (isolamento) e la polarizzazione circolare.
+7. **Guarda il 🧊 Modello 3D**: feed, sonde, supporti, parabola e fuoco (punto rosso). Col cursore **Elevazione °** metti l'**elevazione di lavoro**, per esempio 30°: è la stessa del Laboratorio e dei Risultati e vale per tutto il progetto. Accanto leggi T antenna, Tsys e G/T del modello rapido: sono il termine di paragone per la simulazione.
+
+![Tutorial 4, passo 7: il 3D all'elevazione di lavoro e il G/T del modello rapido]({IMG}/s30_feeddish_3d.jpg)
+
+8. **Leggi la stima** sotto il 3D: milioni di celle, RAM e durata su un PC desktop tipico (nell'esempio, a 150 celle/λ: 132,6 M celle, 11,8 GB, circa 28 ore). Con la parabola sono molte ore e molti GB: se il tuo PC non basta, scarica gli script e falli girare su un PC più potente o di notte.
+
+![Tutorial 4, passi 8–9: la stima e i due pulsanti di esportazione]({IMG}/s31b_feeddish_buttons.jpg)
+
+9. **Scarica i file**: **⬇️ Script openEMS a 30° (.zip)** (per openEMS) oppure **⬇️ Macro CST a 30° (.zip)** (per CST). Il nome del file dice feed, frequenza ed elevazione, per esempio `kb2sa_1p296GHz_openems_el30.zip` e `kb2sa_1p296GHz_cst_el30.zip`.
+
+**Parte C1: con openEMS**
+
+10. **Contenuto dello zip**: `sim_kb2sa.py` (lo script, con geometria e impostazioni dentro: non serve cm-FeedLab), `feed.json` (copia leggibile della geometria) e `LEGGIMI_README.txt` (istruzioni in italiano e inglese).
+11. **Installa openEMS** con i binding Python (su Windows lo fa la procedura guidata di ① Installazione, §12.1). Prima di lanciare la simulazione lunga controlla il modello: `python -u sim_kb2sa.py --preview` lo apre in AppCSXCAD senza simulare.
+12. **Lancia la simulazione**: `python -u sim_kb2sa.py`. Con due sonde copia lo script in un'altra cartella e lancia la seconda con `python -u sim_kb2sa.py --port 2`. Sullo stesso PC puoi anche usare **② Nuova analisi** con **Feed + parabola nello stesso modello** acceso e **▶️ Avvia in background**: la segui in **③ Simulazioni**.
+13. **A fine simulazione** nella cartella trovi `results.json`, la curva `gt_vs_elevation.csv` (da 0° a 90°) e il campo lontano in formato CST; lo script stampa T antenna, Tsys e G/T a 30° col metodo ANTC (NF 0,3 dB, perdita di linea 0,1 dB). Per un'altra elevazione, in pochi secondi e senza rifare la simulazione: `python -u sim_kb2sa.py --antc --elev 20`.
+
+```
+python -u sim_kb2sa.py --preview        (solo il modello, in AppCSXCAD)
+python -u sim_kb2sa.py                  (porta 1 -> results.json, gt_vs_elevation.csv)
+python -u sim_kb2sa.py --port 2         (seconda sonda, in un'altra cartella)
+python -u sim_kb2sa.py --antc --elev 20 (solo il calcolo ANTC a 20°)
+```
+
+**Parte C2: con CST Studio Suite**
+
+14. **Contenuto dello zip**: la macro `kb2sa_1p296GHz.bas`, lo script `antc_feedlab.py`, `feed.json` e `LEGGIMI_README.txt`.
+15. In CST: **File > New**, progetto vuoto **MW & RF & Optical**; poi **Home > Macros > Run Macro…** e scegli la macro `.bas`. Nella History List trovi unità (mm, GHz), banda, feed in PEC con fondo e sonde (una porta discreta da 50 Ω per sonda), supporti, parabola, contorni aperti, mesh e monitor del campo lontano.
+16. **Controlla il modello** (per le perdite assegna il rame al feed) e avvia il **Time Domain Solver**. Con due sonde S21 è l'isolamento; per la circolare combina i campi lontani delle porte 1 e 2 con 90° di sfasamento (**Farfield > Combine**).
+17. **Esporta il campo lontano**: **Farfields > Export > ASCII**, θ e φ a passi di 1°, meglio in **Gain** (così entrano le perdite e il disadattamento della porta). Poi `python antc_feedlab.py farfield.txt` dà T antenna, Tsys e G/T a 30° e scrive `gt_vs_elevation.csv`; con `--elev 20` un'altra elevazione.
+
+**Parte D: rileggere i risultati in cm-FeedLab**
+
+18. Apri **🖥️ Full-wave openEMS → ④ Risultati**. Per openEMS carica `results.json` in **…oppure carica un results.json (da un altro PC)** (le simulazioni lanciate qui compaiono da sole); per CST, o per il campo lontano scritto dallo script openEMS, apri **📥 Campo lontano CST dell'antenna intera** e carica il file `.txt`.
+
+![Tutorial 4, passo 18: il campo lontano dell'antenna intera caricato in ④ Risultati, e sotto il caricamento di results.json]({IMG}/s28_results_antc3.jpg)
+
+19. **Leggi i risultati**: guadagno, efficienza, S11 e S21, HPBW, e la curva **G/T e T antenna da 0° a 90°** col punto all'elevazione di lavoro. In **Parabola e ricevitore per l'analisi** cambi NF LNA, perdita di linea, rugosità ed elevazione; **Cielo e terreno** ANTC (KB2SA) o atmosfera cm-FeedLab; con due sonde **Polarizzazione circolare (ibrido)**.
+20. **Scarica**: **G/T vs elevazione (.csv)** e **Campo lontano in formato CST (.txt, per ANTC)** → **Scarica il campo lontano (.txt)**, da confrontare col codice ANTC originale o con un altro simulatore.
+
+**Controllo con l'esempio reale.** Con questi dati (openEMS, 100 celle/λ nel feed) il repository ha i risultati in `examples/kb2sa_1900`: guadagno 25,8 dBi, efficienza 57 %, S11 −14,5 dB, isolamento 17,8 dB; T antenna 54,2 / 20,5 / 10,5 K a 10° / 30° / 90°. Dato in pasto ad `antc_feedlab.py`, il campo lontano dell'esempio dà a 30° T antenna 20,5 K, Tsys 47,3 K e G/T 8,90 dB/K (NF 0,3 dB, perdita di linea 0,1 dB, rugosità 3 mm). Se i tuoi numeri sono molto diversi, controlla posizione del feed, sonde e supporti prima di cambiare le quote.
+
 ## 19. Altri esempi
 
-I percorsi completi per un feed a 23 cm con N, un septum OK1DFC e una parabola a rete da 3 m sono i tutorial del capitolo 18. Qui alcuni casi in breve.
+I percorsi completi per un feed a 23 cm con N, un septum OK1DFC, una parabola a rete da 3 m e la simulazione feed + parabola con openEMS o CST sono i tutorial del capitolo 18. Qui alcuni casi in breve.
 
 ### 19.1 13 cm: parabola piena da 120 cm con W2IMU
 
