@@ -1103,6 +1103,15 @@ tabs = st.tabs(["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laborat
                 "🖥️ Full-wave openEMS", "📦 Output di progetto", "🧪 Misure vs simulazione", "🌀 Feed septum",
                 "🕸️ Costruisci la parabola", "ℹ️ Credits"], key="main_tabs")
 _freqlock.wizard_js()
+# «🌀 Feed septum» exists only at 23, 13 and 9 cm (Ivan 6/12/2026, «TOGLILA»): at 6 cm its tab button is hidden.
+# The tab stays in the list (index SEPTUM_TAB unchanged for goto_tab) and its panel draws nothing.
+from feedlab import septum as _sep_tab  # noqa: E402
+_SEPTUM_HERE = not S.f_ghz or _sep_tab.available(S.f_ghz)
+if not _SEPTUM_HERE:
+    st.markdown(f"""<style>
+.st-key-main_tabs [role="tablist"]:not(.st-key-main_tabs [role="tabpanel"] [role="tablist"]) > [role="tab"]:nth-of-type({SEPTUM_TAB + 1}) {{
+  display: none;
+}}</style>""", unsafe_allow_html=True)
 # the icon of the coaxial input tab (7th): an SMA panel jack seen from the front, in place of the 🔌 plug
 # (Ivan 5/12/2026: «cambia l'icona del connettore coassiale, mettici un connettore SMA»)
 st.markdown(f"""<style>
@@ -3409,8 +3418,9 @@ with tabs[10], contextlib.suppress(_Skip):
 
 # ---------------------------------------------------------------- septum feeds (cm-FeedLab, phase 2)
 with tabs[11]:
-    from feedlab import app_septum
-    app_septum.render(S)
+    if _SEPTUM_HERE:                         # hidden at 6 cm: nothing drawn (see _SEPTUM_HERE)
+        from feedlab import app_septum
+        app_septum.render(S)
 
 # ---------------------------------------------------------------- build your own mesh dish (Ivan 6/12/2026)
 with tabs[12]:

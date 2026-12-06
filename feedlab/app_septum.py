@@ -418,9 +418,7 @@ def render(S):
     st.caption("Un setto a gradini divide la guida in due metà, ognuna con la sua sonda N o SMA: una porta riceve in "
                "RHCP, l'altra in LHCP, senza ibrido. Il setto è una lamiera tagliata: c'è il disegno di taglio e il DXF.")
     st.caption(SOURCES)
-    if S.get("f_ghz") and not septum.available(S.get("f_ghz")):    # 6 and 3 cm: no septum (Ivan, 6/12/2026)
-        st.info(i18n.tr("Il feed septum c'è solo a 23, 13 e 9 cm. Per un septum scegli una di queste bande dalla "
-                        "procedura guidata."))
+    if S.get("f_ghz") and not septum.available(S.get("f_ghz")):    # 6 cm: the tab is hidden (app.py)
         return
     feed = _inputs(S)
     _explain(S)
