@@ -480,12 +480,13 @@ def cutting_plan(d: RibDish, cut_gap_mm: float = 20.0) -> dict:
 
 
 ROLL_WIDTHS = (100, 120, 150, 200)               # cm, common widths of mesh rolls
-# widths (cm) of the rolls in DIY stores (Dec 2026): Leroy Merlin, ManoMano, Hornbach, B&Q, Home Depot, Lowe's.
+# widths (cm) of the rolls in DIY stores (Dec 2026): Leroy Merlin, Tecnomat (ex Bricoman), Bricofer, OBI, ManoMano,
+# Hornbach, B&Q, Home Depot.
 # Sheets also have a length limit (cm).
 MESH_STOCK = {
-    "rete elettrosaldata zincata (Europa)": {"w": (50, 60, 80, 90, 100, 120, 150, 180, 200), "max_len": None},
-    "rete esagonale (tripla torsione)": {"w": (50, 90, 100, 150), "max_len": None},
-    "zanzariera in alluminio o fibra (Europa)": {"w": (100, 120, 150), "max_len": None},
+    "rete elettrosaldata zincata (Europa)": {"w": (50, 60, 80, 90, 100, 120, 125, 150, 180, 200), "max_len": None},
+    "rete esagonale (tripla torsione)": {"w": (50, 80, 90, 100, 150), "max_len": None},
+    "zanzariera in alluminio o fibra (Europa)": {"w": (60, 80, 100, 120, 150, 160), "max_len": None},
     "hardware cloth o screen (USA: 24, 36, 48, 60 pollici)": {"w": (61, 91, 122, 152), "max_len": None},
     "lamiera stirata o forata (fogli)": {"w": (100, 125), "max_len": {100: 200, 125: 250}},
 }
