@@ -23,7 +23,7 @@ def test_program_modules_are_lscx():
     import feedlab_x
     from feedlab_x import credits as c2, diagnostics as d2, outdir as o2, updates as u2
     assert (c2, d2, o2, u2) == (credits, diagnostics, outdir, updates)
-    assert feedlab_x.__version__ == feedlab.__version__ and "cm-FeedLab" in updates.API_URL
+    assert feedlab_x.__version__ == feedlab.__version__ and "IZ0JNY/FeedLab-cm" in updates.API_URL
 
 
 def test_x_band_feedlab_110():
