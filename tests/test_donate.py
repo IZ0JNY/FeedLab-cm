@@ -16,15 +16,15 @@ def test_tiers():
     assert [(it, en, a) for it, en, _c, a in donate.TIERS] == [
         ("Alluminio", "Aluminium", 5), ("Ottone", "Brass", 10), ("Rame", "Copper", 20),
         ("Argento", "Silver", 50), ("Oro", "Gold", 100), ("Platino", "Platinum", None)]
-    q = parse_qs(urlparse(donate.url(20, ACC)).query)
-    assert q == {"business": [ACC], "amount": ["20"], "currency_code": ["EUR"], "item_name": ["cm-FeedLab"]}
-    assert "amount" not in donate.url(None, ACC)
+    assert donate.account() == "https://paypal.me/IZ0JNY"                 # Ivan, 2026-12-06
+    assert donate.url(20) == "https://paypal.me/IZ0JNY/20EUR" and donate.url(None) == "https://paypal.me/IZ0JNY"
+    assert donate.url(5, ACC) == "https://paypal.me/IZ0JNY/5EUR"           # an e-mail account is ignored
 
 
 def test_no_account_nothing_shown(monkeypatch):
     monkeypatch.delenv("FEEDLAB_PAYPAL", raising=False)
     monkeypatch.setattr(donate, "account", lambda: "")
-    assert donate.url(5) == "" and donate.buttons_html() == ""
+    assert donate.buttons_html(acc="") == ""
     assert rn.with_donate("# Note\n", "") == "# Note\n"
 
 
@@ -41,9 +41,9 @@ def test_release_notes():
     out = rn.with_donate("# Note", ACC)
     for it, en, _c, _a in donate.TIERS:
         assert f"[![Sponsor {it} · {en}" in out
-    assert out.count("](https://www.paypal.com") == 6 and "Oro · Gold 100 €" in out
+    assert out.count("](https://paypal.me/IZ0JNY") == 6 and "Oro · Gold 100 €" in out
     twice = rn.with_donate(rn.with_donate(out, "a@example.com"), "b@example.com")
-    assert twice.count(rn.MARK) == 1 and "a%40example.com" not in twice
+    assert twice.count(rn.MARK) == 1 and "a@example.com" not in twice
 
 
 def test_section_after_newest_version():
@@ -74,7 +74,7 @@ def test_credits_levels_and_button():
     assert donate.levels("it")[-1][1:3] == ("Platino", "offerta libera")
     assert donate.levels("en")[-1][1:3] == ("Platinum", "any amount") and donate.levels("en")[2][1:3] == ("Copper", "€20")
     assert donate.button_label("Oro", "100 €") == "💳 Dona con PayPal (Oro, 100 €)"
-    assert "amount" not in donate.url(donate.levels()[-1][3], ACC)
+    assert donate.url(donate.levels()[-1][3], ACC) == donate.PAYPAL_ME
     for it, en in ((donate.BUTTON_IT, donate.BUTTON_EN), (donate.TITLE_IT, donate.TITLE_EN),
                    (donate.TIERS_IT, donate.TIERS_EN), (donate.FREE_LEVEL_IT, donate.FREE_LEVEL_EN)):
         assert i18n.tr(it, "en") == en
