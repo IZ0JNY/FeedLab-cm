@@ -4,6 +4,10 @@
 
 **Installazione / Installation:** Windows: `cm-FeedLab-Setup-0.5.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-0.5-portable.zip` (cartella / folder `cm-FeedLab`, avvio / start `cm-FeedLab.bat`). Linux: `cm-FeedLab-0.5-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
 
+![cm-FeedLab: feed 23 e 13 cm](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_23_13cm.jpg)
+
+![cm-FeedLab: feed 10 GHz](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_10GHz.jpg)
+
 ### 🇮🇹 Novità
 - **⑦ Modello STEP (CST)** (scheda Full-wave openEMS): carichi lo STEP di feed e parabola fatto in CST e openEMS lo simula così com'è, una simulazione per ogni porta coassiale, con banda e criterio di fine regolabili, avanzamento nella scheda e risultati aperti in ④ quando tutte le porte hanno finito. Esempio: l'antenna KB2SA da 1,9 m di Bill KB2SA.
 - Zip portable con la cartella **cm-FeedLab** e l'avvio **cm-FeedLab.bat**; manuale `cm-FeedLab_Manuale_IT.pdf`.
