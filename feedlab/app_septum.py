@@ -74,6 +74,8 @@ def _inputs(S):
     c = st.columns([1.4, 1, 1])
     kind = c[0].selectbox("Feed septum", list(septum.SEPTUM_TYPES), key="sep_kind",
                           format_func=lambda k: septum.SEPTUM_TYPES[k])
+    if S.get("sep_choice") and kind != S["sep_choice"]:   # the project's feed follows the choice made here
+        S["sep_choice"] = S["sep_choice_applied"] = kind
     f_side = S.get("f_ghz")
     if f_side:                     # the project's frequency (sidebar): locked for the project
         f = float(f_side)

@@ -43,6 +43,14 @@ SEPTUM_TYPES_EN = {
     "w1ghz": "Square septum with round choke, W1GHZ",
 }
 
+SEPTUM_MAX_GHZ = 3.6      # septum feeds only at 23, 13 and 9 cm (Ivan, 6/12/2026)
+
+
+def available(f_ghz) -> bool:
+    """The septum feeds are offered (feed list, guided procedure) only at 23, 13 and 9 cm."""
+    return bool(f_ghz) and float(f_ghz) <= SEPTUM_MAX_GHZ
+
+
 # f/D the feed is made for (sources above): shown next to the dish of the sidebar
 FD_RANGE = {"om6aa": (0.35, 0.40), "ok1dfc": (0.35, 0.40), "w1ghz": (0.33, 0.43)}
 FD_RANGE_CHOKE = {"om6aa": (0.38, 0.50)}       # openEMS: η ≥ 70 % from 0.35 to 0.50 (best 0.40)
