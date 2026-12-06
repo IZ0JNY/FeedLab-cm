@@ -368,9 +368,25 @@ def render(S):
     m[0].metric("Spicchi da tagliare", f"{cp['pieces']}" + (" mezzi" if cp["halves"] else ""))
     m[1].metric("Spicchi per striscia", f"{cp['per_strip']}")
     m[2].metric("Rete da comprare", f"{cp['roll_len'] / 1000:.1f} m × {cp['roll_w'] / 10:g} cm")
-    m[3].metric("Scarto", f"{100 * cp['waste']:.0f} %")
+    ref = db._cutting_plan(replace(d, gore_split="interi"), 20.0, False)
+    m[3].metric("Scarto", f"{100 * cp['waste']:.0f} %",
+                delta=(f"{100 * (cp['waste'] - ref['waste']):.0f} % rispetto agli spicchi interi"
+                       if cp["halves"] and ref["fits"] and ref["waste"] > cp["waste"] + 0.005 else None),
+                delta_color="inverse")
     st.plotly_chart(db.fig_cutting(d), width="stretch", key="db_cut")
     st.markdown("**Come si taglia**\n\n" + "\n".join(f"{i}. {t}" for i, t in enumerate(db.cutting_steps(d), 1)))
+    opts = db.roll_options(d)
+    best = min(opts, key=lambda o: (round(o["m2"], 1), o["split"] != "interi"))
+    st.markdown("**Quale rotolo conviene**")
+    st.dataframe([{"rotolo (cm)": o["w_cm"], "spicchi": "interi" if o["split"] == "interi" else "in due metà (cucite)",
+                   "pezzi per striscia": o["per_strip"], "metri di rotolo": round(o["roll_m"], 1),
+                   "m² da comprare": round(o["m2"], 1), "scarto (%)": round(100 * o["waste"]),
+                   "": "⭐ il migliore" if o is best else ""} for o in opts], hide_index=True, width="stretch")
+    st.caption(f"Con le larghezze più comuni dei rotoli. La rete netta è {db.mesh_area(d) / 1e6:.1f} m²: "
+               f"il rotolo migliore è da {best['w_cm']} cm con gli spicchi "
+               f"{'interi' if best['split'] == 'interi' else 'in due metà'} ({best['m2']:.1f} m², scarto "
+               f"{100 * best['waste']:.0f} %). Le due metà di uno spicchio si tagliano testa-coda e a specchio, così i "
+               f"lati obliqui si affiancano e la coppia riempie la striscia; poi si cuciono lungo la mezzeria.")
 
     st.subheader("File per costruirla")
     js = json.dumps(asdict(d))

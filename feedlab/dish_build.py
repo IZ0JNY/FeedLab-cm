@@ -479,6 +479,24 @@ def cutting_plan(d: RibDish, cut_gap_mm: float = 20.0) -> dict:
     return half if half["roll_len"] < 0.9 * whole["roll_len"] else whole
 
 
+ROLL_WIDTHS = (100, 120, 150, 200)               # cm, common widths of mesh rolls
+
+
+def roll_options(d: RibDish) -> list[dict]:
+    """Mesh to buy and waste for the common roll widths (and the one typed), whole gores and halves."""
+    out = []
+    for w in sorted(set(ROLL_WIDTHS) | {round(d.roll_w_mm / 10)}):
+        for split in ("interi", "metà"):
+            dd = replace(d, roll_w_mm=w * 10.0, gore_split=split)
+            whole = _cutting_plan(dd, 20.0, False)
+            if split == "interi" and not whole["fits"]:
+                continue
+            cp = whole if split == "interi" else _cutting_plan(dd, 20.0, True)
+            out.append({"w_cm": w, "split": split, "roll_m": cp["roll_len"] / 1000,
+                        "m2": cp["roll_len"] * cp["roll_w"] / 1e6, "waste": cp["waste"], "per_strip": cp["per_strip"]})
+    return out
+
+
 def _cutting_plan(d: RibDish, cut_gap_mm: float, halves: bool) -> dict:
     """How the gores come out of a mesh roll of width `roll_w_mm`. The gore length runs along the roll; across it the
     gores lie side by side, one pointing up and the next down, so that a wide end sits beside a narrow one. Centre
@@ -503,7 +521,11 @@ def _cutting_plan(d: RibDish, cut_gap_mm: float, halves: bool) -> dict:
     L = float(y[-1])
     yy = np.linspace(0, L, 400)
     r_up = np.interp(yy, y, right); l_up = np.interp(yy, y, left)
-    r_dn = np.interp(L - yy, y, right)[::1]; l_dn = np.interp(L - yy, y, left)
+    if halves:                                   # the next half is turned head to tail AND mirrored: the two slanted
+        r_dn = np.interp(L - yy, y, left)        # edges face each other and a pair fills a rectangle about as wide
+        l_dn = np.interp(L - yy, y, right)       # as half the rim end plus half the hub end of a gore
+    else:
+        r_dn = np.interp(L - yy, y, right); l_dn = np.interp(L - yy, y, left)
     # neighbours alternate: up then down. pitch between the centre lines: right of up + left of down (reversed)
     pitch = float((r_up + l_dn).max()) + cut_gap_mm
     pitch2 = float((r_dn + l_up).max()) + cut_gap_mm
@@ -566,18 +588,26 @@ def cutting_steps(d: RibDish) -> list[str]:
     m = d.gore_overlap_mm
     st = [f"Stendi il rotolo (largo {cp['roll_w'] / 10:g} cm) e segna un taglio dritto ogni {cp['strip_len'] / 10:.1f} cm: "
           f"ottieni {cp['strips']} strisce.",
-          ("Su ogni striscia disegna uno spicchio" if cp["per_strip"] == 1 else
-           f"Su ogni striscia disegna {cp['per_strip']} spicchi")
-          + f" con le misure dello spicchio: lungo {g['len'] / 10:.1f} cm, largo {g['w_in'] / 10 + 2 * m / 10:.1f} cm "
-          f"dal lato del mozzo e {g['w_rim'] / 10 + 2 * m / 10:.1f} cm dal lato del bordo."
-          + (" Gli spicchi si alternano: uno con la parte larga in alto e il successivo in basso." if cp["per_strip"] > 1 else ""),
+          (f"Su ogni striscia disegna {cp['per_strip']} metà di spicchio come nel disegno ②: ogni metà è lunga "
+           f"{g['len'] / 10:.1f} cm, larga {g['w_in'] / 20 + 2 * m / 10:.1f} cm dal lato del mozzo e "
+           f"{g['w_rim'] / 20 + 2 * m / 10:.1f} cm dal lato del bordo (sormonto della cucitura compreso); "
+           f"una metà sì e una no è girata testa-coda e a specchio, così i lati obliqui stanno affiancati."
+           if cp["halves"] else
+           ("Su ogni striscia disegna uno spicchio" if cp["per_strip"] == 1 else
+            f"Su ogni striscia disegna {cp['per_strip']} spicchi")
+           + f" con le misure dello spicchio: lungo {g['len'] / 10:.1f} cm, largo {g['w_in'] / 10 + 2 * m / 10:.1f} cm "
+           f"dal lato del mozzo e {g['w_rim'] / 10 + 2 * m / 10:.1f} cm dal lato del bordo."
+           + (" Gli spicchi si alternano: uno con la parte larga in alto e il successivo in basso."
+              if cp["per_strip"] > 1 else "")),
           f"Taglia lungo il contorno verde: comprende già {m / 10:g} cm di sormonto per lato, che si appoggia "
           f"sulla costola."]
     if cp["halves"]:
-        st.append("Lo spicchio intero è più largo del rotolo: tagli due metà e le cuci lungo la mezzeria, "
-                  "sovrapponendole di un sormonto.")
-    st.append(f"Servono {cp['pieces']} {'metà di spicchio' if cp['halves'] else 'spicchi'}, uno per ogni spazio tra due "
-              f"costole. Il DXF 1:1 del piano di taglio e quello dello spicchio sono nel pacchetto.")
+        st.append("Poi cuci le due metà di ogni spicchio lungo la mezzeria, sovrapponendole di un sormonto: così "
+                  "si spreca molta meno rete che tagliando gli spicchi interi.")
+    st.append((f"Servono {cp['pieces']} metà, cioè {d.n_ribs} spicchi" if cp["halves"] else
+               f"Servono {cp['pieces']} spicchi")
+              + ", uno per ogni spazio tra due costole. Il DXF 1:1 del piano di taglio e quello dello spicchio sono "
+                "nel pacchetto.")
     return st
 
 
@@ -658,7 +688,8 @@ def fig_cutting(d: RibDish, height: int = 470):
         py = [(p[0] + sh) / 10 for p in o["pts"]] + [(o["pts"][0][0] + sh) / 10]
         fig.add_trace(go.Scatter(x=px, y=py, mode="lines", fill="toself", fillcolor="rgba(39,174,96,0.22)",
                                  line=dict(color=green, width=1.5), showlegend=False, hoverinfo="skip"), row=1, col=2)
-        fig.add_annotation(x=(o["y0"] + 0.5 * cp["L"]) / 10, y=(o["x"] + sh) / 10, xref="x2", yref="y2", text=f"<b>{k + 1}</b>",
+        xm = [p[0] for p in o["pts"]]
+        fig.add_annotation(x=(o["y0"] + 0.5 * cp["L"]) / 10, y=(0.5 * (min(xm) + max(xm)) + sh) / 10, xref="x2", yref="y2", text=f"<b>{k + 1}</b>",
                            showarrow=False, font=dict(size=14))
     for i in range(1, ns + 1):
         xc = i * sl / 10
