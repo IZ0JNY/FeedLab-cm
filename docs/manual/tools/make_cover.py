@@ -103,6 +103,8 @@ def connector_drawing():
     shot = ROOT / "docs" / "manual" / "img" / "it" / "s19_coax_custom.jpg"
     im = Image.open(shot).convert("RGB")
     im.crop((240, 750, 610, 1310)).save(OUT / "connector_drawing.png")
+    en = Image.open(ROOT / "docs" / "manual" / "img" / "en" / "s20_coax_custom2.jpg").convert("RGB")
+    en.crop((230, 255, 600, 815)).save(OUT / "connector_drawing_en.png")      # English labels
 
 
 def plate_drawing(tmp: Path):
