@@ -2,11 +2,71 @@
 
 *(repository: [IZ0JNY/FeedLab-cm](https://github.com/IZ0JNY/FeedLab-cm))*
 
-### ⬇️ [Scarica cm-FeedLab 0.5](https://github.com/IZ0JNY/FeedLab-cm/releases/latest) — Windows (installer o portabile) e Linux (AppImage)
+<p align="center"><a href="https://github.com/IZ0JNY/FeedLab-cm/releases/latest"><b>⬇️ Scarica cm-FeedLab 0.5</b></a> · Windows (installer o portabile) e Linux (AppImage) · gratuito, licenza GPLv3 · <a href="https://github.com/IZ0JNY/FeedLab-cm/raw/main/docs/manual/cm-FeedLab_Manuale_IT.pdf">📖 Manuale in italiano (PDF)</a></p>
 
 ![Feed per 23 e 13 cm: VE4MA con choke, W2IMU dual-mode, setti OK1DFC e OM6AA](docs/img/readme/feed_23_13cm.jpg)
 
+## Il feed giusto per la tua parabola, dal progetto all'officina
+
+Chi fa EME sulle microonde lo sa: la parabola si compra o si recupera, ma il feed quasi sempre si costruisce. E il feed decide
+quanto rende tutta l'antenna. **cm-FeedLab** è nato per questo: parte dalla parabola che hai davvero, ti dice quale feed la
+illumina meglio, lo dimensiona, lo simula e alla fine ti dà i disegni, i file 3D e perfino una stima di quanto costa farlo fare.
+Copre i 23, 13, 9, 6 e 3 cm (da 1,2 a 10,5 GHz) e funziona su un normale PC, senza licenze da pagare.
+
+### Si comincia dalla parabola
+
+La **procedura guidata** chiede diametro, f/D (o la profondità, se l'hai misurata col metro), se è piena o a rete e che cosa
+vuoi ottenere: massimo guadagno, miglior G/T in ricezione o un compromesso. Se un valore non lo conosci, il programma parte da
+quelli tipici della banda. Poi mette in fila i feed adatti (W2IMU, VE4MA e Super-VE4MA, Chaparral, KB2SA, setti OK1DFC, W1GHZ e
+OM6AA) e ti mostra subito lobo, efficienza e perdite della rete.
+
+![La procedura guidata: parabola, obiettivo e classifica dei feed](docs/manual/img/it/s04_wizard.jpg)
+
+### Il feed prende forma
+
+Scelto il feed, cm-FeedLab calcola ogni quota: guida, choke, cono, setto. A 23–6 cm l'ingresso è un **connettore N o SMA**: il
+programma ti dice dove mettere la sonda, quanto deve essere lunga, che fori fare e quale connettore comprare, e lo disegna
+montato sul tubo. A 3 cm il feed si avvita invece a una guida **WR-90 o WR-75** con la piastrina λ/4, viti comprese.
+
+![Sonda e fori del connettore N, con il connettore montato in 3D](docs/manual/img/it/s14_coax_holes.jpg)
+
 ![Feed 10 GHz con piastrina λ/4 e guida WR-90, esploso e spaccato](docs/img/readme/feed_10GHz.jpg)
+
+### Parabola e feed insieme, all'elevazione a cui lavori
+
+Un feed va giudicato montato sulla parabola, non da solo. Nel modello 3D vedi l'antenna inclinata all'elevazione di lavoro, con il
+suolo che "scalda" lo spillover: cm-FeedLab calcola temperatura d'antenna e **G/T in funzione dell'elevazione**, con il metodo
+ANTC usato da Bill KB2SA.
+
+![Parabola e feed all'elevazione di lavoro, con T antenna e G/T](docs/manual/img/it/s30_feeddish_3d.jpg)
+
+### Simulare sul serio, quando serve
+
+Le schede principali rispondono in pochi secondi. Quando vuoi la conferma "full-wave", cm-FeedLab prepara gli script per
+**openEMS** (gratuito) o le macro per **CST**, li lancia e riporta i risultati nel programma. Dalla versione 0.5 puoi anche
+caricare il modello STEP completo di un'antenna fatto in CST e simularlo così com'è, una porta alla volta.
+
+![Risultati full-wave: campo lontano, T antenna e G/T](docs/manual/img/it/s26_results_antc.jpg)
+
+### Dal disegno all'officina
+
+Alla fine hai tutto quello che serve per costruirlo: disegno PDF quotato, STEP e STL, sviluppo delle lamiere in DXF, distinta dei
+pezzi e una **stima del prezzo** (Asia, Europa, USA, oppure "fai da te" con tubo e lamiere già tagliate), con l'elenco delle
+officine online a cui mandare il pacchetto.
+
+![Stima del prezzo e pacchetto per l'officina](docs/manual/img/it/s35_price.jpg)
+
+### Scaricalo e provalo
+
+cm-FeedLab è in **beta**: provalo sulla tua parabola e segnala quello che non va con il pulsante «Segnala un problema» dentro il
+programma. Windows: installer senza diritti di amministratore oppure versione portabile. Linux: AppImage. Le bande da 24 GHz in
+su sono nel programma gemello [mm-FeedLab](https://github.com/IZ0JNY/FeedLab).
+
+<p align="center"><a href="https://github.com/IZ0JNY/FeedLab-cm/releases/latest"><b>⬇️ Scarica cm-FeedLab 0.5</b></a></p>
+
+---
+
+## Dettagli tecnici
 
 Software per **progettare e simulare illuminatori (feed) per parabole EME sulle bande L, S, C e X: 23, 13, 9, 6 e
 3 cm (1,2–10,5 GHz)**. Nasce da [FeedLab LSC](https://github.com/IZ0JNY/FeedLab-LSC) (23–6 cm, beta 0.3) con in più
