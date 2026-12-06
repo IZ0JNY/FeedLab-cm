@@ -1,10 +1,15 @@
-## cm-FeedLab 0.4 beta per Windows e Linux / for Windows and Linux
+## cm-FeedLab 0.5 beta per Windows e Linux / for Windows and Linux
 
 **Versione di prova per i beta tester / Test version for beta testers.** Segnalate i problemi con il pulsante «Segnala un problema» / Please report problems with the «Report a problem» button.
 
-**Installazione / Installation:** Windows: `cm-FeedLab-Setup-0.4.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-0.4.0-portable.zip`. Linux: `cm-FeedLab-0.4.0-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
+**Installazione / Installation:** Windows: `cm-FeedLab-Setup-0.5.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-0.5-portable.zip` (cartella / folder `cm-FeedLab`, avvio / start `cm-FeedLab.bat`). Linux: `cm-FeedLab-0.5-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
 
 ### 🇮🇹 Novità
+- **⑦ Modello STEP (CST)** (scheda Full-wave openEMS): carichi lo STEP di feed e parabola fatto in CST e openEMS lo simula così com'è, una simulazione per ogni porta coassiale, con banda e criterio di fine regolabili, avanzamento nella scheda e risultati aperti in ④ quando tutte le porte hanno finito. Esempio: l'antenna KB2SA da 1,9 m di Bill KB2SA.
+- Zip portable con la cartella **cm-FeedLab** e l'avvio **cm-FeedLab.bat**; manuale `cm-FeedLab_Manuale_IT.pdf`.
+- `SHA256SUMS.txt` di nuovo completo: installer, portable e AppImage.
+
+Dalla 0.4 / From 0.4:
 - **Nuovo nome: cm-FeedLab** (prima FeedLab LSC), con installer, cartelle e icona propri: si installa accanto a FeedLab LSC e a mm-FeedLab senza toccarli.
 - **Banda dei 3 cm (10368 MHz)**: scegliendola il programma **diventa mm-FeedLab 1.1.0**, con le sue schede e i suoi 10 feed, solo per i 10 GHz. Il feed esce in guida **WR-90 o WR-75** (niente N né SMA), con piastrina λ/4, montaggio (viti M4 per WR-90, M3 per WR-75), file per la CNC, stima dei costi e officine CNC. Tornando a 23–6 cm riparte l'interfaccia di sempre.
 - **Frequenza del progetto bloccata**: scelto il feed, un cambio di banda nella barra laterale viene rifiutato con un avviso; «🧭 Ricomincia dalla procedura guidata» passa alla nuova frequenza e riparte dalla procedura. Senza feed scelto, cambiando banda si va alla Procedura guidata.
@@ -35,6 +40,11 @@ Dalla 0.3.1 / From 0.3.1:
 - **Misure vs simulazione**: S11, diagramma di radiazione, Sole e cielo freddo (flusso RSTN 1415, 2695 e 4995 MHz) e guida alla taratura di feed e choke.
 
 ### 🇬🇧 What's new
+- **⑦ STEP model (CST)** (Full-wave openEMS tab): load the feed + dish STEP made in CST and openEMS simulates it as it is, one run per coaxial port, with adjustable band and end criterion, progress shown in the tab and results opened in ④ when every port is done. Example: the 1.9 m KB2SA antenna of Bill KB2SA.
+- Portable zip with the **cm-FeedLab** folder and **cm-FeedLab.bat** to start it; manual `cm-FeedLab_Manuale_IT.pdf`.
+- `SHA256SUMS.txt` complete again: installer, portable and AppImage.
+
+From 0.4:
 - **New name: cm-FeedLab** (formerly FeedLab LSC), with its own installer, folders and icon: it installs next to FeedLab LSC and mm-FeedLab without touching them.
 - **3 cm band (10368 MHz)**: choosing it turns the program into **mm-FeedLab 1.1.0**, with its tabs and its 10 feeds, for 10 GHz only. The feed output is a **WR-90 or WR-75** waveguide (no N or SMA), with the λ/4 plate, mounting (M4 screws for WR-90, M3 for WR-75), CNC files, cost estimate and CNC workshops. Going back to 23–6 cm brings back the usual interface.
 - **Project frequency locked**: once the feed is chosen, a band change in the sidebar is refused with a warning; «🧭 Start again from the guided procedure» moves to the new frequency and starts the procedure again. With no feed chosen, a band change goes to the Guided procedure.
