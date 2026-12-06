@@ -118,6 +118,16 @@ IK3GHY = {"db_src": "altre misure", "db_D": 250.0, "db_fD": 0.45, "db_auto": Fal
           "db_struts": "nessun puntone", "db_mg": 1.5, "db_md": 0.25, "db_mm": "alluminio"}
 
 
+@st.cache_data(show_spinner=False, max_entries=64)
+def _cut_options(js: str):
+    return db.cut_options(_rd(js))
+
+
+@st.cache_data(show_spinner=False, max_entries=256)
+def _strip_png(js: str, wmax: float):
+    return db.strip_png(_rd(js), wmax)
+
+
 def _ik3ghy(S):
     """IK3GHY's foldable 2.5 m dish (DUBUS 2/2026): f/D 0.45, 24 ribs of 10 × 10 × 1 mm square aluminium tube,
     stainless hub with a 250 mm disk sliding on the 40 mm pole, ribs locked by a 350 mm disk, perimeter cord."""
@@ -214,10 +224,9 @@ def render(S):
                            help="da centro a centro del filo (rete quadrata o quadrata equivalente)")
     md = c[1].number_input("Filo Ø (mm)", 0.1, 5.0, d0, 0.05, key="db_md")
     mm_ = c[2].selectbox("Materiale della rete", list(db.MATERIALS), index=1, key="db_mm")
-    roll = c[3].number_input("Larghezza del rotolo di rete (cm)", 30.0, 400.0, 100.0, 5.0, key="db_roll")
-    split = c[3].selectbox("Spicchi", ["auto", "interi", "metà"], key="db_split",
-                           format_func=lambda v: {"auto": "interi o in due metà: quello che spreca meno",
-                                                  "interi": "interi", "metà": "in due metà (cucite)"}[v])
+    roll = c[3].number_input("Larghezza del rotolo di rete (cm)", 30.0, 400.0, 100.0, 5.0, key="db_roll",
+                             help="la si confronta con le larghezze più comuni nelle opzioni del piano di taglio")
+    split = "auto"
 
     d = replace(base, n_ribs=n, correct_ribs=corr, hub_mm=hub * 10, clamp_mm=clamp, mast_mm=mast, bolt_mm=bolt,
                 rings_inner=int(rings), feed_legs=int(legs), strut_fracs=fr, strut_back_mm=node * 10,
@@ -226,6 +235,12 @@ def render(S):
     if d.r_in >= d.R * 0.5:
         st.error("Il mozzo è troppo grande per questa parabola.")
         return
+    opts = _cut_options(json.dumps(asdict(d)))
+    ids = [f"{o['w_cm']}|{o['split']}" for o in opts]
+    if S.get("db_cutopt") not in ids:
+        S["db_cutopt"] = ids[0]
+    w_, sp_ = S["db_cutopt"].split("|")
+    d = replace(d, roll_w_mm=float(w_) * 10, gore_split=sp_)
     s = db.summary(d)
 
     st.subheader("Risultati")
@@ -363,6 +378,22 @@ def render(S):
     st.error(db.DISCLAIMER)
 
     st.subheader("Piano di taglio della rete")
+    st.markdown("**Scegli come tagliare la rete**: ogni opzione è una disposizione diversa degli spicchi sulla "
+                "striscia di rotolo (in verde), dalla più conveniente.")
+    shown = opts[:8]
+    for r0 in range(0, len(shown), 4):
+        cols = st.columns(4)
+        for j, o in enumerate(shown[r0:r0 + 4]):
+            k = r0 + j
+            with cols[j]:
+                st.markdown(f"**Opzione {k + 1}**" + (" ⭐" if k == 0 else ""))
+                st.image(_strip_png(json.dumps(asdict(replace(d, roll_w_mm=o["w_cm"] * 10.0, gore_split=o["split"]))),
+                                    max(x["w_cm"] for x in shown)), width="stretch")
+                st.caption(f"rotolo {o['w_cm']} cm, spicchi "
+                           f"{'interi' if o['split'] == 'interi' else 'in due metà (cucite)'}: "
+                           f"{o['m2']:.1f} m² ({o['roll_m']:.1f} m), scarto {100 * o['waste']:.0f} %")
+    st.radio("Opzione scelta", ids, key="db_cutopt", horizontal=True,
+             format_func=lambda v: f"Opzione {ids.index(v) + 1}" if ids.index(v) < len(shown) else v)
     cp = db.cutting_plan(d)
     m = st.columns(4)
     m[0].metric("Spicchi da tagliare", f"{cp['pieces']}" + (" mezzi" if cp["halves"] else ""))
@@ -375,18 +406,6 @@ def render(S):
                 delta_color="inverse")
     st.plotly_chart(db.fig_cutting(d), width="stretch", key="db_cut")
     st.markdown("**Come si taglia**\n\n" + "\n".join(f"{i}. {t}" for i, t in enumerate(db.cutting_steps(d), 1)))
-    opts = db.roll_options(d)
-    best = min(opts, key=lambda o: (round(o["m2"], 1), o["split"] != "interi"))
-    st.markdown("**Quale rotolo conviene**")
-    st.dataframe([{"rotolo (cm)": o["w_cm"], "spicchi": "interi" if o["split"] == "interi" else "in due metà (cucite)",
-                   "pezzi per striscia": o["per_strip"], "metri di rotolo": round(o["roll_m"], 1),
-                   "m² da comprare": round(o["m2"], 1), "scarto (%)": round(100 * o["waste"]),
-                   "": "⭐ il migliore" if o is best else ""} for o in opts], hide_index=True, width="stretch")
-    st.caption(f"Con le larghezze più comuni dei rotoli. La rete netta è {db.mesh_area(d) / 1e6:.1f} m²: "
-               f"il rotolo migliore è da {best['w_cm']} cm con gli spicchi "
-               f"{'interi' if best['split'] == 'interi' else 'in due metà'} ({best['m2']:.1f} m², scarto "
-               f"{100 * best['waste']:.0f} %). Le due metà di uno spicchio si tagliano testa-coda e a specchio, così i "
-               f"lati obliqui si affiancano e la coppia riempie la striscia; poi si cuciono lungo la mezzeria.")
 
     st.subheader("File per costruirla")
     js = json.dumps(asdict(d))

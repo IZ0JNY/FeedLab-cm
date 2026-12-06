@@ -581,6 +581,61 @@ def cutting_dxf(d: RibDish) -> str:
     return x.out()
 
 
+def cut_options(d: RibDish) -> list[dict]:
+    """The cutting options offered to the user, least mesh to buy first (whole gores first on a tie)."""
+    return sorted(roll_options(d), key=lambda o: (round(o["m2"], 1), o["split"] != "interi", o["w_cm"]))
+
+
+def fig_strip(d: RibDish, height: int = 0):
+    """Small view of one strip of the roll with its pieces, to compare the cutting options."""
+    import plotly.graph_objects as go
+    cp = cutting_plan(d)
+    W, sl = cp["roll_w"] / 10, cp["strip_len"] / 10
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=[0, sl, sl, 0, 0], y=[0, 0, W, W, 0], mode="lines", fill="toself",
+                             fillcolor="rgba(149,165,166,0.18)", line=dict(color="#7f8c8d", width=1.2),
+                             hoverinfo="skip", showlegend=False))
+    s0 = [o for o in cp["outlines"] if o["strip"] == 0]
+    lo = min(min(p[0] for p in o["pts"]) for o in s0)
+    hi = max(max(p[0] for p in o["pts"]) for o in s0)
+    sh = max(0.0, (cp["roll_w"] - (hi - lo)) / 2 - lo)
+    for o in s0:
+        fig.add_trace(go.Scatter(x=[p[1] / 10 for p in o["pts"]] + [o["pts"][0][1] / 10],
+                                 y=[(p[0] + sh) / 10 for p in o["pts"]] + [(o["pts"][0][0] + sh) / 10],
+                                 mode="lines", fill="toself", fillcolor="rgba(39,174,96,0.3)",
+                                 line=dict(color="#27ae60", width=1), hoverinfo="skip", showlegend=False))
+    fig.update_xaxes(visible=False, range=[-0.03 * sl, 1.03 * sl])
+    fig.update_yaxes(visible=False, scaleanchor="x", scaleratio=1, range=[-0.1 * W, 1.1 * W])
+    if height <= 0:                              # true proportions at the ~320 px of a column
+        height = int(min(320, max(90, 320 * 1.2 * W / (1.06 * sl))))
+    fig.update_layout(height=height, margin=dict(l=4, r=4, t=4, b=4), plot_bgcolor="white")
+    return fig
+
+
+def strip_png(d: RibDish, max_w_cm: float = 200.0) -> bytes:
+    """One strip of the roll with its pieces (PNG). The picture is always as tall as a `max_w_cm` roll, so the
+    options of one dish are drawn at the same scale and the narrower rolls look narrower."""
+    plt = _plt()
+    from matplotlib.patches import Polygon
+    cp = cutting_plan(d)
+    W, sl = cp["roll_w"] / 10, cp["strip_len"] / 10
+    H = max(max_w_cm, W)
+    fig = plt.figure(figsize=(3.2, 3.2 * 1.1 * H / (1.04 * sl)), dpi=110)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.add_patch(Polygon([(0, 0), (sl, 0), (sl, W), (0, W)], closed=True, fc="#e5e8e8", ec="#7f8c8d", lw=1))
+    s0 = [o for o in cp["outlines"] if o["strip"] == 0]
+    lo = min(min(p[0] for p in o["pts"]) for o in s0)
+    hi = max(max(p[0] for p in o["pts"]) for o in s0)
+    sh = max(0.0, (cp["roll_w"] - (hi - lo)) / 2 - lo)
+    for o in s0:
+        ax.add_patch(Polygon([(p[1] / 10, (p[0] + sh) / 10) for p in o["pts"]], closed=True, fc="#b7e4c7",
+                             ec="#1e8449", lw=0.8))
+    ax.set_xlim(-0.02 * sl, 1.02 * sl); ax.set_ylim(-0.05 * H + (W - H) / 2, 1.05 * H + (W - H) / 2)
+    ax.set_aspect("equal"); ax.axis("off")
+    buf = io.BytesIO(); fig.savefig(buf, format="png"); plt.close(fig)
+    return buf.getvalue()
+
+
 def cutting_steps(d: RibDish) -> list[str]:
     """The cutting plan in a few steps, for the app and the PDF."""
     cp = cutting_plan(d)
@@ -688,8 +743,11 @@ def fig_cutting(d: RibDish, height: int = 470):
         py = [(p[0] + sh) / 10 for p in o["pts"]] + [(o["pts"][0][0] + sh) / 10]
         fig.add_trace(go.Scatter(x=px, y=py, mode="lines", fill="toself", fillcolor="rgba(39,174,96,0.22)",
                                  line=dict(color=green, width=1.5), showlegend=False, hoverinfo="skip"), row=1, col=2)
-        xm = [p[0] for p in o["pts"]]
-        fig.add_annotation(x=(o["y0"] + 0.5 * cp["L"]) / 10, y=(0.5 * (min(xm) + max(xm)) + sh) / 10, xref="x2", yref="y2", text=f"<b>{k + 1}</b>",
+        P = np.array(o["pts"]); Q = np.roll(P, -1, axis=0)          # label at the centroid of the piece
+        cr = P[:, 0] * Q[:, 1] - Q[:, 0] * P[:, 1]
+        A6 = 3 * cr.sum() or 1e-9
+        cx, cy = ((P[:, 0] + Q[:, 0]) * cr).sum() / A6, ((P[:, 1] + Q[:, 1]) * cr).sum() / A6
+        fig.add_annotation(x=cy / 10, y=(cx + sh) / 10, xref="x2", yref="y2", text=f"<b>{k + 1}</b>",
                            showarrow=False, font=dict(size=14))
     for i in range(1, ns + 1):
         xc = i * sl / 10
