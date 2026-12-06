@@ -640,7 +640,7 @@ def _jobs_live(S):
     _jobs_list(openems_local.list_jobs())
 
 
-def _jobs_list(jobs):
+def _jobs_list(jobs, kp=""):
     if not jobs:
         st.info("Nessuna simulazione. Avviane una da **Nuova analisi**.")
         return
@@ -660,17 +660,17 @@ def _jobs_list(jobs):
             s = j["summary"]
             c[2].markdown(f"S11 {s.get('s11_f0_db', float('nan')):.1f} dB · D {s.get('Dmax_dbi', float('nan')):.1f} dBi · "
                           f"{_fmt_time(s.get('total_s'))}")
-            if j["has_results"] and c[2].button("📊 Vedi i risultati", key="view" + j["name"]):
+            if j["has_results"] and c[2].button("📊 Vedi i risultati", key=kp + "view" + j["name"]):
                 _st.session_state["oems_view"] = j["dir"]
                 st.rerun()
         elif j["state"] == "error":
             c[2].markdown(f"<small>{j['error'][:160]}</small>", unsafe_allow_html=True)
         with c[3].popover("⋯"):
-            if j["state"] in ("running", "queued") and st.button("⏹️ Ferma", key="stop" + j["name"]):
+            if j["state"] in ("running", "queued") and st.button("⏹️ Ferma", key=kp + "stop" + j["name"]):
                 openems_local.stop_job(j["dir"])
-            if st.button("📂 Apri cartella", key="open" + j["name"]):
+            if st.button("📂 Apri cartella", key=kp + "open" + j["name"]):
                 openems_local.open_folder(j["dir"])
-            if j["state"] not in ("running", "queued") and st.button("🗑️ Elimina", key="del" + j["name"]):
+            if j["state"] not in ("running", "queued") and st.button("🗑️ Elimina", key=kp + "del" + j["name"]):
                 openems_local.delete_job(j["dir"])
             st.code(j["log_tail"][-1500:] or i18n.tr("(nessun log)"))
 
@@ -777,7 +777,12 @@ def _results_section(S, geo, dish, polar_fig):
         st.info("Nessun risultato ancora. Le simulazioni completate compaiono qui.")
         return
     view = S.pop("oems_view", None)
-    if view in opts:
+    pend = S.get("oems_step_pending") or []
+    if pend and all(p in opts for p in pend):       # the ports launched from ⑦ are done: open them here, together
+        S.pop("oems_step_pending", None)
+        S["oems_sel"] = pend
+        st.toast(i18n.tr("Simulazioni del modello STEP finite: risultati aperti in ④ Risultati."))
+    elif view in opts:
         S["oems_sel"] = [view]
         st.toast(i18n.tr("Simulazione selezionata in ④ Risultati."))
     elif "oems_sel" in S:
@@ -1135,13 +1140,13 @@ def render(S, geo, polar_fig, feed_dish=None):
 
 # ================================================================== 7. STEP model (CST export)
 @_st.cache_data(show_spinner=False, max_entries=4)
-def _step_import_cached(data: bytes, name: str, f0: float, cells: int, air: int) -> dict:
+def _step_import_cached(data: bytes, name: str, f0: float, cells: int, air: int, f_hi: float = 0.0) -> dict:
     import tempfile
     from feedlab import openems_step
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / name
         p.write_bytes(data)
-        return openems_step.import_step(p, f0, 1.05 * f0, cells, air)
+        return openems_step.import_step(p, f0, max(f_hi, 1.05 * f0), cells, air)
 
 
 def _step_section(S):
@@ -1156,13 +1161,23 @@ def _step_section(S):
     f0 = c[0].number_input("Frequenza (MHz)", 1200.0, 9500.0, 1296.0, 1.0, key="oems_step_f") / 1000.0
     cells = c[1].selectbox("Celle per λ nel feed", [30, 50, 100, 120], index=2, key="oems_step_cells",
                            help="100 per i risultati; 30 solo per una prova veloce")
-    air = c[2].selectbox("Celle per λ in aria", [12, 16, 20], index=1, key="oems_step_air",
-                         help="tra feed e parabola e fino al bordo del dominio")
+    air = c[2].selectbox("Celle per λ in aria", [12, 16, 20, 24], index=1, key="oems_step_air",
+                         help="tra feed e parabola e fino al bordo del dominio; 24 per la verifica di convergenza")
+    c = st.columns(3)
+    f_lo = c[0].number_input("Banda da (MHz)", 1000.0, 10000.0, round(950.0 * f0, 1), 1.0, key="oems_step_flo",
+                             help="per confrontare con CST usa la stessa banda (Bill KB2SA: 1200–1400 MHz)") / 1000.0
+    f_hi = c[1].number_input("Banda a (MHz)", 1000.0, 10000.0, round(1050.0 * f0, 1), 1.0, key="oems_step_fhi") / 1000.0
+    end = c[2].selectbox("Fine simulazione (energia rimasta)", [30, 35, 40], index=1, key="oems_step_end",
+                         format_func=lambda v: f"−{v} dB", help="−35 dB per i risultati, −40 dB per la verifica")
+    _step_jobs(S)
     if up is None:
+        return
+    if not f_lo < f0 < f_hi:
+        st.error(i18n.tr("La banda deve contenere la frequenza di progetto."))
         return
     try:
         with st.spinner("Lettura dello STEP e conversione (circa un minuto)..."):
-            G = _step_import_cached(up.getvalue(), up.name, float(f0), int(cells), int(air))
+            G = _step_import_cached(up.getvalue(), up.name, float(f0), int(cells), int(air), float(f_hi))
     except Exception as e:
         st.error(i18n.tr("Lo STEP non si può convertire: {e}").format(e=e))
         return
@@ -1173,7 +1188,11 @@ def _step_section(S):
     if not G["ports"]:
         st.warning("Nessuna porta coassiale trovata: serve un pin dentro un tubo, a filo all'estremità esterna.")
         return
-    cfg = openems_step.default_config(G, air_cells_per_lambda=int(air))
+    band = {}
+    if abs(f_lo - 0.95 * f0) > 1e-4 or abs(f_hi - 1.05 * f0) > 1e-4:
+        band = dict(f_lo=float(f_lo), f_hi=float(f_hi), n_freq=201,
+                    ff_freqs=sorted({round(x, 4) for x in (f_lo, 0.5 * (f_lo + f0), f0, 0.5 * (f0 + f_hi), f_hi)}))
+    cfg = openems_step.default_config(G, air_cells_per_lambda=int(air), end_db=float(end), **band)
     c = st.columns(2)
     c[0].download_button("📦 File openEMS (una cartella per porta)", openems_step.scripts_zip(G, cfg),
                          file_name=f"openems_{Path(up.name).stem}.zip", mime="application/zip", key="oems_step_zip",
@@ -1183,9 +1202,33 @@ def _step_section(S):
     if c[1].button("▶️ Avvia qui in background (una simulazione per porta)", disabled=not py, key="oems_step_run"):
         jobs = openems_step.create_jobs(G, cfg, label=Path(up.name).stem)
         openems_local.start_batch(jobs, py["python"], inst)
-        st.success("Simulazioni avviate: le segui in ③ Simulazioni, i risultati sono in ④ Risultati.")
+        S["oems_step_pending"] = [str(j) for j in jobs]
+        st.toast(i18n.tr("Simulazioni avviate: l'avanzamento è in questa scheda. Quando sono finite, ④ Risultati si apre "
+                         "da solo su tutte le porte."))
+        st.rerun()
     if not py:
         c[1].caption("openEMS non installato: scheda ① Installazione.")
+
+
+def _step_jobs(S):
+    """Progress of the STEP simulations, right in ⑦ (refreshes by itself while they run)."""
+    jobs = [j for j in openems_local.list_jobs() if j["study"] == "step"][:6]
+    if not jobs:
+        return
+    st.markdown("**Simulazioni dei modelli STEP**")
+    if any(j["state"] in ("running", "queued") for j in jobs):
+        _step_jobs_live(S)
+    else:
+        _jobs_list(jobs, kp="step_")
+
+
+@_auto("5s")
+def _step_jobs_live(S):
+    jobs = [j for j in openems_local.list_jobs() if j["study"] == "step"][:6]
+    _jobs_list(jobs, kp="step_")
+    pend = S.get("oems_step_pending") or []
+    if pend and not any(j["state"] in ("running", "queued") for j in jobs):
+        st.rerun()          # all finished: the whole page again, so that ④ opens the results
 
 
 # ================================================================== 5. space mapping
