@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
-"""Dimensioned sketch of a 4-hole panel connector (N or SMA): which measures FeedLab needs from the datasheet.
+"""Dimensioned sketch of a 4-hole panel connector (N or SMA): which measures cm-FeedLab needs from the datasheet.
 
 Ivan, 5/12/2026: the dimensions can be typed by hand, with a drawing that shows, for SMA and for N, which ones are
 needed. The letters A-F of the sketch are the same as the fields of the «Ingresso coassiale» tab. The sketch is

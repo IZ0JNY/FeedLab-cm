@@ -1,5 +1,5 @@
 """Closed-form antenna relations from C. A. Balanis, *Antenna Theory: Analysis and Design*
-(Wiley, 4th ed. 2016), used as independent checks of FeedLab's numerical engines.
+(Wiley, 4th ed. 2016), used as independent checks of cm-FeedLab's numerical engines.
 
   * fundamentals (ch. 2): VSWR / return loss / mismatch loss, polarisation loss factor, Friis equation,
     aperture efficiency from gain;

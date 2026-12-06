@@ -27,16 +27,19 @@ def test_quick_band_changes(isolated):  # noqa: F811
     _start(at, band="1296", feed="ve4ma")
     at.session_state["wall"] = 2.5                    # a user edit at 23 cm: the band notice must appear
     at.run()
+    # the project's frequency is locked (Ivan 5/12/2026): quick changes are refused, the notice names the last one
     _band(at, "5760")
     _band(at, "2320")
     msgs = _texts(at)
     assert not any("cutoff" in m for m in msgs), msgs
-    br = at.session_state["band_reset"]
-    assert br["to"] == pytest.approx(2.32), br
-    assert any("2.32" in w.value for w in at.warning if "Banda cambiata" in w.value)
-    assert not any("5.76 GHz" in w.value for w in at.warning if "Banda cambiata" in w.value)
-    _band(at, "1296")                                 # back to the band of the edits: no stale notice
-    assert "band_reset" not in at.session_state or at.session_state["band_reset"] is None
+    assert at.session_state["f_ghz"] == pytest.approx(1.296) and at.session_state["feed_kind"] == "ve4ma"
+    lock = [w.value for w in at.warning if "bloccata" in w.value]
+    assert lock and "2320" in lock[0] and "5760" not in lock[0], lock
+    next(b for b in at.button if b.label.startswith("🧭 Ricomincia")).click().run()
+    assert not at.exception
+    assert at.session_state["f_ghz"] == pytest.approx(2.32) and at.session_state["feed_kind"] is None
+    assert not any("bloccata" in w.value for w in at.warning)
+    assert not any("cutoff" in m for m in _texts(at))
 
 
 def test_cutoff_message_names_guide():

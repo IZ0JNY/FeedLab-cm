@@ -1,4 +1,4 @@
-"""«Sostieni FeedLab LSC»: PayPal donation box and buttons (free amount + sponsor tiers named after feed metals).
+"""«Sostieni cm-FeedLab»: PayPal donation box and buttons (free amount + sponsor tiers named after feed metals).
 
 Used by the Credits window and by tools/release_notes_donate.py (which loads this file directly, so it must
 import only the standard library). The PayPal account is DEFAULT_ACCOUNT; the FEEDLAB_PAYPAL environment variable
@@ -18,23 +18,23 @@ TIERS = [("Alluminio", "Aluminium", "#8a949c", 5),
          ("Argento", "Silver", "#7d8a99", 50),
          ("Oro", "Gold", "#c9a227", 100),
          ("Platino", "Platinum", "#5f6b78", None)]      # for whoever wants to give more
-TEXT_IT = ("FeedLab LSC è il frutto di centinaia di ore di progettazione e sviluppo. Se lo usi e lo apprezzi, "
-           "considera una piccola donazione per il suo continuo sviluppo. FeedLab LSC te ne sarà grato!")
-TEXT_EN = ("FeedLab LSC is the result of hundreds of hours of design and development. If you use it and find it "
-           "useful, please consider a small donation towards its continued development. FeedLab LSC will be grateful!")
+TEXT_IT = ("cm-FeedLab è il frutto di centinaia di ore di progettazione e sviluppo. Se lo usi e lo apprezzi, "
+           "considera una piccola donazione per il suo continuo sviluppo. cm-FeedLab te ne sarà grato!")
+TEXT_EN = ("cm-FeedLab is the result of hundreds of hours of design and development. If you use it and find it "
+           "useful, please consider a small donation towards its continued development. cm-FeedLab will be grateful!")
 # the big button of the Credits box: PayPal page without an amount (Ivan, 1.1.0)
 BUTTON_IT = "Dona con PayPal"
 BUTTON_EN = "Donate with PayPal"
 FREE_LEVEL_IT = "Offerta libera"
 FREE_LEVEL_EN = "Any amount"
-TITLE_IT = "Sostieni FeedLab LSC"
-TITLE_EN = "Support FeedLab LSC"
+TITLE_IT = "Sostieni cm-FeedLab"
+TITLE_EN = "Support cm-FeedLab"
 TIERS_IT = "Scegli il livello, poi premi il pulsante:"
 TIERS_EN = "Choose a level, then press the button:"
 
 
 # list of the sponsors, kept only on GitHub (Ivan, 1.0.1): updated without releasing a new version
-SPONSORS_URL = "https://github.com/IZ0JNY/FeedLab-LSC/blob/main/SPONSORS.md"
+SPONSORS_URL = "https://github.com/IZ0JNY/FeedLab-cm/blob/main/SPONSORS.md"
 
 
 # Ivan's PayPal account (Ivan, 2026-12-05: the box must show up without setting anything on GitHub). FEEDLAB_PAYPAL
@@ -56,7 +56,7 @@ def url(amount: int | None, acc: str | None = None) -> str:
     acc = account() if acc is None else acc
     if not acc:
         return ""
-    q = {"business": acc, "amount": amount, "currency_code": "EUR", "item_name": "FeedLab LSC"}
+    q = {"business": acc, "amount": amount, "currency_code": "EUR", "item_name": "cm-FeedLab"}
     return "https://www.paypal.com/donate/?" + urlencode({k: v for k, v in q.items() if v is not None})
 
 

@@ -1,17 +1,17 @@
-# FeedLab LSC — Guida rapida
+# cm-FeedLab — Guida rapida
 
-**Progettazione di feed per parabole a 23, 13, 9 e 6 cm (1,2–9,5 GHz)**
+**Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm (1,2–10,4 GHz)**
 Versione {VERSION} · Software progettato da Ivan De Cesaris, IZ0JNY
 
-## 1. Cos'è FeedLab LSC
+## 1. Cos'è cm-FeedLab
 
-FeedLab LSC progetta il **feed (illuminatore) della tua parabola** per le bande EME e microonde basse: **23 cm (1296 MHz), 13 cm (2320 e 2304 MHz), 9 cm (3400 MHz) e 6 cm (5760 MHz)**, oppure una **frequenza libera da 1200 a 9500 MHz**. Dalla parabola che hai in giardino arriva al feed finito: quote, disegno PDF, modello STEP e STL, fori del connettore, prezzo indicativo e officine online, e infine la verifica full-wave di **feed e parabola insieme** con openEMS (gratuito) o CST, con il **G/T in funzione dell'elevazione**.
+cm-FeedLab progetta il **feed (illuminatore) della tua parabola** per le bande EME e microonde basse: **23 cm (1296 MHz), 13 cm (2320 e 2304 MHz), 9 cm (3400 MHz) e 6 cm (5760 MHz)**, oppure una **frequenza libera da 1200 a 9500 MHz**, e **3 cm (10368 MHz)**, dove il programma diventa mm-FeedLab 1.1.0 (guida WR-90 o WR-75, piastrina λ/4, CNC). Dalla parabola che hai in giardino arriva al feed finito: quote, disegno PDF, modello STEP e STL, fori del connettore, prezzo indicativo e officine online, e infine la verifica full-wave di **feed e parabola insieme** con openEMS (gratuito) o CST, con il **G/T in funzione dell'elevazione**.
 
 In breve:
 
-- **Parabola solo custom**: primo fuoco oppure offset, **piena o a rete** (rete quadrata, esagonale, stirata o lamiera forata), con misure in **cm**. Se non conosci un valore FeedLab usa un valore medio tipico.
-- **Feed per 23–6 cm**: W2IMU dual-mode, VE4MA / Super-VE4MA, Chaparral e **KB2SA** (un choke profondo). FeedLab li ordina per efficienza sulla tua parabola.
-- **Uscita sempre coassiale, connettore N o SMA**: FeedLab calcola dove mettere la sonda e prepara i fori del connettore sul tubo, nel 3D, nello STEP/STL e nel disegno.
+- **Parabola solo custom**: primo fuoco oppure offset, **piena o a rete** (rete quadrata, esagonale, stirata o lamiera forata), con misure in **cm**. Se non conosci un valore cm-FeedLab usa un valore medio tipico.
+- **Feed per 23–6 cm**: W2IMU dual-mode, VE4MA / Super-VE4MA, Chaparral e **KB2SA** (un choke profondo). cm-FeedLab li ordina per efficienza sulla tua parabola.
+- **Uscita sempre coassiale, connettore N o SMA**: cm-FeedLab calcola dove mettere la sonda e prepara i fori del connettore sul tubo, nel 3D, nello STEP/STL e nel disegno.
 - **Feed e parabola nello stesso modello** (metodo di Bill KB2SA) con **temperatura d'antenna e G/T da 0° a 90° di elevazione** col codice ANTC (Macaš, Galuščák).
 - **Quanto costa farlo**: stima del prezzo (Asia, Europa, USA, fai da te) e pacchetto STEP + DXF + distinta da caricare sul sito di un'officina.
 
@@ -21,15 +21,15 @@ Il manuale completo, con ogni scheda e ogni campo spiegati, è nel pulsante **�
 
 ## 2. Installazione
 
-Scarica l'ultima versione dalla pagina **Releases** del repository GitHub **IZ0JNY/FeedLab-LSC**:
+Scarica l'ultima versione dalla pagina **Releases** del repository GitHub **IZ0JNY/FeedLab-cm**:
 
 | Sistema | File | Come si avvia |
 |---|---|---|
-| Windows | `FeedLab-LSC-Setup-{VERSION}.exe` | installer, senza diritti di amministratore; voce **FeedLab LSC** nel menu Start |
-| Windows | `FeedLab-LSC-{VERSION}-portable.zip` | estrai la cartella e doppio clic su `FeedLab.bat` |
-| Linux | `FeedLab-LSC-{VERSION}-x86_64.AppImage` | `chmod +x` sul file, poi doppio clic |
+| Windows | `cm-FeedLab-Setup-{VERSION}.exe` | installer, senza diritti di amministratore; voce **cm-FeedLab** nel menu Start |
+| Windows | `cm-FeedLab-{VERSION}-portable.zip` | estrai la cartella e doppio clic su `FeedLab.bat` |
+| Linux | `cm-FeedLab-{VERSION}-x86_64.AppImage` | `chmod +x` sul file, poi doppio clic |
 
-Se Windows mostra «Windows ha protetto il PC», premi **Ulteriori informazioni → Esegui comunque**. A ogni avvio FeedLab LSC controlla se esiste una versione nuova; il pulsante **🔄 Controlla aggiornamenti** lo fa quando vuoi.
+Se Windows mostra «Windows ha protetto il PC», premi **Ulteriori informazioni → Esegui comunque**. A ogni avvio cm-FeedLab controlla se esiste una versione nuova; il pulsante **🔄 Controlla aggiornamenti** lo fa quando vuoi.
 
 openEMS non serve per iniziare: si installa dopo, dalla scheda **🖥️ Full-wave openEMS**, solo se vuoi la verifica full-wave.
 
@@ -49,7 +49,7 @@ Nella prima scheda scrivi la parabola: **tipo** (primo fuoco o offset), **diamet
 
 ![Procedura guidata: parabola da 190 cm, f/D 0,35, a rete, polarizzazione circolare, obiettivo G/T]({IMG}/s04_wizard.jpg)
 
-Con la parabola **a rete** scegli il tipo di rete e scrivi **A** (passo della maglia) e **d** (diametro del filo). Il piccolo disegno mostra quali misure prendere. FeedLab calcola quanta potenza passa attraverso le maglie (formula di Otoshi) e la toglie dal guadagno e dal G/T.
+Con la parabola **a rete** scegli il tipo di rete e scrivi **A** (passo della maglia) e **d** (diametro del filo). Il piccolo disegno mostra quali misure prendere. cm-FeedLab calcola quanta potenza passa attraverso le maglie (formula di Otoshi) e la toglie dal guadagno e dal G/T.
 
 ![Rete quadrata saldata: passo A e filo d, con la perdita della rete calcolata nel riquadro Parabola]({IMG}/s05_mesh.jpg)
 
@@ -65,9 +65,9 @@ La scheda mostra tutte le quote in mm, modificabili, con la **sezione assiale**,
 
 ![Progetto feed: quote del KB2SA a 1296 MHz e sezione assiale]({IMG}/s10_design.jpg)
 
-### 3.5 Il connettore (🔌 Ingresso coassiale)
+### 3.5 Il connettore (Ingresso coassiale)
 
-Il feed esce **sempre su connettore N o SMA**: una sonda (il pin del connettore con un tondino saldato) entra nella guida a **λg/4 dal fondo**. Scegli **connettore**, **1 sonda** (lineare) o **2 sonde a 90°** (doppia lineare, o circolare con ibrido 90°) e la **flangia** del connettore: due flange N commerciali con i codici veri, oppure **Altra** per scrivere le quote del tuo connettore (o caricare il datasheet in PDF o immagine). FeedLab dà la posizione e la lunghezza della sonda, i diametri dei fori, le viti e i passi di montaggio.
+Il feed esce **sempre su connettore N o SMA**: una sonda (il pin del connettore con un tondino saldato) entra nella guida a **λg/4 dal fondo**. Scegli **connettore**, **1 sonda** (lineare) o **2 sonde a 90°** (doppia lineare, o circolare con ibrido 90°) e la **flangia** del connettore: due flange N commerciali con i codici veri, oppure **Altra** per scrivere le quote del tuo connettore (o caricare il datasheet in PDF o immagine). cm-FeedLab dà la posizione e la lunghezza della sonda, i diametri dei fori, le viti e i passi di montaggio.
 
 ![Ingresso coassiale: connettore N, posizione della sonda e fori del connettore]({IMG}/s13_coax.jpg)
 
@@ -79,15 +79,15 @@ Il **3D del connettore montato** (anche esploso) mostra tubo sezionato, flangia,
 
 Qui si scaricano il **disegno PDF quotato** (con il foglio dei fori del connettore), lo **STEP** per il CAD, l'**STL** per la stampa 3D e i parametri JSON.
 
-![Disegno PDF del KB2SA generato da FeedLab LSC]({IMG}/s22_drawing_pdf1.jpg)
+![Disegno PDF del KB2SA generato da cm-FeedLab]({IMG}/s22_drawing_pdf1.jpg)
 
 ### 3.7 Feed + parabola con openEMS o CST (🖥️ Full-wave openEMS → ⑥)
 
-Nella sottoscheda **⑥ Simulazione feed + parabola** FeedLab prepara gli **script openEMS** e la **macro CST** con feed, sonde, supporti e parabola nello stesso modello. Il **3D all'elevazione di lavoro** mostra la parabola sul palo, il fascio e lo spillover (rosso verso il terreno caldo, azzurro verso il cielo). Muovi il cursore **Elevazione** e leggi subito T antenna, Tsys, G/T e la curva del G/T: gli script vengono generati per quell'elevazione.
+Nella sottoscheda **⑥ Simulazione feed + parabola** cm-FeedLab prepara gli **script openEMS** e la **macro CST** con feed, sonde, supporti e parabola nello stesso modello. Il **3D all'elevazione di lavoro** mostra la parabola sul palo, il fascio e lo spillover (rosso verso il terreno caldo, azzurro verso il cielo). Muovi il cursore **Elevazione** e leggi subito T antenna, Tsys, G/T e la curva del G/T: gli script vengono generati per quell'elevazione.
 
 ![Modello 3D feed + parabola all'elevazione di lavoro, con T antenna, Tsys, G/T e guadagno]({IMG}/s30_feeddish_3d.jpg)
 
-Finita la simulazione (openEMS sul tuo PC o CST), in **④ Risultati** carichi il **campo lontano CST** dell'antenna intera: FeedLab calcola **T antenna e G/T da 0° a 90°** col metodo ANTC. Nell'esempio KB2SA: G/T 10,2 dB/K allo zenit, 9,2 dB/K a 30°.
+Finita la simulazione (openEMS sul tuo PC o CST), in **④ Risultati** carichi il **campo lontano CST** dell'antenna intera: cm-FeedLab calcola **T antenna e G/T da 0° a 90°** col metodo ANTC. Nell'esempio KB2SA: G/T 10,2 dB/K allo zenit, 9,2 dB/K a 30°.
 
 ![④ Risultati: G/T e temperatura d'antenna in funzione dell'elevazione dal campo lontano dell'antenna intera]({IMG}/s27_results_antc2.jpg)
 
@@ -120,11 +120,11 @@ Esempio: **2320 MHz, parabola piena da 120 cm, f/D 0,6, polarizzazione lineare**
 | 🎛️ Laboratorio | varianti, Δ S/N, G/T, sensibilità, ottimizzazione, tolleranze (feed lisci) |
 | 📈 Simulazione & S11 | S11, modi, lobo E/H, efficienza vs f/D, HPBW, G/T (feed lisci) |
 | 🌐 Lobo 3D · 🧊 Modello 3D | lobo del feed in 3D, solido del feed con sezione a quarto |
-| 🔌 Ingresso coassiale | connettore N/SMA, sonde, fori, appoggio della flangia, supporti, cavo verso l'LNA |
+| Ingresso coassiale | connettore N/SMA, sonde, fori, appoggio della flangia, supporti, cavo verso l'LNA |
 | 📄 Disegno & STEP | PDF quotato, STEP, STL, parametri |
 | 🖥️ Full-wave openEMS | installazione, analisi, risultati, space mapping, **feed + parabola** con G/T vs elevazione |
 | 📦 Output di progetto | documenti, prezzo, officine, file di progetto, confronto progetti |
 | 🧪 Misure vs simulazione | S11, diagramma, Sole e cielo freddo, lobo da CST/HFSS/GRASP |
 | ℹ️ Credits | autore, licenza, contributori (tra cui Bill KB2SA), fonti tecniche |
 
-FeedLab LSC è software libero (GNU GPL v3). Segnalazioni e idee: pulsante **🐞 Segnala un problema** nella barra laterale, oppure github.com/IZ0JNY/FeedLab-LSC.
+cm-FeedLab è software libero (GNU GPL v3). Segnalazioni e idee: pulsante **🐞 Segnala un problema** nella barra laterale, oppure github.com/IZ0JNY/FeedLab-cm.

@@ -209,7 +209,7 @@ def antenna_temp_pattern(theta_deg, phi_deg, power, elev_deg: float, profile=Non
     2009). power[theta, phi] in the antenna frame, main beam along θ = 0. The antenna is tilted down from the zenith
     by 90° − elev in the plane φ = tilt_phi_deg (ANTC: φ = 90°). With the ANTC table and the ANTC example far field
     (CST, 28.7 dBi) this gives ANTC's own curve within 0.7 K at every elevation, 0.04 K when the zenith angle is
-    rounded to whole degrees as ANTC does (FeedLab check, December 2026); here the table is interpolated."""
+    rounded to whole degrees as ANTC does (cm-FeedLab check, December 2026); here the table is interpolated."""
     prof = np.asarray(brightness_profile() if profile is None else profile, float)
     th = np.radians(np.asarray(theta_deg, float))[:, None]
     ph = np.radians(np.asarray(phi_deg, float))[None, :]

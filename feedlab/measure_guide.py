@@ -18,7 +18,7 @@ GUIDE = {
 1. Calibra (Open, Short, Load) **alla fine del cavo**, sul connettore che andrà sul feed (con l'adattatore,
    se lo usi).
 2. Se puoi calibrare solo al connettore del cavo, misura a parte la perdita di cavo + adattatore (in sola
-   andata) e inseriscila nel campo *Perdita di cavo e adattatore*: FeedLab corregge la misura di 2× quel valore.
+   andata) e inseriscila nel campo *Perdita di cavo e adattatore*: cm-FeedLab corregge la misura di 2× quel valore.
 3. La sonda si rifinisce qui: accorciala a piccoli passi (mezzo millimetro) finché il minimo di S11 cade
    sulla frequenza di lavoro.
 
@@ -26,7 +26,7 @@ GUIDE = {
 1. Monta il connettore e il fondo (backshort) e stringi tutte le viti: un contatto incerto sposta la risonanza.
 2. Punta la bocca del feed verso il cielo o verso un assorbitore, con niente davanti per almeno 1 m (mani, tavolo,
    soffitto metallico): ciò che sta davanti riflette e rientra nel feed.
-3. Imposta la banda di FeedLab (f0 ± 5-10 %) con almeno 201 punti e una media di 4-8 letture.
+3. Imposta la banda di cm-FeedLab (f0 ± 5-10 %) con almeno 201 punti e una media di 4-8 letture.
 4. Salva il file **Touchstone .s1p** (o un CSV con frequenza e S11 in dB) e caricalo qui sotto.
 5. Ripeti dopo aver smontato e rimontato il fondo: se le due curve differiscono di più di 1-2 dB il problema è
    meccanico (contatti, viti), non il progetto.
@@ -42,7 +42,7 @@ GUIDE = {
 1. Calibrate (Open, Short, Load) **at the end of the cable**, on the connector that goes on the feed (with the
    adapter, if you use one).
 2. If you can only calibrate at the cable connector, measure the loss of cable + adapter (one way) separately and
-   enter it in *Cable and adapter loss*: FeedLab corrects the measurement by twice that value.
+   enter it in *Cable and adapter loss*: cm-FeedLab corrects the measurement by twice that value.
 3. The probe is trimmed here: shorten it in small steps (half a millimetre) until the S11 minimum falls on the
    working frequency.
 
@@ -50,7 +50,7 @@ GUIDE = {
 1. Mount the connector and the back plate (backshort) and tighten every screw: a poor contact moves the resonance.
 2. Point the mouth of the feed at the sky or at an absorber, with nothing in front of it for at least 1 m (hands,
    table, metal ceiling): whatever is in front reflects back into the feed.
-3. Set FeedLab's band (f0 ± 5-10 %) with at least 201 points and an average of 4-8 readings.
+3. Set cm-FeedLab's band (f0 ± 5-10 %) with at least 201 points and an average of 4-8 readings.
 4. Save the **Touchstone .s1p** file (or a CSV with frequency and S11 in dB) and load it below.
 5. Repeat after removing and remounting the back plate: if the two curves differ by more than 1-2 dB the problem
    is mechanical (contacts, screws), not the design.
@@ -82,7 +82,7 @@ GUIDE = {
    sorgente sia il feed attorno al loro asse (polarizzazione orizzontale) e ripeti la stessa rotazione.
 3. Misura da −90° a +90° (meglio fino a ±180°): il rumore di fondo deve stare almeno 30 dB sotto il massimo.
 4. Scrivi una tabella **angolo; livello E; livello H** (in dB, dBm o dBFS: contano solo le differenze), una riga
-   per angolo, e incollala qui sotto. FeedLab normalizza al massimo e corregge lo zero del rotore.
+   per angolo, e incollala qui sotto. cm-FeedLab normalizza al massimo e corregge lo zero del rotore.
 """,
         "en": """
 **What you need**
@@ -108,7 +108,7 @@ GUIDE = {
    90° around their axis (horizontal polarisation) and repeat the same rotation.
 3. Measure from −90° to +90° (better up to ±180°): the noise floor must be at least 30 dB below the maximum.
 4. Write a table **angle; E level; H level** (in dB, dBm or dBFS: only differences matter), one line per angle,
-   and paste it below. FeedLab normalises it to the maximum and corrects the zero of the rotator.
+   and paste it below. cm-FeedLab normalises it to the maximum and corrects the zero of the rotator.
 """,
     },
     "noise": {
@@ -130,7 +130,7 @@ GUIDE = {
 **Sun noise**
 1. Con la stessa elevazione, punta il Sole e cerca il massimo con piccoli spostamenti in azimut ed elevazione.
 2. Y = P_Sole − P_cielo (dB), letto subito dopo il cielo freddo.
-3. Il flusso solare del giorno a 1415, 2695 e 4995 MHz (FeedLab interpola alla tua frequenza) è pubblicato dalle
+3. Il flusso solare del giorno a 1415, 2695 e 4995 MHz (cm-FeedLab interpola alla tua frequenza) è pubblicato dalle
    stazioni RSTN (Learmonth, San Vito, Sagamore Hill, Palehua): usa il valore di mezzogiorno più vicino all'ora
    della misura. Il flusso a 10,7 cm (2800 MHz, Penticton) va bene per 13 e 9 cm.
 4. Ripeti in giorni diversi: uno scarto stabile indica la stazione, uno che cambia indica il Sole.
@@ -153,7 +153,7 @@ GUIDE = {
 **Sun noise**
 1. At the same elevation, point at the Sun and look for the maximum with small moves in azimuth and elevation.
 2. Y = P_sun − P_sky (dB), read right after the cold sky.
-3. The solar flux of the day at 1415, 2695 and 4995 MHz (FeedLab interpolates to your frequency) is published by
+3. The solar flux of the day at 1415, 2695 and 4995 MHz (cm-FeedLab interpolates to your frequency) is published by
    the RSTN stations (Learmonth, San Vito, Sagamore Hill, Palehua): use the noon value closest to the time of the
    measurement. The 10.7 cm flux (2800 MHz, Penticton) is fine for 13 and 9 cm.
 4. Repeat on different days: a steady difference points to the station, one that changes points to the Sun.
@@ -166,7 +166,7 @@ Sole è il massimo guadagno (TX), il massimo del rapporto è il massimo G/T (RX)
 coincidono (KB2SA, «High performance 1.9m station for 23cm EME», 2024, §9).
 
 **Prima di cominciare**
-- Monta il feed con le quote di FeedLab e con il fuoco della parabola dove lo indica FeedLab (nell'analisi
+- Monta il feed con le quote di cm-FeedLab e con il fuoco della parabola dove lo indica cm-FeedLab (nell'analisi
   openEMS: «Posizione del feed»). Con i feed a choke il fuoco cade spesso dentro il feed (KB2SA: 65 mm a 23 cm).
 - Il cielo freddo è il punto di cielo più silenzioso, **sopra 60° di elevazione** e senza ostacoli nel lobo
   (anche alberi lontani fanno rumore). Il Sole va misurato **sopra 40°**, così il terreno conta poco.
@@ -192,7 +192,7 @@ highest gain (TX), the highest ratio is the highest G/T (RX). The two points usu
 performance 1.9m station for 23cm EME», 2024, §9).
 
 **Before you start**
-- Mount the feed with FeedLab's dimensions and with the dish focus where FeedLab puts it (in the openEMS analysis:
+- Mount the feed with cm-FeedLab's dimensions and with the dish focus where cm-FeedLab puts it (in the openEMS analysis:
   «Feed position»). With choke feeds the focus is often inside the feed (KB2SA: 65 mm on 23 cm).
 - The cold sky is the quietest point of the sky, **above 60° elevation** and with no obstacles in the beam (even
   distant trees add noise). Measure the sun **above 40°**, so that the ground counts little.

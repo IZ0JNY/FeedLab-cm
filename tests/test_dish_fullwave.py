@@ -1,4 +1,4 @@
-"""FeedLab LSC: feed + dish in one openEMS model (Bill KB2SA), CST macro with dish and coax ports, antenna
+"""cm-FeedLab: feed + dish in one openEMS model (Bill KB2SA), CST macro with dish and coax ports, antenna
 temperature against elevation from the whole pattern (ANTC method)."""
 import math
 

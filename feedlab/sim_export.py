@@ -3,14 +3,14 @@
 """Scripts to simulate the designed feed in other full-wave programs.
 
 * `openems_zip(geo, ...)`: the self-contained openEMS Python script of `feedlab.openems_sim` (geometry and
-  settings embedded, no FeedLab needed) + feed.json + a short README. It writes results.json, which FeedLab
+  settings embedded, no cm-FeedLab needed) + feed.json + a short README. It writes results.json, which cm-FeedLab
   reads back (tab Full-wave openEMS > Results).
 * `cst_macro(geo, ...)`: a CST Studio Suite VBA macro that builds the same model in the History List
   (units, frequency range, PEC body of revolution, input guide, waveguide port TE11, open boundaries,
   hexahedral mesh, far-field monitors, time-domain solver settings). The solver is not started.
 * `cst_zip(geo, ...)`: the macro + README.
 
-Both cover the feeds with rotational symmetry (all FeedLab feeds except the rectangular horn).
+Both cover the feeds with rotational symmetry (all cm-FeedLab feeds except the rectangular horn).
 """
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def _freqs(f0: float, band_pct: float, n_ff: int) -> tuple[float, float, list[fl
 
 
 def _title(geo) -> str:
-    return f"FeedLab {__version__} - {geo.kind} @ {geo.f_ghz:g} GHz"
+    return f"cm-FeedLab {__version__} - {geo.kind} @ {geo.f_ghz:g} GHz"
 
 
 # ------------------------------------------------------------------------------------------------ openEMS
@@ -58,8 +58,8 @@ IT
   Serve openEMS con i binding Python (CSXCAD + openEMS), https://openems.de
   1) python -u {script}            simulazione completa (S11, lobi, sfera a f0) -> results.json
      python -u {script} --preview  solo il modello in AppCSXCAD, senza simulare
-  2) Carica results.json in FeedLab, scheda Full-wave openEMS > Risultati.
-  Geometria e impostazioni sono dentro lo script (copia leggibile in feed.json): non serve FeedLab.
+  2) Carica results.json in cm-FeedLab, scheda Full-wave openEMS > Risultati.
+  Geometria e impostazioni sono dentro lo script (copia leggibile in feed.json): non serve cm-FeedLab.
   Banda {f_lo:.4g}-{f_hi:.4g} GHz, {cells} celle per lambda, lobi a {ffs} GHz.
   Modello: {model_it}.
 {dish_it}
@@ -67,8 +67,8 @@ EN
   Needs openEMS with its Python bindings (CSXCAD + openEMS), https://openems.de
   1) python -u {script}            full run (S11, patterns, sphere at f0) -> results.json
      python -u {script} --preview  model only in AppCSXCAD, no simulation
-  2) Load results.json in FeedLab, tab Full-wave openEMS > Results.
-  Geometry and settings are inside the script (readable copy in feed.json): FeedLab is not needed.
+  2) Load results.json in cm-FeedLab, tab Full-wave openEMS > Results.
+  Geometry and settings are inside the script (readable copy in feed.json): cm-FeedLab is not needed.
   Band {f_lo:.4g}-{f_hi:.4g} GHz, {cells} cells per lambda, patterns at {ffs} GHz.
   Model: {model_en}.
 {dish_en}"""
@@ -92,13 +92,13 @@ def openems_zip(geo, band_pct: float = 10.0, cells_per_lambda: int = 100, n_ff: 
         z.write(p, p.name)
         z.write(Path(td) / "feed.json", "feed.json")
         z.writestr("LEGGIMI_README.txt", _OEMS_README.format(
-            dish_it=("  Con la parabola il lobo principale punta verso -z (theta 180 gradi nello script; FeedLab lo gira).\n"
+            dish_it=("  Con la parabola il lobo principale punta verso -z (theta 180 gradi nello script; cm-FeedLab lo gira).\n"
                      "  Due sonde: la seconda simulazione con  python -u %s --port 2  in un'altra cartella (copia lo\n"
-                     "  script): con le due FeedLab calcola il rapporto assiale.\n" % p.name if dish else "")
+                     "  script): con le due cm-FeedLab calcola il rapporto assiale.\n" % p.name if dish else "")
                     + (_ANTC_README_IT.format(script=p.name, **_antc_fmt(antc)) if dish and antc else ""),
-            dish_en=("  With the dish the main beam points to -z (theta 180 deg in the script; FeedLab turns it).\n"
+            dish_en=("  With the dish the main beam points to -z (theta 180 deg in the script; cm-FeedLab turns it).\n"
                      "  Two probes: run  python -u %s --port 2  in another folder (copy the script) for the second\n"
-                     "  run: with both FeedLab computes the axial ratio.\n" % p.name if dish else "")
+                     "  run: with both cm-FeedLab computes the axial ratio.\n" % p.name if dish else "")
                     + (_ANTC_README_EN.format(script=p.name, **_antc_fmt(antc)) if dish and antc else ""),
             title=_title(geo), script=p.name, f_lo=f_lo, f_hi=f_hi, cells=int(cells_per_lambda),
             ffs=", ".join(f"{x:.4g}" for x in ffs),
@@ -133,14 +133,14 @@ def _antc_fmt(a: dict) -> dict:
 
 
 _ANTC_CST_PY = r'''# -*- coding: utf-8 -*-
-"""FeedLab - T antenna and G/T at the working elevation from a CST far field (ANTC method, M. Macas and
+"""cm-FeedLab - T antenna and G/T at the working elevation from a CST far field (ANTC method, M. Macas and
 R. Galuscak 2009, as used by Bill KB2SA). Needs Python 3 + numpy only.
 
   1) CST: 2D/3D Results > Farfields > farfield (f=...) > Export > ASCII, theta and phi in 1 degree steps
      (Directivity or Gain, dBi or linear), e.g. farfield.txt
-  2) python antc_feedlab.py farfield.txt            -> at @@EL@@ deg (FeedLab's working elevation)
+  2) python antc_feedlab.py farfield.txt            -> at @@EL@@ deg (cm-FeedLab's working elevation)
      python antc_feedlab.py farfield.txt --elev 20  -> at another elevation
-  Writes gt_vs_elevation.csv (0-90 deg). The main beam may point to -z (the FeedLab macro) or +z: found here.
+  Writes gt_vs_elevation.csv (0-90 deg). The main beam may point to -z (the cm-FeedLab macro) or +z: found here.
 """
 import json, math, sys
 import numpy as np
@@ -222,14 +222,14 @@ if __name__ == "__main__":
 
 def antc_cst_script(f0_ghz: float, antc: dict) -> str:
     """Standalone Python (numpy) for the CST user: T antenna and G/T at the working elevation from the CST far
-    field, as FeedLab computes it (ANTC). The CST macro builds the model only, the far field comes after the run."""
+    field, as cm-FeedLab computes it (ANTC). The CST macro builds the model only, the far field comes after the run."""
     cfg = {**antc, "f0_ghz": float(f0_ghz)}
     return (_ANTC_CST_PY.replace("@@CONFIG@@", json.dumps(cfg)).replace("@@EL@@", f"{antc['elev_deg']:g}"))
 
 
 # ------------------------------------------------------------------------------------------------ CST
 def _coax_text(geo, lang: str) -> str:
-    """FeedLab LSC: the openEMS model of a feed with a coaxial input (probe + backshort, 50 ohm lumped port)."""
+    """cm-FeedLab: the openEMS model of a feed with a coaxial input (probe + backshort, 50 ohm lumped port)."""
     lau = getattr(geo, "coax", None)
     if lau is None:
         return ""
@@ -337,7 +337,7 @@ def cst_macro(geo, band_pct: float = 10.0, cells_per_lambda: int = 100, n_ff: in
     """CST Studio Suite VBA macro (.bas): Home > Macros > Run Macro (or the VBA editor), in a new
     empty MW&RF&Optical project. Every step goes to the History List, so the model can be rebuilt/edited.
 
-    FeedLab LSC: a feed with a coaxial input gets its backshort, probe(s) and a 50 Ω discrete port per probe (two
+    cm-FeedLab: a feed with a coaxial input gets its backshort, probe(s) and a 50 Ω discrete port per probe (two
     probes: S21 = isolation, and the two far fields combine to CP in CST). dish: openems_sim.dish_payload(...) adds
     the prime-focus paraboloid and the struts (Bill KB2SA: feed + dish in one model)."""
     _check(geo)
@@ -358,7 +358,7 @@ def cst_macro(geo, band_pct: float = 10.0, cells_per_lambda: int = 100, n_ff: in
             else [(0.0, -1.0), (r_in, -1.0), (r_in, 0.0), (0.0, 0.0)]
     solids = [("input_guide" if not cx else "backshort", stub)] + [(f"body_{i + 1}", p) for i, p in enumerate(polys)]
 
-    L = ["' " + _title(geo), "' CST Studio Suite - macro VBA generata da FeedLab / VBA macro generated by FeedLab",
+    L = ["' " + _title(geo), "' CST Studio Suite - macro VBA generata da cm-FeedLab / VBA macro generated by cm-FeedLab",
          "' IT: nuovo progetto vuoto (MW & RF & Optical), poi Home > Macros > Run Macro e scegli questo file.",
          "'     Ogni passo va nella History List. Il solutore NON parte da solo: controlla e premi Start.",
          "' EN: new empty project (MW & RF & Optical), then Home > Macros > Run Macro and pick this file.",
@@ -485,12 +485,12 @@ IT
   theta e phi a passi di 1 grado, meglio Gain) e lancia  python antc_feedlab.py farfield.txt : T antenna,
   Tsys e G/T a {el} gradi col metodo ANTC di Bill KB2SA (NF {nf} dB, perdita linea {loss} dB, RMS {rms} mm)
   e la curva gt_vs_elevation.csv. Altra elevazione: aggiungi  --elev 20 . Lo stesso file si carica anche in
-  FeedLab (Full-wave openEMS > Risultati > Campo lontano CST).
+  cm-FeedLab (Full-wave openEMS > Risultati > Campo lontano CST).
 EN
   Working elevation {el} deg. After the run export the far field (Farfields > Export > ASCII, theta and phi in
   1 degree steps, Gain preferred) and run  python antc_feedlab.py farfield.txt : T antenna, Tsys and G/T at
   {el} deg by the ANTC method of Bill KB2SA (NF {nf} dB, line loss {loss} dB, RMS {rms} mm) and the curve
-  gt_vs_elevation.csv. Another elevation: add  --elev 20 . The same file also loads in FeedLab (Full-wave
+  gt_vs_elevation.csv. Another elevation: add  --elev 20 . The same file also loads in cm-FeedLab (Full-wave
   openEMS > Results > CST far field).
 """
 

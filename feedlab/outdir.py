@@ -1,13 +1,13 @@
 """Default folder for the files saved from 📦 Project outputs.
 
-FeedLab saves them in an ``output`` folder inside its installation folder:
+cm-FeedLab saves them in an ``output`` folder inside its installation folder:
 
-* Windows installer / portable zip: ``<FeedLab>\\output`` (next to ``python\\`` and ``app\\``);
+* Windows installer / portable zip: ``<cm-FeedLab>\\output`` (next to ``python\\`` and ``app\\``);
 * Linux AppImage: ``output`` next to the ``.AppImage`` file (the image itself is read-only);
 * Linux package in /opt, or running from the sources: ``<folder>/output``.
 
 When that folder cannot be written (installed for all users in Program Files, /opt, an AppImage in a
-read-only folder…) the files go to ``Documents/FeedLab-LSC/output``, like the openEMS simulations.
+read-only folder…) the files go to ``Documents/cm-FeedLab/output``, like the openEMS simulations.
 ``FEEDLAB_OUTPUT`` forces a folder (tests).
 """
 from __future__ import annotations
@@ -23,7 +23,7 @@ NAME = "output"
 
 
 def install_dir() -> Path:
-    """Folder where FeedLab is installed (or the AppImage file sits)."""
+    """Folder where cm-FeedLab is installed (or the AppImage file sits)."""
     appimage = os.environ.get("APPIMAGE")
     if appimage:
         return Path(appimage).resolve().parent
@@ -34,7 +34,7 @@ def install_dir() -> Path:
 
 
 def documents_dir() -> Path:
-    """Documents/FeedLab-LSC (or FEEDLAB_HOME), the same base folder as the openEMS simulations."""
+    """Documents/cm-FeedLab (or FEEDLAB_HOME), the same base folder as the openEMS simulations."""
     env = os.environ.get("FEEDLAB_HOME")
     if env:
         return Path(env)
@@ -55,7 +55,7 @@ def documents_dir() -> Path:
                 docs = Path(v)
         except Exception:
             docs = None
-    return (docs or Path.home() / "Documents") / "FeedLab-LSC"
+    return (docs or Path.home() / "Documents") / "cm-FeedLab"
 
 
 def downloads_dir() -> Path:
@@ -138,7 +138,7 @@ def candidates() -> list[Path]:
     env = os.environ.get("FEEDLAB_OUTPUT")
     if env:
         return [Path(env)]
-    return [install_dir() / NAME, documents_dir() / NAME, Path.home() / "FeedLab-LSC" / NAME]
+    return [install_dir() / NAME, documents_dir() / NAME, Path.home() / "cm-FeedLab" / NAME]
 
 
 def default_dir() -> tuple[Path, bool]:
@@ -161,7 +161,7 @@ def save(files: dict[str, bytes], name: str) -> Path:
 
 
 def open_folder(p: Path) -> bool:
-    """Open the folder in Explorer / the file manager (FeedLab runs on the user's own computer)."""
+    """Open the folder in Explorer / the file manager (cm-FeedLab runs on the user's own computer)."""
     try:
         if os.name == "nt":
             os.startfile(str(p))                    # noqa: S606

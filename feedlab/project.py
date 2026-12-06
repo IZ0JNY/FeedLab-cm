@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
-"""FeedLab project file (.json): everything typed in the design and everything FeedLab computed from it.
+"""FeedLab project file (.json): everything typed in the design and everything cm-FeedLab computed from it.
 
-It is the exchange format between FeedLab installations and with EMELab: EMELab reads the results stored here
-(gain, G/T, efficiency, spillover, edge taper, Tsys, pattern) and never recomputes them. FeedLab can open it again
+It is the exchange format between cm-FeedLab installations and with EMELab: EMELab reads the results stored here
+(gain, G/T, efficiency, spillover, edge taper, Tsys, pattern) and never recomputes them. cm-FeedLab can open it again
 to restore the design. All lengths in mm, angles in degrees, frequencies in GHz, times in UTC."""
 from __future__ import annotations
 
@@ -175,7 +175,7 @@ def to_json(p: dict) -> str:
 def load(text: str | bytes) -> dict:
     p = json.loads(text)
     if p.get("format") != FORMAT:
-        raise ValueError("non è un file di progetto FeedLab")
+        raise ValueError("non è un file di progetto cm-FeedLab")
     return p
 
 
@@ -257,7 +257,7 @@ def _seed_widgets(S) -> None:
 
 
 class ProjectRefused(ValueError):
-    """A project file that FeedLab LSC cannot open; message() says why, in the interface language."""
+    """A project file that cm-FeedLab cannot open; message() says why, in the interface language."""
 
     def message(self, lang: str | None = None) -> str:       # pragma: no cover - overridden
         return str(self)
@@ -272,8 +272,8 @@ class OutOfBandError(ProjectRefused):
 
     def message(self, lang: str | None = None) -> str:
         from .waveguide import F_MAX_GHZ, F_MIN_GHZ
-        return i18n.tr("Questo progetto è a {f:g} GHz, fuori dalle bande di FeedLab LSC ({a:g}–{b:g} GHz): è un "
-                       "progetto di FeedLab, aprilo con FeedLab.", lang).format(f=self.f_ghz, a=F_MIN_GHZ, b=F_MAX_GHZ)
+        return i18n.tr("Questo progetto è a {f:g} GHz, fuori dalle bande di cm-FeedLab ({a:g}–{b:g} GHz): è un "
+                       "progetto di mm-FeedLab. Un progetto a 10 GHz si apre scegliendo prima la banda 3 cm.", lang).format(f=self.f_ghz, a=F_MIN_GHZ, b=F_MAX_GHZ)
 
 
 def band_check(f_ghz) -> None:
@@ -284,7 +284,7 @@ def band_check(f_ghz) -> None:
 
 
 class RetiredFeedError(ProjectRefused):
-    """Project file made with a feed type that is not in FeedLab LSC's list (geometry.RETIRED_FEED_TYPES)."""
+    """Project file made with a feed type that is not in cm-FeedLab's list (geometry.RETIRED_FEED_TYPES)."""
 
     def __init__(self, kind: str):
         from .geometry import RETIRED_FEED_TYPES
@@ -292,7 +292,7 @@ class RetiredFeedError(ProjectRefused):
         super().__init__(self.message())
 
     def message(self, lang: str | None = None) -> str:
-        return i18n.tr("Il feed «{name}» non è nella lista dei feed di FeedLab LSC: questo progetto non si può "
+        return i18n.tr("Il feed «{name}» non è nella lista dei feed di cm-FeedLab: questo progetto non si può "
                        "aprire. Scegli un altro feed nella scheda Progetto feed.", lang).format(name=i18n.tr(self.name, lang))
 
 
@@ -303,7 +303,7 @@ def retired_check(kind) -> None:
 
 
 def apply(S, p: dict) -> None:
-    """Restore a project in FeedLab's session (dish, feed, dimensions, material, illumination, mounting).
+    """Restore a project in cm-FeedLab's session (dish, feed, dimensions, material, illumination, mounting).
     The session starts clean: what the file does not contain goes back to the default, it is never kept
     from the design that was open before."""
     from .wizard import Dish

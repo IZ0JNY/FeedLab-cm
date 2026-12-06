@@ -27,7 +27,7 @@ def test_log_file_and_report(tmp_path, monkeypatch):
     text = (tmp_path / "feedlab.log").read_text(encoding="utf-8")
     assert "opening a project file" in text and "ValueError: boom 123" in text
     rep = diagnostics.report({"feed": "w2imu", "f_GHz": 10.368, "material": None})
-    assert f"FeedLab {__version__}" in rep
+    assert f"cm-FeedLab {__version__}" in rep
     assert "Python:" in rep and "streamlit" in rep and "openEMS" in rep
     assert "feed=w2imu" in rep and "material" not in rep.split("Design:")[1].splitlines()[0]
     assert "ValueError: boom 123" in rep

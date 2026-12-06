@@ -1,4 +1,4 @@
-"""Interface languages of FeedLab: Italiano (source) and English.
+"""Interface languages of cm-FeedLab: Italiano (source) and English.
 
 The app is written in Italian; `tr()` translates any interface text into the current language:
 first by exact match of the whole string, otherwise by replacing every known Italian phrase inside it
@@ -114,8 +114,12 @@ def default_lang() -> str:
     if os.name == "nt":
         try:
             import winreg
-            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\FeedLab") as k:
-                v = winreg.QueryValueEx(k, "Language")[0]
+            for key in (r"Software\cm-FeedLab", r"Software\FeedLab"):   # cm-FeedLab's installer writes the first
+                try:
+                    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as k:
+                        v = winreg.QueryValueEx(k, "Language")[0]
+                except OSError:
+                    continue
                 if INNO_LANG.get(v, v) in LANGS:
                     return INNO_LANG.get(v, v)
         except Exception:

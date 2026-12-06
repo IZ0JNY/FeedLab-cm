@@ -7,7 +7,7 @@ From the raw fields it derives what matters for a dish feed:
     radiated/accepted power (radiation efficiency, also a convergence check of the run);
   * phase centre: PHASEPAT method (best efficiency) and the W1GHZ formula in the E and H planes;
   * reflector performance on the user's dish: efficiency and its decomposition, best f/D, gain, T_antenna, G/T;
-  * comparison of several runs (mesh convergence, parameter sweeps) and with FeedLab's fast model;
+  * comparison of several runs (mesh convergence, parameter sweeps) and with cm-FeedLab's fast model;
   * exports: HTML report, CSV, W1GHZ .dat (FEEDPATT/PHASEPAT).
 """
 from __future__ import annotations
@@ -129,7 +129,7 @@ class DeepResult:
     mesh: dict = field(default_factory=dict)
     timing: dict = field(default_factory=dict)
     path: str = ""
-    s21: np.ndarray | None = None      # two probes: wave out of the other port's load (FeedLab LSC)
+    s21: np.ndarray | None = None      # two probes: wave out of the other port's load (cm-FeedLab)
 
     @property
     def f0(self) -> float:
@@ -247,7 +247,7 @@ class DishSpec:
     t_ground: float = 290.0
     block_diam_mm: float = 0.0      # feed + support blockage (prime focus)
     offset_spill_ground_frac: float = 0.25
-    # FeedLab LSC receive chain (feedlab.rxchain)
+    # cm-FeedLab receive chain (feedlab.rxchain)
     mesh_mm: float | None = None
     wire_mm: float | None = None
     struts_n: int = 0
@@ -470,7 +470,7 @@ def convergence(rows: list[dict]) -> dict:
 
 
 def compare_fast_model(r: DeepResult) -> dict | None:
-    """FeedLab's mode-matching S11 on the same geometry (rebuilt from the saved parameters), when applicable."""
+    """cm-FeedLab's mode-matching S11 on the same geometry (rebuilt from the saved parameters), when applicable."""
     from . import geometry, modematch
     kind = r.meta.get("kind")
     if kind not in geometry.MODEMATCH_OK:
@@ -574,7 +574,7 @@ def figures(r: DeepResult, a: dict) -> dict[str, str]:
     ax.plot(r.freq_ghz, r.s11_db, lw=1.6, label="openEMS")
     fm = compare_fast_model(r)
     if fm:
-        ax.plot(fm["freq_ghz"], fm["s11_db"], "--", lw=1.2, label="FeedLab mode matching")
+        ax.plot(fm["freq_ghz"], fm["s11_db"], "--", lw=1.2, label="cm-FeedLab mode matching")
     for lvl in (-15, -20):
         ax.axhline(lvl, color="0.7", lw=0.8, ls=":")
     ax.axvline(r.f0, color="0.6", lw=0.8)
@@ -622,11 +622,11 @@ def html_report(r: DeepResult, a: dict, dish: DishSpec, path: str | Path) -> Pat
     warn = "".join(f"<li>{w}</li>" for w in a["warnings"]) or "<li>Nessuna anomalia rilevata.</li>"
     sph = a.get("sphere") or {}
     e = d0["eff"]
-    html = f"""<!doctype html><html lang="it"><head><meta charset="utf-8"><title>FeedLab deep analysis</title>
+    html = f"""<!doctype html><html lang="it"><head><meta charset="utf-8"><title>cm-FeedLab deep analysis</title>
 <style>body{{font-family:Segoe UI,Arial,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#222}}
 h1{{font-size:22px}}h2{{font-size:17px;margin-top:28px;border-bottom:1px solid #ddd}}table{{border-collapse:collapse;font-size:13px}}
 td,th{{border:1px solid #ccc;padding:4px 8px;text-align:right}}th{{background:#f3f3f3}}img{{max-width:100%}}.k{{text-align:left}}</style>
-</head><body><h1>FeedLab — deep analysis openEMS: {a['label']} @ {a['f0']:g} GHz</h1>
+</head><body><h1>cm-FeedLab — deep analysis openEMS: {a['label']} @ {a['f0']:g} GHz</h1>
 <p>Parabola {dish.kind}, D {dish.D_mm:.0f} mm, f/D {dish.fD:.3f}; mesh {a.get('cells_per_lambda')} celle/λ,
 {(a['mesh'].get('cells') or 0) / 1e6:.2f} M celle; durata {(a['timing'].get('total_s') or 0) / 60:.1f} min.</p>
 <h2>Avvisi</h2><ul>{warn}</ul>
@@ -650,7 +650,7 @@ Spostamento nella banda: {f(a['pc_spread_mm'])} mm.</p>
 <tr><th class=k>HPBW parabola (E / H)</th><td>{f(d0['hpbw_E_deg'], 3)}° / {f(d0['hpbw_H_deg'], 3)}°</td>
 <th class=k>Primo lobo laterale</th><td>{f(d0['sidelobe_db'], 1)} dB</td></tr>
 <tr><th class=k>T sistema</th><td>{f(d0['t_sys'], 1)} K</td><th class=k>G/T</th><td>{f(d0['g_over_t_db'])} dB/K</td></tr></table>
-<p style="color:#777;font-size:12px">Generato da FeedLab LSC. Simulazione FDTD openEMS; efficienza con il metodo
+<p style="color:#777;font-size:12px">Generato da cm-FeedLab. Simulazione FDTD openEMS; efficienza con il metodo
 Kildal/W1GHZ sui tagli E/H (ipotesi BOR1).</p></body></html>"""
     from . import i18n
     html = i18n.tr(html).replace('<html lang="it">', f'<html lang="{i18n.get_lang()}">')

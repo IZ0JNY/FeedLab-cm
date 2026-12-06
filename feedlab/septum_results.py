@@ -108,7 +108,7 @@ def cp_cuts(d: dict, f_ghz: float | None = None) -> dict:
 
 def dish_efficiency(d: dict, fD: float, f_ghz: float | None = None, span_lambda: float = 1.0) -> dict:
     """Aperture efficiency of a prime-focus dish of this f/D lit by the feed (feed-alone run): circular co-polar
-    cuts φ = 0° and 90° as the two planes of FeedLab's BOR formula, each referred to its phase on the axis, best
+    cuts φ = 0° and 90° as the two planes of cm-FeedLab's BOR formula, each referred to its phase on the axis, best
     focus found by scanning along the axis (PHASEPAT). Returns eta (0-1), the focus from the aperture (mm, + = in
     front) and the parts."""
     from .efficiency import dish_efficiency as _eff, phase_center_by_efficiency

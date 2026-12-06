@@ -1,4 +1,4 @@
-"""Ready-made FeedLab projects in the public GitHub repository (folder projects/): list and download them.
+"""Ready-made cm-FeedLab projects in the public GitHub repository (folder projects/): list and download them.
 Network errors are raised to the caller (the app shows a message and the plain link)."""
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import json
 import urllib.parse
 import urllib.request
 
-REPO = "IZ0JNY/FeedLab-LSC"
+REPO = "IZ0JNY/FeedLab-cm"
 BRANCH = "main"
 FOLDER = "projects"
 PAGE = f"https://github.com/{REPO}/tree/{BRANCH}/{FOLDER}"
@@ -15,7 +15,7 @@ _RAW = f"https://raw.githubusercontent.com/{REPO}/{BRANCH}/"
 
 
 def _get(url: str, timeout: float) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "FeedLab", "Accept": "application/vnd.github+json"})
+    req = urllib.request.Request(url, headers={"User-Agent": "cm-FeedLab", "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
