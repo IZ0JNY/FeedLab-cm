@@ -137,6 +137,23 @@ TECH_SOURCES = [
      "https://lea.hamradio.si/~s57uuu/emeconf/eme06.htm"),
     ("DL4MUP", "note sul septum feed e sul trasformatore a setto in guida rettangolare", "polarizzatore a setto",
      "https://www.qsl.net/dl4mup/Septum/septum.html"),
+    # parabola a rete autocostruita (tab «Costruisci la parabola», Ivan 6/12/2026)
+    ("Richard Knadle K2RIW", "*A 12-Foot Stressed Parabolic Dish* (ARRL Handbook)",
+     "parabola a rete su raggi serrati tra due piastre, dima con punti ogni 6 pollici, errore di picco ±λ/8", ""),
+    ("Zdeněk Samek OK1DFC", "*Construction of 8 m offset dish for EME operation* (EME 2024)",
+     "18 costole principali + 36 ausiliarie in profilato a U, saldate su dima",
+     "https://ok2kkw.com/eme/Trenton/papers/OK1DFC-Construction_of_8m_offset_dish_for_EME_operation.pdf"),
+    ("Giorgio IK3GHY", "*A Portable Foldable 2.5 m Dish for 23 cm and 13 cm Tropo and EME Operation*, DUBUS 2/2026",
+     "24 costole in tubo quadro 10 × 10 × 1 mm curvate su dima di legno con viti ogni 10 cm, mozzo inox pieghevole, "
+     "cordino perimetrale non elastico, rete zanzariera", "https://www.ik3ghy.it/"),
+    ("IK1HGI", "parabola a rete da 120 cm", "12 costole curvate su dima con punti ogni 10 cm, mozzo a due piastre",
+     "https://www.qsl.net/ik1hgi/atv/para-rete.htm"),
+    ("Paul Wade W1GHZ", "*Parabolic Dish Antennas*, capitolo 4 del W1GHZ Online Microwave Antenna Book",
+     "precisione della superficie e della focale delle parabole", "http://www.w1ghz.org/antbook/chap4.pdf"),
+    ("RF HAMDESIGN", "kit di parabola a rete, istruzioni di montaggio",
+     "8 costole fino a 1,2 m, 12 costole per 1,5–1,9 m, profilato 15×15 mm, rete 6×6 mm",
+     "https://www.rfhamdesign.com/products/parabolicdishkit/dishconstruction/index.php"),
+    ("John Ruze", "*Antenna Tolerance Theory — A Review*, Proc. IEEE 54 (1966)", "perdita per errore di superficie", ""),
     ("DUBUS", "rivista tecnica per VHF, UHF e microonde", "articoli di Jeff WA6KBL e della comunità EME", "https://www.dubus.org"),
     ("Thorsten Liebig — openEMS", "FDTD, tutorial \"Conical Horn\"", "", "https://openems.de"),
 ]

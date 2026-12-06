@@ -1130,7 +1130,7 @@ with st.sidebar:
 tabs = st.tabs(["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🌐 Lobo 3D",
                 "🧊 Modello 3D", "Ingresso coassiale", "📄 Disegno & STEP",
                 "🖥️ Full-wave openEMS", "📦 Output di progetto", "🧪 Misure vs simulazione", "🌀 Feed septum",
-                "ℹ️ Credits"], key="main_tabs")
+                "🕸️ Costruisci la parabola", "ℹ️ Credits"], key="main_tabs")
 _freqlock.wizard_js()
 # the icon of the coaxial input tab (7th): an SMA panel jack seen from the front, in place of the 🔌 plug
 # (Ivan 5/12/2026: «cambia l'icona del connettore coassiale, mettici un connettore SMA»)
@@ -3437,6 +3437,11 @@ with tabs[10], contextlib.suppress(_Skip):
 with tabs[11]:
     from feedlab import app_septum
     app_septum.render(S)
+
+# ---------------------------------------------------------------- build your own mesh dish (Ivan 6/12/2026)
+with tabs[12]:
+    from feedlab import app_dishbuild
+    app_dishbuild.render(S)
 
 with tabs[-1]:
     from feedlab import credits as _credits
