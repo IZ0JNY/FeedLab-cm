@@ -9,6 +9,9 @@
 ![cm-FeedLab: feed 10 GHz](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_10GHz.jpg)
 
 ### 🇮🇹 Novità
+- **Taglio della rete ottimizzato**: si sceglie tra varie opzioni (Opzione 1, 2…) con il disegno della striscia, i m² e lo scarto. Le larghezze dei rotoli sono quelle dei centri del fai-da-te (Italia, Europa, USA), più una larghezza libera. Con i mezzi spicchi testa-coda e a specchio lo scarto scende, per esempio, dal 64 % al 17 % su un rotolo da 1 m.
+- **Fissaggio della rete a scelta**: piattina di spinta avvitata (consigliata, misure proposte), viti con rondella larga, autoforanti con testa a rondella o filo inox. Niente fascette, perché col sole si rompono. **Distinta materiali** scaricabile in CSV e PDF, con pesi, barre e viteria. Sezione e materiale delle costole a scelta, stima del vento con avviso (FEM o calcolo strutturale per telaio, palo e plinto).
+- **Manuale nuovo in italiano e in inglese** (`cm-FeedLab_Manuale_IT.pdf`, `cm-FeedLab_User_Manual_EN.pdf`), con tutorial passo passo: feed da 23 cm con N, septum OK1DFC e parabola a rete da 3 m.
 - **🕸️ Costruisci la parabola** (scheda nuova): parabola a rete a primo fuoco su costole radiali, con 3D ruotabile e schema quotato. Profilo delle costole Y = X²/(4F), errore della rete tesa tra le costole e numero di costole consigliato per la banda, mezze costole, anelli, mozzo, puntoni del telaio, gambe del feed, cordino perimetrale e distinta. **Disegno quotato per tracciare la dima a grandezza reale** (anche per parabole di 5 m), **piano di taglio della rete** (spicchi sul rotolo, metri di rete e scarto), DXF di costola, spicchio, mozzo e piano di taglio, PDF, CSV; dima 1:1 su fogli A4 fino a 150 cm. Esempio della parabola pieghevole di IK3GHY (DUBUS 2/2026).
 - **Feed septum nella lista dei feed** (23, 13 e 9 cm): OK1DFC, W1GHZ e OM6AA sono nel «Tipo di feed» e nella procedura guidata (polarizzazione circolare). Scegliendone uno si apre la scheda **🌀 Feed septum** e le schede dei feed a simmetria circolare restano bloccate; la frequenza resta bloccata per il progetto.
 - **Simulazione & S11 e Lobo 3D** mostrano per il septum i risultati openEMS a 100 celle/λ (S11, isolamento, rapporto assiale, diagrammi RHCP/LHCP, efficienza della parabola): la simulazione rapida non modella il septum.
@@ -54,6 +57,9 @@ Dalla 0.3.1 / From 0.3.1:
 - **Misure vs simulazione**: S11, diagramma di radiazione, Sole e cielo freddo (flusso RSTN 1415, 2695 e 4995 MHz) e guida alla taratura di feed e choke.
 
 ### 🇬🇧 What's new
+- **Optimised mesh cutting**: choose among several options (Option 1, 2…) with a drawing of the strip, the m² and the waste. The roll widths are those of the DIY stores (Italy, Europe, USA), plus a width of your own. With half gores laid head to tail and mirrored the waste drops, for example, from 64 % to 17 % on a 1 m roll.
+- **Choice of mesh fixing**: screwed pressure strip (recommended, with suggested size), screws with a wide washer, self-drilling screws with a washer head, or stainless wire. No cable ties, because the sun breaks them. **Bill of materials** downloadable as CSV and PDF, with weights, bars and hardware. Rib section and material to choose, wind estimate with a warning (FEM or structural calculation for the frame, mast and plinth).
+- **New manual in Italian and English** (`cm-FeedLab_Manuale_IT.pdf`, `cm-FeedLab_User_Manual_EN.pdf`), with step-by-step tutorials: 23 cm feed with N connector, OK1DFC septum and 3 m mesh dish.
 - **🕸️ Build the dish** (new tab): prime focus mesh reflector on radial ribs, with a rotatable 3D view and a dimensioned sketch. Rib profile Y = X²/(4F), error of the mesh stretched between the ribs and suggested number of ribs for the band, half ribs, rings, hub, frame struts, feed legs, perimeter cord and bill of materials. **Dimensioned drawing to draw the template full size** (also for 5 m reflectors), **mesh cutting plan** (gores on the roll, metres of mesh and waste), DXF of rib, gore, hub and cutting plan, PDF, CSV; 1:1 template on A4 sheets up to 150 cm. Example of IK3GHY's foldable reflector (DUBUS 2/2026).
 - **Septum feeds in the feed list** (23, 13 and 9 cm): OK1DFC, W1GHZ and OM6AA are in «Feed type» and in the guided procedure (circular polarisation). Choosing one opens the **🌀 Septum feed** tab and the tabs of the rotationally symmetric feeds stay locked; the frequency stays locked for the project.
 - **Simulation & S11 and 3D pattern** show the septum's openEMS results at 100 cells/λ (S11, isolation, axial ratio, RHCP/LHCP patterns, dish efficiency): the fast simulation does not model the septum.
@@ -97,7 +103,5 @@ From 0.3.1:
 - **Complete G/T**: feed struts, isolation between the two probes and loss between probe and preamplifier; the tab shows how much G/T every 0.1 dB of cable costs.
 - **openEMS** (optional) fed by the coaxial probe with a 50 Ω port; checked at 100 cells/λ (W2IMU at 5.76 GHz: same efficiency as the waveguide port, 76.6% against 76.4%). Best feed position for receive and for transmit; sweep of choke setback, depth and width.
 - **Measurements vs simulation**: S11, radiation pattern, sun and cold sky (RSTN flux at 1415, 2695 and 4995 MHz) and a guide to tuning feed and choke.
-
-Il manuale sarà aggiornato nelle prossime versioni / The manual will be updated in the next versions.
 
 Requisiti / Requirements: Windows 10/11 64-bit; Linux x86_64 (glibc 2.31+).
