@@ -129,6 +129,11 @@ def _strip_png(js: str, wmax: float):
     return db.strip_png(_rd(js), wmax)
 
 
+@st.cache_data(show_spinner=False, max_entries=20)
+def _bom_pdf(js: str):
+    return db.bom_pdf(_rd(js))
+
+
 def _ik3ghy(S):
     """IK3GHY's foldable 2.5 m dish (DUBUS 2/2026): f/D 0.45, 24 ribs of 10 × 10 × 1 mm square aluminium tube,
     stainless hub with a 250 mm disk sliding on the 40 mm pole, ribs locked by a 350 mm disk, perimeter cord."""
@@ -233,11 +238,13 @@ def render(S):
     roll = c[3].number_input("Altra larghezza del rotolo (cm)", 30.0, 400.0, 140.0, 5.0, key="db_roll",
                              help="una larghezza tua, provata insieme a quelle in commercio")
     split = "auto"
+    fix = c[0].selectbox("Fissaggio della rete sulle costole", list(db.MESH_FIX), format_func=lambda k: db.MESH_FIX[k],
+                         key="db_fix", help="niente fascette di plastica: col sole si rompono")
 
     d = replace(base, n_ribs=n, correct_ribs=corr, hub_mm=hub * 10, clamp_mm=clamp, mast_mm=mast, bolt_mm=bolt,
                 rings_inner=int(rings), feed_legs=int(legs), strut_fracs=fr, strut_back_mm=node * 10,
                 gore_overlap_mm=over * 10, roll_w_mm=roll * 10, gore_split=split, mesh_g_mm=mg,
-                mesh_d_mm=md, mesh_mat=mm_, step_mm={"10 cm": 100.0, "5 cm": 50.0, "1 cm": 10.0}[step], **rib)
+                mesh_d_mm=md, mesh_mat=mm_, mesh_fix=fix, step_mm={"10 cm": 100.0, "5 cm": 50.0, "1 cm": 10.0}[step], **rib)
     if d.r_in >= d.R * 0.5:
         st.error("Il mozzo è troppo grande per questa parabola.")
         return
@@ -340,8 +347,9 @@ def render(S):
         st.markdown("**Spicchio di rete**")
         st.caption(f"{d.n_ribs} spicchi uguali, da costola intera a costola intera: lunghi {g['len'] / 10:.1f} cm, "
                    f"larghi {g['w_in'] / 10:.1f} cm al mozzo e {g['w_rim'] / 10:.1f} cm al bordo, più "
-                   f"{d.gore_overlap_mm / 10:g} cm per lato da legare sulla costola. La rete si lega ogni 5–10 cm e va "
-                   f"tesa bene: il calcolo dell'errore la considera dritta da costola a costola.")
+                   f"{d.gore_overlap_mm / 10:g} cm per lato che si appoggiano sulla costola. La rete va tesa bene e "
+                   f"bloccata sulle costole ({db.fix_note(d)}): il calcolo dell'errore la considera dritta da costola "
+                   f"a costola.")
         gf = go.Figure()
         gf.add_trace(go.Scatter(x=list(g["half"] + d.gore_overlap_mm) + list(-(g["half"] + d.gore_overlap_mm))[::-1],
                                 y=list(g["y"]) + list(g["y"])[::-1], fill="toself", mode="lines",
@@ -352,8 +360,9 @@ def render(S):
 
     st.subheader("Dettagli costruttivi")
     st.caption("Mozzo a raggiera: le costole si serrano tra due piastre con due bulloni ciascuna (K2RIW, IK3GHY); "
-               "anelli sotto le costole con una squadretta; rete sovrapposta sopra la costola e fermata da una piattina "
-               "o da legature; puntoni con i capi schiacciati e un bullone.")
+               "anelli sotto le costole con una squadretta; rete sovrapposta sopra la costola e bloccata come scelto "
+               "in «Fissaggio della rete» (le fascette col sole si rompono); puntoni con i capi schiacciati e un "
+               "bullone.")
     st.image(_details_png(json.dumps(asdict(d))), width="stretch")
 
     st.subheader("Spesa, pesi e vento")
@@ -429,6 +438,10 @@ def render(S):
     c = st.columns(4)
     c[0].download_button("📊 Profilo ogni cm (CSV)", db.profile_csv(d), file_name=f"{name}_profilo.csv",
                          mime="text/csv", key="db_dl_csv")
+    c[1].download_button("🧾 Distinta materiali (CSV)", db.bom_csv(d), file_name=f"{name}_distinta.csv",
+                         mime="text/csv", key="db_dl_bomcsv")
+    c[2].download_button("🧾 Distinta materiali (PDF)", _bom_pdf(js), file_name=f"{name}_distinta.pdf",
+                         mime="application/pdf", key="db_dl_bompdf")
     if st.button("📄 Prepara disegni PDF e pacchetto", key="db_pdf_go",
                  help="con la dima 1:1 su fogli A4 per le parabole fino a 150 cm"):
         with st.spinner("Preparo i PDF…"):

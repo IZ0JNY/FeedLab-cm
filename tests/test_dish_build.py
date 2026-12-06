@@ -76,7 +76,7 @@ def test_files():
     assert db.hub_dxf(d).count("CIRCLE") == 2 + 2 * 12
     z = zipfile.ZipFile(io.BytesIO(db.package_zip(d)))
     assert {"README.txt", "rib_1to1.dxf", "gore_1to1.dxf", "hub_plate.dxf", "profile.csv", "drawings.pdf",
-            "rib_template_A4.pdf", "mesh_cutting_plan.dxf"} == set(z.namelist())
+            "rib_template_A4.pdf", "mesh_cutting_plan.dxf", "bom.csv", "bom.pdf"} == set(z.namelist())
     assert z.read("drawings.pdf")[:4] == b"%PDF"
     big = zipfile.ZipFile(io.BytesIO(db.package_zip(db.RibDish(D_mm=5000, F_mm=2500))))
     assert "rib_template_A4.pdf" not in big.namelist()           # 5 m: the template is drawn from the table
@@ -111,3 +111,23 @@ def test_mesh_wind_and_cutting():
     sl = db.shopping_list(d)
     assert sl["total_kg"] > sl["mesh_kg"] > 0 and sl["mesh_buy_m2"] >= sl["mesh_net_m2"]
     assert db.cutting_dxf(d).rstrip().endswith("EOF")
+
+
+def test_bom_and_pressure_strip():
+    d = db.RibDish(D_mm=3000, F_mm=1200, n_ribs=16, f_ghz=1.296, sec_b_mm=20, sec_h_mm=20)
+    assert db.strip_dims(d) == (20.0, 3.0)
+    assert db.strip_dims(replace(d, D_mm=2000, F_mm=800))[1] == 2.0
+    items = [r[0] for r in db.shopping_list(d)["rows"]]
+    assert "Piattina di spinta" in items and not any("Legature" in i for i in items)
+    csv = db.bom_csv(d)
+    assert "Piattina di spinta" in csv and csv.count("\n") > 15
+    assert db.bom_pdf(d)[:4] == b"%PDF"
+
+
+def test_mesh_fixing_options():
+    d = db.RibDish(D_mm=2500, F_mm=1125, n_ribs=24, f_ghz=1.296, sec_b_mm=10, sec_h_mm=10, sec_t_mm=1)
+    for k in db.MESH_FIX:
+        rows = db.fix_rows(replace(d, mesh_fix=k))
+        assert rows and all(r[3] > 0 for r in rows)
+        assert db.fix_note(replace(d, mesh_fix=k))
+    assert "1,5 mm" in db.fix_rows(replace(d, mesh_fix="autoforanti"))[0][2]

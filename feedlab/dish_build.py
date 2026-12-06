@@ -63,6 +63,7 @@ class RibDish:
     mesh_mat: str = "acciaio zincato"   # wire material (MATERIALS)
     hub_t_mm: float = 5.0         # hub plates thickness
     bar_mm: float = 6000.0        # commercial bar length
+    mesh_fix: str = "piattina"    # how the mesh is held on the ribs: a key of MESH_FIX
     f_ghz: float = 1.296
 
     # ---------------------------------------------------------------- basic geometry
@@ -287,7 +288,8 @@ def shopping_list(d) -> dict:
         b = _bars(n, piece, d.bar_mm)
         bars_tot += b
         metres += n * piece / 1000
-        add(name, f"{n} × {piece / 10:.1f} cm", f"{sec}: {b} barre da {d.bar_mm / 1000:g} m", n * piece / 1000 * kgm)
+        add(name, f"{n} × {piece / 10:.1f} cm", f"{sec}: {b} {'barra' if b == 1 else 'barre'} da {d.bar_mm / 1000:g} m",
+            n * piece / 1000 * kgm)
     cp = cutting_plan(d)
     A = mesh_area(d) / 1e6
     buy = cp["roll_len"] * cp["roll_w"] / 1e6
@@ -303,8 +305,8 @@ def shopping_list(d) -> dict:
     nb = 2 * d.n_ribs + 2 * d.n_ribs * len(d.strut_fracs) + sum(g["ribs"] for g in ring_table(d)) + 2 * lg["n"]
     add("Viteria", f"{nb} bulloni M6 con dado", "mozzo, puntoni, anelli e gambe (inox A2), più una scorta",
         nb * 0.012)
-    ties = int(math.ceil((d.n_ribs * (L["full"] + L["half"] if d.half_ribs else L["full"])) / 100.0 * 2))
-    add("Legature della rete", f"{ties} fascette o fili", "ogni 10 cm sui due lati di ogni costola", ties * 0.0005)
+    for item, qty, note, kg in fix_rows(d):
+        add(item, qty, note, kg)
     return {"rows": rows, "total_kg": tot, "bars": bars_tot, "metres": metres, "mesh_net_m2": A, "mesh_buy_m2": buy,
             "mesh_kg": A * mk * (1 + _overlap_pct(d) / 100)}
 
@@ -477,6 +479,88 @@ def cutting_plan(d: RibDish, cut_gap_mm: float = 20.0) -> dict:
     if d.gore_split == "metà" or not whole["fits"]:
         return half
     return half if half["roll_len"] < 0.9 * whole["roll_len"] else whole
+
+
+STRIP_SCREW_MM = 150.0                           # pitch of the screws of the pressure strip on the rib
+
+
+MESH_FIX = {
+    "piattina": "piattina di spinta avvitata (consigliata)",
+    "viti con rondella": "viti autofilettanti con rondella larga",
+    "autoforanti": "viti autoforanti con testa a rondella",
+    "filo": "legature in filo inox",
+}
+FIX_PITCH_MM = {"piattina": 150.0, "viti con rondella": 100.0, "autoforanti": 100.0, "filo": 75.0}
+
+
+def fix_rows(d) -> list[tuple]:
+    """Shopping rows (item, quantity, notes, kg) for the way the mesh is held on the ribs. Cable ties are not
+    offered: the sun breaks them (Ivan)."""
+    L = rib_lengths(d)
+    lens = [(d.n_ribs, L["full"])] + ([(d.n_ribs, L["half"])] if d.half_ribs else [])
+    p = FIX_PITCH_MM.get(d.mesh_fix, 150.0)
+    n_pts = sum(n * (int(math.ceil(Lp / p)) + 1) for n, Lp in lens)
+    if d.mesh_fix == "piattina":
+        w, t = strip_dims(d)
+        sb = sum(_bars(n, Lp, d.bar_mm) for n, Lp in lens)
+        sm = sum(n * Lp for n, Lp in lens) / 1000
+        return [("Piattina di spinta", f"{sum(n for n, _ in lens)} × {L['full'] / 10:.1f} cm"
+                 + (f" + {d.n_ribs} × {L['half'] / 10:.1f} cm" if d.half_ribs else ""),
+                 f"piatto di alluminio {w:g}×{t:g} mm sopra la rete, per tutta la lunghezza di ogni costola: "
+                 f"{sm:.1f} m, {sb} barre da {d.bar_mm / 1000:g} m", sm * w * t * 1e-6 * 2700),
+                ("Viti della piattina", f"{n_pts} viti autofilettanti inox Ø 3,9 (o rivetti Ø 4)",
+                 f"una ogni {p / 10:g} cm e una a ogni capo; foro Ø 3 nella costola, Ø 4,5 nella piattina",
+                 n_pts * 0.0015)]
+    if d.mesh_fix == "viti con rondella":
+        return [("Viti con rondella", f"{n_pts} viti autofilettanti inox Ø 4,2 × 13 + {n_pts} rondelle larghe "
+                 f"4,3 × 20 mm", f"una ogni {p / 10:g} cm sul centro della costola; foro Ø 3,3; la rondella larga "
+                 f"schiaccia la rete senza tagliarla", n_pts * 0.003)]
+    if d.mesh_fix == "autoforanti":
+        thin = d.sec_t_mm and d.sec_t_mm < 1.5 and d.sec_kind not in ("tondo pieno", "piatto pieno")
+        return [("Viti autoforanti", f"{n_pts} autoforanti inox Ø 4,2 × 13 con testa a rondella (wafer o rondella "
+                 f"EPDM)", f"una ogni {p / 10:g} cm, senza preforare"
+                 + ("; parete della costola sotto 1,5 mm: la vite tiene poco, meglio la piattina" if thin else ""),
+                 n_pts * 0.0025)]
+    tie = 2 * (d.sec_b_mm + d.sec_h_mm) + 60.0
+    return [("Filo per legature", f"{n_pts * tie / 1000 * 1.1:.0f} m di filo inox Ø 0,8 mm",
+             f"{n_pts} legature, una ogni {p / 10:g} cm intorno alla costola (≈ {tie / 10:.0f} cm l'una), "
+             f"ritorte con la pinza", n_pts * tie / 1000 * 1.1 * 0.004)]
+
+
+def fix_note(d) -> str:
+    """One line on how the mesh is held on the ribs, for the drawings and the steps."""
+    p = FIX_PITCH_MM.get(d.mesh_fix, 150.0) / 10
+    if d.mesh_fix == "piattina":
+        return f"piattina di spinta {strip_name(d)} su tutta la costola, una vite ogni {p:g} cm"
+    if d.mesh_fix == "viti con rondella":
+        return f"vite inox Ø 4,2 con rondella larga 20 mm ogni {p:g} cm"
+    if d.mesh_fix == "autoforanti":
+        return f"autoforante inox Ø 4,2 con testa a rondella ogni {p:g} cm"
+    return f"legatura in filo inox Ø 0,8 intorno alla costola ogni {p:g} cm"
+
+
+STD_FLATS = [(15, 2), (20, 2), (20, 3), (25, 2), (25, 3), (30, 3), (40, 3), (50, 4)]   # aluminium flat bars (mm)
+
+
+def strip_dims(d) -> tuple[float, float]:
+    """Aluminium pressure strip (width, thickness, mm) that holds the mesh on a rib: the standard flat bar at least as
+    wide as the rib (15 mm minimum, so a Ø 4.5 hole leaves 5 mm each side); 3 mm thick from 25 mm or on dishes of
+    3 m and more, where the strip must stay straight between screws under the pull of a well stretched mesh."""
+    b = max(15.0, d.sec_b_mm)
+    t_min = 3.0 if (b > 20 or d.D_mm >= 3000) else 2.0
+    for w, t in STD_FLATS:
+        if w >= b - 0.01 and t >= t_min:
+            return float(w), float(t)
+    return float(round(b)), 4.0
+
+
+def strip_w_mm(d) -> float:
+    return strip_dims(d)[0]
+
+
+def strip_name(d) -> str:
+    w, t = strip_dims(d)
+    return f"{w:g}×{t:g}"
 
 
 ROLL_WIDTHS = (100, 120, 150, 200)               # cm, common widths of mesh rolls
@@ -815,6 +899,7 @@ def bill_of_materials(d: RibDish) -> list[tuple[str, str, str]]:
     cp = cutting_plan(d)
     out.append(("Rete", f"{d.n_ribs} spicchi", f"{A / 1e6:.2f} m² di superficie (+ sormonti ~{_overlap_pct(d):.0f} %); "
                                                f"rotolo da {d.roll_w_mm / 10:g} cm: {cp['roll_len'] / 1000:.2f} m"))
+    out.append(("Fissaggio della rete", "", fix_note(d) + " (le fascette col sole si rompono)"))
     return out
 
 
@@ -1250,11 +1335,19 @@ def details_figure(d: RibDish, title: str = ""):
     ax.add_patch(Rectangle((-b / 2, 0), b, h, fc="#e6b0aa", ec="#922b21", lw=0.8))
     ax.plot([-m - b / 2 - 40, b / 2 + m * 0.2], [h + 0.8] * 2, color="#27ae60", lw=1.6)
     ax.plot([-b / 2 - m * 0.2, b / 2 + m + 40], [h + 2.0] * 2, color="#1e8449", lw=1.6)
-    ax.add_patch(Rectangle((-b / 2 - 2, h + 2.8), b + 4, 2.0, fc="#aab7b8", ec="k", lw=0.5))
-    ax.plot([0, 0], [h + 4.8, h * 0.4], color="k", lw=0.9)
+    if d.mesh_fix == "piattina":
+        ax.add_patch(Rectangle((-strip_w_mm(d) / 2, h + 2.8), strip_w_mm(d), strip_dims(d)[1], fc="#aab7b8", ec="k",
+                               lw=0.5))
+        ax.plot([0, 0], [h + 4.8, h * 0.4], color="k", lw=0.9)
+    elif d.mesh_fix in ("viti con rondella", "autoforanti"):
+        ax.add_patch(Rectangle((-10, h + 2.8), 20, 1.5, fc="#aab7b8", ec="k", lw=0.5))
+        ax.add_patch(Rectangle((-3.5, h + 4.3), 7, 2.5, fc="#7f8c8d", ec="k", lw=0.5))
+        ax.plot([0, 0], [h + 2.8, h * 0.35], color="k", lw=1.6)
+    else:
+        th = np.linspace(0, 2 * np.pi, 60)
+        ax.plot(0.5 * b * 1.15 * np.cos(th), h / 2 + (h / 2 + 3) * np.sin(th), color="#7f8c8d", lw=1)
     dimh(ax, -b / 2 - m * 0.2, b / 2 + m * 0.2, h + 9, "sormonto sulla costola")
-    ax.text(0, -6, "piattina 15×2 avvitata ogni 10–15 cm (RF HAMDESIGN)\noppure legature in filo ogni 5–10 cm",
-            ha="center", va="top", fontsize=8)
+    ax.text(0, -6, fix_note(d) + "\n(niente fascette: col sole si rompono)", ha="center", va="top", fontsize=8)
     ax.set_aspect("equal"); ax.axis("off"); ax.set_xlim(-b / 2 - 45, b / 2 + 45); ax.set_ylim(-20, h + 16)
     ax.set_title("C) Rete sulla costola: i due spicchi si sovrappongono sopra la costola", fontsize=10)
 
@@ -1481,8 +1574,8 @@ def drawing_pdf(d: RibDish, title: str | None = None) -> bytes:
                      f"Ø {d.bolt_mm:g} mm, r = {d.r_in + 0.25 * d.clamp_mm:.0f} / {d.r_in + 0.75 * d.clamp_mm:.0f} mm",
                      fontsize=9)
         fig.text(0.58, 0.3, "Le costole si serrano tra le due piastre (forarle insieme).\nLe mezze costole partono "
-                            "dall'anello: fissarle all'anello e al bordo.\nLa rete si lega alle costole ogni 5–10 cm, "
-                            "ben tesa:\nil calcolo dell'errore la considera dritta da costola a costola.",
+                            "dall'anello: fissarle all'anello e al bordo.\nLa rete, ben tesa, si blocca sulle costole:\n"
+                            + fix_note(d) + ".\nIl calcolo dell'errore la considera dritta da costola a costola.",
                  fontsize=9, va="top")
         _save(pdf, fig); plt.close(fig)
 
@@ -1651,6 +1744,61 @@ def readme_txt(d: RibDish) -> str:
     ]) + "\n"
 
 
+def bom_csv(d: RibDish) -> str:
+    """Bill of materials: what to buy (with weights) and the pieces to cut, semicolon separated (Excel, LibreOffice)."""
+    from . import i18n
+    t = i18n.tr
+    sl = shopping_list(d)
+    q = lambda v: '"' + str(t(v) if isinstance(v, str) else v).replace('"', "'") + '"'
+    out = [f"{q('Parabola a rete')};{q(f'D {d.D_mm / 10:.1f} cm, f/D {d.fD:.3f}, {d.n_ribs} costole')}", "",
+           ";".join(q(x) for x in ("Voce", "Quantità", "Note", "kg"))]
+    out += [";".join([q(a), q(b), q(c)]) + f";{k:.2f}" for a, b, c, k in sl["rows"]]
+    out += [";".join([q("Peso della parabola"), "", "", f"{sl['total_kg']:.2f}"]), "",
+            ";".join(q(x) for x in ("Pezzo", "Quantità", "Dimensioni"))]
+    out += [";".join(q(x) for x in r) for r in bill_of_materials(d)]
+    return "\n".join(out) + "\n"
+
+
+def bom_pdf(d: RibDish, title: str | None = None) -> bytes:
+    """The bill of materials alone, on A4 landscape: shopping list with weights, then the pieces to cut."""
+    plt = _plt()
+    from matplotlib.backends.backend_pdf import PdfPages
+    import textwrap
+    title = title or f"Parabola a rete Ø {d.D_mm / 10:.0f} cm, f/D {d.fD:.2f} — cm-FeedLab"
+    A4 = (11.69, 8.27)
+    buf = io.BytesIO()
+    sl = shopping_list(d)
+    with PdfPages(buf) as pdf:
+        for kind in ("spesa", "pezzi"):
+            fig = plt.figure(figsize=A4)
+            if kind == "spesa":
+                fig.text(0.04, 0.95, f"{title} — DISTINTA MATERIALI: SPESA", fontsize=13, weight="bold")
+                fig.text(0.04, 0.915, f"Peso della parabola ≈ {sl['total_kg']:.1f} kg (rete {sl['mesh_kg']:.1f} kg), "
+                                      f"senza feed e palo. Costole {section_name(d)} in {d.material}.", fontsize=9)
+                rows = [[a, "\n".join(textwrap.wrap(b, 28)), "\n".join(textwrap.wrap(c, 70)), f"{k:.2f}"]
+                        for a, b, c, k in sl["rows"]]
+                cols, cw = ["Voce", "Quantità", "Note", "kg"], [0.2, 0.2, 0.52, 0.08]
+            else:
+                fig.text(0.04, 0.95, f"{title} — DISTINTA MATERIALI: PEZZI DA TAGLIARE", fontsize=13, weight="bold")
+                rows = [[a, b, "\n".join(textwrap.wrap(c, 95))] for a, b, c in bill_of_materials(d)]
+                cols, cw = ["Pezzo", "Quantità", "Dimensioni"], [0.2, 0.1, 0.7]
+            ax = fig.add_axes([0.04, 0.05, 0.92, 0.84]); ax.axis("off")
+            hgt = [1 + max(str(x).count("\n") for x in r) for r in rows]
+            unit = min(0.075, 0.98 / (sum(hgt) + 1))
+            tb = ax.table(cellText=rows, colLabels=cols, colWidths=cw, loc="upper left",
+                          bbox=[0, 1 - unit * (sum(hgt) + 1), 1, unit * (sum(hgt) + 1)])
+            tb.auto_set_font_size(False); tb.set_fontsize(8)
+            for (r, c), cl in tb.get_celld().items():
+                cl.set_text_props(ha="left", va="center")
+                if r > 0:
+                    cl.set_height(unit * hgt[r - 1])
+                else:
+                    cl.set_height(unit)
+                    cl.set_text_props(weight="bold")
+            _save(pdf, fig); plt.close(fig)
+    return buf.getvalue()
+
+
 def package_zip(d: RibDish) -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
@@ -1660,6 +1808,8 @@ def package_zip(d: RibDish) -> bytes:
         z.writestr("hub_plate.dxf", hub_dxf(d))
         z.writestr("mesh_cutting_plan.dxf", cutting_dxf(d))
         z.writestr("profile.csv", profile_csv(d))
+        z.writestr("bom.csv", bom_csv(d))
+        z.writestr("bom.pdf", bom_pdf(d))
         z.writestr("drawings.pdf", drawing_pdf(d))
         if d.D_mm <= A4_MAX_D:
             z.writestr("rib_template_A4.pdf", template_pdf_a4(d))
