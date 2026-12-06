@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true          # core/ = FeedLab-core (public)
       - name: openEMS v0.37.0 (compilato, ~5 min)
         run: sudo bash fdtd/setup_cloud.sh
       - name: Simulazione

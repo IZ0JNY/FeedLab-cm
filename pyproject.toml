@@ -22,3 +22,7 @@ feedlab-desktop = "feedlab.desktop:main"
 
 [tool.setuptools]
 packages = ["feedlab", "feedlab_x"]
+
+[tool.pytest.ini_options]
+# core/ (FeedLab-core) has its own tests, run in that repository
+testpaths = ["tests", "tests_x"]
