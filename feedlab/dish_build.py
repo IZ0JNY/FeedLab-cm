@@ -42,7 +42,6 @@ class RibDish:
     mast_mm: float = 60.0         # hole for the mast in the hub plates
     bolt_mm: float = 6.5          # bolt holes (M6)
     rib_kind: str = "tube"        # "tube" (tube or profile bent on the template) | "plate" (cut from sheet/plywood)
-    rib_w_mm: float = 20.0        # tube/profile: depth of the section (mesh side to back side)
     rib_h_hub_mm: float = 120.0   # plate rib: height at the hub
     rib_h_rim_mm: float = 40.0    # plate rib: height at the rim
     rings_inner: int = 1          # rings between the hub and the rim (the rim ring is always there)
@@ -50,8 +49,20 @@ class RibDish:
     strut_back_mm: float = 600.0  # distance of the strut node on the axis behind the vertex
     feed_legs: int = 4            # 3 or 4 legs from the rim to the feed
     gore_overlap_mm: float = 30.0  # mesh margin on each side of a gore (tied on the rib)
+    roll_w_mm: float = 1000.0     # width of the mesh roll (cutting plan)
+    gore_split: str = "auto"      # "auto" (the layout that wastes less) | "interi" (whole gores) | "metà" (halves)
     step_mm: float = 100.0        # step of the profile table (10 cm, as the spreadsheet's short table)
     correct_ribs: bool = False    # bend the ribs to F_rib so that the mesh makes F (see mesh_error)
+    material: str = "alluminio"   # see MATERIALS
+    sec_kind: str = "tubo quadro"  # see SECTIONS
+    sec_b_mm: float = 20.0        # width (or outer Ø for round sections)
+    sec_h_mm: float = 20.0        # depth, perpendicular to the mesh (for square/round = b)
+    sec_t_mm: float = 2.0         # wall / flange thickness
+    mesh_g_mm: float = 6.0        # mesh opening, centre to centre (square grid, or its equivalent)
+    mesh_d_mm: float = 0.6        # wire Ø
+    mesh_mat: str = "acciaio zincato"   # wire material (MATERIALS)
+    hub_t_mm: float = 5.0         # hub plates thickness
+    bar_mm: float = 6000.0        # commercial bar length
     f_ghz: float = 1.296
 
     # ---------------------------------------------------------------- basic geometry
@@ -127,6 +138,183 @@ class RibDish:
     def ribs_at(self, r: float) -> int:
         """Ribs the mesh rests on at radius r."""
         return 2 * self.n_ribs if self.half_ribs and r >= self.r_half else self.n_ribs
+
+
+# materials: density kg/m³, Young's modulus N/mm² (Ivan 6/12/2026: «materiale (alluminio suppongo) e le sezioni»)
+MATERIALS = {"alluminio": (2700.0, 69000.0), "acciaio zincato": (7850.0, 200000.0), "acciaio inox": (7900.0, 193000.0)}
+# sections of the ribs (b = width, h = depth perpendicular to the mesh, t = wall/flange); round: b = outer Ø
+SECTIONS = ("tubo quadro", "tubo rettangolare", "tubo tondo", "tondo pieno", "piatto pieno", "profilato a L",
+            "profilato a U", "profilato a T")
+# standard square aluminium tubes (side, wall) tried by suggest_section, smallest first
+STD_SQUARE = [(10, 1), (15, 1.5), (20, 1.5), (20, 2), (25, 2), (30, 2), (35, 2), (40, 2), (40, 3), (50, 3), (60, 3),
+              (80, 3), (100, 4)]
+
+
+def section_props(kind: str, b: float, h: float, t: float) -> dict:
+    """Area (mm²), second moment for bending in the plane of the rib (mm⁴, neutral axis parallel to the mesh) and
+    the depth of the section (mm, what the template is offset by)."""
+    if kind == "tubo quadro":
+        h = b
+    if kind in ("tubo quadro", "tubo rettangolare"):
+        bi, hi = b - 2 * t, h - 2 * t
+        A = b * h - max(bi, 0) * max(hi, 0)
+        I = (b * h ** 3 - max(bi, 0) * max(hi, 0) ** 3) / 12
+        return {"A": A, "I": I, "h": h}
+    if kind == "tubo tondo":
+        di = max(b - 2 * t, 0)
+        return {"A": math.pi / 4 * (b * b - di * di), "I": math.pi / 64 * (b ** 4 - di ** 4), "h": b}
+    if kind == "tondo pieno":
+        return {"A": math.pi / 4 * b * b, "I": math.pi / 64 * b ** 4, "h": b}
+    if kind == "piatto pieno":
+        return {"A": b * h, "I": b * h ** 3 / 12, "h": h}
+    # open profiles: L (b × h, t), U (web b, flanges h, t: web against the mesh), T (flange b against the mesh, stem h)
+    if kind == "profilato a L":
+        parts = [(b, t, t / 2), (t, h - t, t + (h - t) / 2)]
+    elif kind == "profilato a U":
+        parts = [(b, t, t / 2), (t, h - t, t + (h - t) / 2), (t, h - t, t + (h - t) / 2)]
+    else:
+        parts = [(b, t, t / 2), (t, h - t, t + (h - t) / 2)]
+    A = sum(w * hh for w, hh, _ in parts)
+    yc = sum(w * hh * y for w, hh, y in parts) / A
+    I = sum(w * hh ** 3 / 12 + w * hh * (y - yc) ** 2 for w, hh, y in parts)
+    return {"A": A, "I": I, "h": h}
+
+
+def section_name(d) -> str:
+    k, b, h, t = d.sec_kind, d.sec_b_mm, d.sec_h_mm, d.sec_t_mm
+    if k == "tubo quadro":
+        return f"tubo quadro {b:g}×{b:g}×{t:g} mm"
+    if k == "tubo tondo":
+        return f"tubo tondo Ø {b:g}×{t:g} mm"
+    if k == "tondo pieno":
+        return f"tondo pieno Ø {b:g} mm"
+    if k == "piatto pieno":
+        return f"piatto {b:g}×{h:g} mm (di costa)"
+    return f"{k} {b:g}×{h:g}×{t:g} mm"
+
+
+def rib_mechanics(d) -> dict:
+    """Mass per metre and how much the tip of a rib bends under its own weight and its share of the mesh, with the
+    dish looking at the horizon (ribs horizontal: the worst case for gravity). Without struts the rib is a cantilever
+    from the hub; with struts the part beyond the outermost strut is (a slightly optimistic estimate). Load: own
+    weight uniform, mesh triangular (its share grows with r). Wind and ice are not included."""
+    rho, E = MATERIALS.get(d.material, MATERIALS["alluminio"])
+    sp = section_props(d.sec_kind, d.sec_b_mm, d.sec_h_mm, d.sec_t_mm)
+    kg_m = sp["A"] * 1e-6 * rho
+    g = 9.81e-3                                       # N per kg, per mm → N/mm loads with kg/m
+    L = d.R - (max(d.strut_fracs) * d.R if d.strut_fracs else d.r_in)
+    q = kg_m * g                                      # N/mm (kg/m × 9.81 N/kg / 1000 mm/m)
+    nr = d.ribs_at(d.R)
+    w0 = mesh_kg_m2(d) * 1e-6 * (2 * math.pi * d.R / nr) * 9.81      # N/mm at the tip from the mesh
+    EI = E * sp["I"]
+    delta = q * L ** 4 / (8 * EI) + 11 * w0 * L ** 4 / (120 * EI)
+    tol = min(3.0, d.lam / 50)
+    return {"kg_m": kg_m, "A": sp["A"], "I": sp["I"], "h": sp["h"], "L_free": L, "tip_mm": delta, "tol_mm": tol,
+            "ok": delta <= tol}
+
+
+def mesh_kg_m2(d) -> float:
+    """Mass of a square wire mesh per m² of surface: two wires of Ø d every g mm → 2·(π·d²/4)/g mm³ per mm²."""
+    rho = MATERIALS.get(d.mesh_mat, MATERIALS["acciaio zincato"])[0]
+    return 2 * (math.pi * d.mesh_d_mm ** 2 / 4) / d.mesh_g_mm * 1e-3 * rho / 1000 * 1000
+
+
+def mesh_solidity(d) -> float:
+    """Solid fraction of the mesh seen by the wind: 1 − ((g − d)/g)²."""
+    return min(1.0, 1 - ((d.mesh_g_mm - d.mesh_d_mm) / d.mesh_g_mm) ** 2)
+
+
+WIND_KMH = (50, 80, 100, 130, 150)
+DISCLAIMER = ("⚠️ Il carico del vento è solo una STIMA. Il carico vero si ricava dalle norme (EN 1991-1-4) o da una "
+              "simulazione CFD, e il sostegno (telaio, costole, palo e plinto di fondazione) va verificato con "
+              "un'analisi agli elementi finiti (FEM) o un calcolo strutturale fatto da un esperto di strutture. "
+              "L'autore di cm-FeedLab non si prende alcuna responsabilità per danni a cose o persone.")
+
+
+def wind_load(d) -> list[dict]:
+    """ESTIMATE of the wind force on the dish facing the wind, q = ½·ρ·v² (ρ 1.25 kg/m³). Solid dish: Cf 1.4 on the
+    aperture area. Mesh: the same Cf scaled by 1 − (1 − φ)² (φ = solid fraction; conservative, a porous screen never
+    drags less than its solid fraction), plus the ribs and struts as bars (Cf 2.0 on their width). Not a design
+    value: the load comes from the standard (EN 1991-1-4) or a CFD simulation, and the frame and ribs are checked with
+    a finite element analysis (FEM) or a structural calculation."""
+    A = math.pi * d.R ** 2 * 1e-6
+    phi = mesh_solidity(d)
+    k = 1 - (1 - phi) ** 2
+    L = rib_lengths(d)
+    bars = (d.n_ribs * L["full"] + (d.n_ribs * L["half"] if d.half_ribs else 0)
+            + sum(t["L"] for t in strut_table(d)) * d.n_ribs) * d.sec_b_mm * 1e-6
+    out = []
+    for v in WIND_KMH:
+        q = 0.5 * 1.25 * (v / 3.6) ** 2
+        F_mesh = q * (1.4 * k * A + 2.0 * bars)
+        out.append({"v": v, "q": q, "F_mesh_N": F_mesh, "F_solid_N": q * 1.4 * A, "kgf": F_mesh / 9.81})
+    return out
+
+
+def _bars(n_pieces: int, piece: float, bar: float) -> int:
+    per = max(1, int(bar // piece)) if piece <= bar else 0
+    return int(math.ceil(n_pieces / per)) if per else int(math.ceil(n_pieces * piece / bar))
+
+
+def shopping_list(d) -> dict:
+    """What to buy and the weights: ribs, half ribs, rings, struts and feed legs in commercial bars of the rib section
+    (5 % allowance, ring pieces straight from rib to rib), mesh (net, with overlaps, roll length), perimeter cord,
+    bolts and ties, hub plates; mass of every item and of the whole dish (feed and mount not included)."""
+    rho = MATERIALS.get(d.material, MATERIALS["alluminio"])[0]
+    mech = rib_mechanics(d)
+    kgm = mech["kg_m"]
+    L = rib_lengths(d)
+    rows = []
+    tot = 0.0
+
+    def add(item, qty, note, kg):
+        nonlocal tot
+        rows.append((item, qty, note, kg))
+        tot += kg
+
+    sec = section_name(d)
+    pieces = [("Costole intere", d.n_ribs, 1.05 * L["full"])]
+    if d.half_ribs:
+        pieces.append(("Mezze costole", d.n_ribs, 1.05 * L["half"]))
+    for g in ring_table(d):
+        pieces.append((f"Anello r {g['r'] / 10:.0f} cm (pezzi dritti)", g["ribs"], g["chord"] * 1.03))
+    for t in strut_table(d):
+        pieces.append((f"Puntoni a r {t['r'] / 10:.0f} cm", d.n_ribs, t["L"] * 1.03))
+    lg = feed_legs(d)
+    pieces.append(("Gambe del feed", lg["n"], lg["L"] * 1.03))
+    bars_tot, metres = 0, 0.0
+    for name, n, piece in pieces:
+        b = _bars(n, piece, d.bar_mm)
+        bars_tot += b
+        metres += n * piece / 1000
+        add(name, f"{n} × {piece / 10:.1f} cm", f"{sec}: {b} barre da {d.bar_mm / 1000:g} m", n * piece / 1000 * kgm)
+    cp = cutting_plan(d)
+    A = mesh_area(d) / 1e6
+    buy = cp["roll_len"] * cp["roll_w"] / 1e6
+    mk = mesh_kg_m2(d)
+    add("Rete", f"{buy:.1f} m² da comprare",
+        f"maglia {d.mesh_g_mm:g} mm, filo {d.mesh_d_mm:g} mm ({d.mesh_mat}, {mk:.2f} kg/m²): {A:.1f} m² netti, "
+        f"{cp['roll_len'] / 1000:.1f} m di rotolo largo {cp['roll_w'] / 10:g} cm, scarto {100 * cp['waste']:.0f} %",
+        A * mk * (1 + _overlap_pct(d) / 100))
+    add("Cordino perimetrale", f"{1.1 * math.pi * d.D_mm / 1000:.1f} m", "non elastico (Dyneema o nylon), +10 % per i nodi",
+        0.0)
+    hub_kg = 2 * math.pi / 4 * (d.hub_mm ** 2 - d.mast_mm ** 2) * d.hub_t_mm * 1e-9 * rho
+    add("Piastre del mozzo", "2", f"Ø {d.hub_mm / 10:g} cm, spessore {d.hub_t_mm:g} mm ({d.material})", hub_kg)
+    nb = 2 * d.n_ribs + 2 * d.n_ribs * len(d.strut_fracs) + sum(g["ribs"] for g in ring_table(d)) + 2 * lg["n"]
+    add("Viteria", f"{nb} bulloni M6 con dado", "mozzo, puntoni, anelli e gambe (inox A2), più una scorta",
+        nb * 0.012)
+    ties = int(math.ceil((d.n_ribs * (L["full"] + L["half"] if d.half_ribs else L["full"])) / 100.0 * 2))
+    add("Legature della rete", f"{ties} fascette o fili", "ogni 10 cm sui due lati di ogni costola", ties * 0.0005)
+    return {"rows": rows, "total_kg": tot, "bars": bars_tot, "metres": metres, "mesh_net_m2": A, "mesh_buy_m2": buy,
+            "mesh_kg": A * mk * (1 + _overlap_pct(d) / 100)}
+
+
+def suggest_section(d) -> tuple[float, float]:
+    """Smallest standard square tube of the material whose tip deflection stays within λ/50 (at most 3 mm)."""
+    for a, t in STD_SQUARE:
+        if rib_mechanics(replace(d, sec_kind="tubo quadro", sec_b_mm=a, sec_h_mm=a, sec_t_mm=t))["ok"]:
+            return float(a), float(t)
+    return float(STD_SQUARE[-1][0]), float(STD_SQUARE[-1][1])
 
 
 def rib_focal(d: RibDish) -> float:
@@ -280,6 +468,126 @@ def gore(d: RibDish, n_pts: int = 120) -> dict:
             "y_half": float(np.interp(d.r_half, r, y)) if d.half_ribs else None}
 
 
+def cutting_plan(d: RibDish, cut_gap_mm: float = 20.0) -> dict:
+    """The layout chosen by `gore_split`: whole gores, halves, or (auto) the one that wastes less mesh."""
+    whole = _cutting_plan(d, cut_gap_mm, False)
+    if d.gore_split == "interi" and whole["fits"]:
+        return whole
+    half = _cutting_plan(d, cut_gap_mm, True)
+    if d.gore_split == "metà" or not whole["fits"]:
+        return half
+    return half if half["roll_len"] < 0.9 * whole["roll_len"] else whole
+
+
+def _cutting_plan(d: RibDish, cut_gap_mm: float, halves: bool) -> dict:
+    """How the gores come out of a mesh roll of width `roll_w_mm`. The gore length runs along the roll; across it the
+    gores lie side by side, one pointing up and the next down, so that a wide end sits beside a narrow one. Centre
+    pitch between two neighbours = max over the length of (half width of one + half width of the other, reversed)
+    + a cutting gap. If one gore (with its margins) is wider than the roll, it is cut in two halves along its middle
+    with a seam (one more margin on the straight edge), and the halves are nested the same way.
+    Returns the pieces per strip, the strips, the roll length, the waste and the placed outlines (mm, x across the
+    roll, y along it) for the drawing and the DXF."""
+    g = gore(d)
+    m = d.gore_overlap_mm
+    y, hw = g["y"], g["half"] + m
+    W = d.roll_w_mm
+    fits = 2 * float(hw.max()) + cut_gap_mm <= W
+    if halves:                                   # half gore: from the seam line (x = 0, with margin m) to the rib side
+        right = hw.copy()
+        left = np.full_like(hw, m)
+        n_pieces = 2 * d.n_ribs
+    else:
+        right = hw.copy()
+        left = hw.copy()
+        n_pieces = d.n_ribs
+    L = float(y[-1])
+    yy = np.linspace(0, L, 400)
+    r_up = np.interp(yy, y, right); l_up = np.interp(yy, y, left)
+    r_dn = np.interp(L - yy, y, right)[::1]; l_dn = np.interp(L - yy, y, left)
+    # neighbours alternate: up then down. pitch between the centre lines: right of up + left of down (reversed)
+    pitch = float((r_up + l_dn).max()) + cut_gap_mm
+    pitch2 = float((r_dn + l_up).max()) + cut_gap_mm
+    placed, x = [], float(max(l_up.max(), 0))
+    k = 0
+    while True:
+        up = k % 2 == 0
+        lw = l_up if up else l_dn
+        rw = r_up if up else r_dn
+        if k == 0:
+            x = float(lw.max()) + 0.5 * cut_gap_mm
+        if x + float(rw.max()) + 0.5 * cut_gap_mm > W + 1e-6:
+            break
+        placed.append((x, up))
+        x += pitch if up else pitch2
+        k += 1
+    k = max(1, len(placed))
+    if not placed:                               # even a half gore is wider than the roll: one per strip, it overflows
+        placed = [(float(l_up.max()), True)]
+    strips = int(math.ceil(n_pieces / k))
+    strip_len = L + cut_gap_mm
+    roll_len = strips * strip_len
+    area_pieces = n_pieces * float(np.trapezoid(r_up + l_up, yy) if hasattr(np, "trapezoid") else np.trapz(r_up + l_up, yy))
+    outlines = []
+    left_n = n_pieces
+    for sidx in range(strips):
+        y0 = sidx * strip_len + 0.5 * cut_gap_mm
+        for xc, up in placed:
+            if left_n <= 0:
+                break
+            lw, rw = (l_up, r_up) if up else (l_dn, r_dn)
+            pts = [(xc + a, y0 + b) for a, b in zip(rw, yy)] + [(xc - a, y0 + b) for a, b in zip(lw[::-1], yy[::-1])]
+            outlines.append({"pts": pts, "x": xc, "y0": y0, "up": up, "strip": sidx})
+            left_n -= 1
+    return {"halves": halves, "pieces": n_pieces, "per_strip": k, "strips": strips, "strip_len": strip_len,
+            "roll_len": roll_len, "roll_w": W, "waste": max(0.0, 1 - area_pieces / (W * roll_len)),
+            "outlines": outlines, "L": L, "fits": fits}
+
+
+def cutting_dxf(d: RibDish) -> str:
+    """The roll with the gores laid out 1:1 (mm): CUT = the gores, MARKS = the roll edges and the strip cuts."""
+    cp = cutting_plan(d)
+    x = _Dxf()
+    W, Lr = cp["roll_w"], cp["roll_len"]
+    x.poly([(0, 0), (W, 0), (W, Lr), (0, Lr)], "MARKS", closed=True)
+    for i in range(1, cp["strips"]):
+        x.line((0, i * cp["strip_len"]), (W, i * cp["strip_len"]), "MARKS")
+    for k, o in enumerate(cp["outlines"]):
+        x.poly(o["pts"], "CUT", closed=True)
+        x.text((o["x"] - 20, o["y0"] + 0.5 * cp["L"]), f"{k + 1}", h=40)
+    x.text((0, -80), f"MESH ROLL {W / 10:g} cm x {Lr / 1000:.2f} m  {cp['pieces']} "
+                     f"{'half gores' if cp['halves'] else 'gores'}  waste {100 * cp['waste']:.0f} %", h=30)
+    return x.out()
+
+
+def fig_cutting(d: RibDish, height: int = 0):
+    import plotly.graph_objects as go
+    cp = cutting_plan(d)
+    fig = go.Figure()
+    W, sl = cp["roll_w"], cp["strip_len"]
+    # strips side by side, as if the roll were cut in pieces of one gore length
+    for sidx in range(cp["strips"]):
+        ox = sidx * (W + 0.08 * W)
+        fig.add_trace(go.Scatter(x=[ox / 10, (ox + W) / 10, (ox + W) / 10, ox / 10, ox / 10],
+                                 y=[0, 0, sl / 10, sl / 10, 0], mode="lines", line=dict(color="#95a5a6", width=1),
+                                 hoverinfo="skip", showlegend=False))
+        for k, o in enumerate(cp["outlines"]):
+            if o["strip"] != sidx:
+                continue
+            xs = [(p[0] + ox) / 10 for p in o["pts"]] + [(o["pts"][0][0] + ox) / 10]
+            ys = [(p[1] - sidx * sl) / 10 for p in o["pts"]] + [(o["pts"][0][1] - sidx * sl) / 10]
+            fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", fill="toself", fillcolor="rgba(39,174,96,0.25)",
+                                     line=dict(color="#27ae60", width=1), hoverinfo="skip", showlegend=False))
+        fig.add_annotation(x=(ox + W / 2) / 10, y=sl / 10, text=f"{sidx + 1}", showarrow=False, yshift=12)
+    xs = (-0.02 * W / 10, cp["strips"] * 1.08 * W / 10)
+    ys = (-0.04 * sl / 10, 1.12 * sl / 10)
+    if height <= 0:                              # as tall as the strips need at ~1300 px of width
+        height = int(min(700, max(220, 1300 * (ys[1] - ys[0]) / (xs[1] - xs[0]) + 40)))
+    fig.update_layout(height=height, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="white",
+                      xaxis=dict(visible=False, range=list(xs)),
+                      yaxis=dict(title="cm", scaleanchor="x", scaleratio=1, range=list(ys), constrain="domain"))
+    return fig
+
+
 def bill_of_materials(d: RibDish) -> list[tuple[str, str, str]]:
     """(part, quantity, size) — lengths with 5 % allowance on the ribs, rings and struts."""
     L = rib_lengths(d)
@@ -287,7 +595,7 @@ def bill_of_materials(d: RibDish) -> list[tuple[str, str, str]]:
     struts = strut_table(d)
     legs = feed_legs(d)
     A = mesh_area(d)
-    rib = (f"tubo/profilato {d.rib_w_mm:g} mm" if d.rib_kind == "tube"
+    rib = (section_name(d) if d.rib_kind == "tube"
            else f"piastra {d.rib_h_hub_mm:g}→{d.rib_h_rim_mm:g} mm")
     out = [("Costole intere", f"{d.n_ribs}", f"{rib}, {L['full'] / 10:.1f} cm sviluppo (+ margine)")]
     if d.half_ribs:
@@ -306,7 +614,9 @@ def bill_of_materials(d: RibDish) -> list[tuple[str, str, str]]:
                                             f"diametro e la profondità (IK3GHY)"))
     out.append(("Piastre del mozzo", "2", f"Ø {d.hub_mm / 10:.1f} cm, foro centrale Ø {d.mast_mm:g} mm, "
                                           f"{2 * d.n_ribs} fori Ø {d.bolt_mm:g} mm"))
-    out.append(("Rete", f"{d.n_ribs} spicchi", f"{A / 1e6:.2f} m² di superficie (+ sormonti ~{_overlap_pct(d):.0f} %)"))
+    cp = cutting_plan(d)
+    out.append(("Rete", f"{d.n_ribs} spicchi", f"{A / 1e6:.2f} m² di superficie (+ sormonti ~{_overlap_pct(d):.0f} %); "
+                                               f"rotolo da {d.roll_w_mm / 10:g} cm: {cp['roll_len'] / 1000:.2f} m"))
     return out
 
 
@@ -340,7 +650,7 @@ def rib_curves(d: RibDish, n_pts: int = 200) -> dict:
     if d.rib_kind == "plate":
         h = d.rib_h_hub_mm + (d.rib_h_rim_mm - d.rib_h_hub_mm) * (r - d.r_in) / max(d.R - d.r_in, 1)
     else:
-        h = np.full_like(r, d.rib_w_mm)
+        h = np.full_like(r, section_props(d.sec_kind, d.sec_b_mm, d.sec_h_mm, d.sec_t_mm)["h"])
     return {"r": r, "z": z, "bx": r + h * nx, "by": z + h * ny, "h": h}
 
 
@@ -487,7 +797,7 @@ def profile_csv(d: RibDish, step_mm: float = 10.0) -> str:
 
 
 # -------------------------------------------------------------------- figures (plotly)
-def fig_3d(d: RibDish, height: int = 560):
+def fig_3d(d: RibDish, height: int = 680):
     import plotly.graph_objects as go
     fig = go.Figure()
     r = np.linspace(d.r_in, d.R, 60)
@@ -499,7 +809,7 @@ def fig_3d(d: RibDish, height: int = 560):
 
     for i in range(d.n_ribs):
         a = 2 * math.pi * i / d.n_ribs
-        add(r * math.cos(a), r * math.sin(a), z, "#c0392b", 5, "costole", i == 0)
+        add(r * math.cos(a), r * math.sin(a), z, "#c0392b", 7, "costole", i == 0)
     if d.half_ribs:
         rh = np.linspace(d.r_half, d.R, 40)
         for i in range(d.n_ribs):
@@ -533,7 +843,91 @@ def fig_3d(d: RibDish, height: int = 560):
                                name="fuoco", hoverinfo="skip"))
     fig.update_layout(height=height, margin=dict(l=0, r=0, t=10, b=0), legend=dict(x=0, y=1),
                       scene=dict(aspectmode="data", xaxis=dict(visible=False), yaxis=dict(visible=False),
-                                 zaxis=dict(visible=False), camera=dict(eye=dict(x=1.3, y=-1.5, z=0.55))))
+                                 zaxis=dict(visible=False), camera=dict(eye=dict(x=1.25, y=-1.35, z=0.35))))
+    return fig
+
+
+def fig_2d(d: RibDish, height: int = 560):
+    """Dimensioned 2D sketch of the whole dish: front view (ribs like sun rays, half ribs, rings, hub, feed legs) and
+    side section (profile, rim plane, depth, focus, feed legs, back struts to the node on the axis, mast)."""
+    import plotly.graph_objects as go
+    from plotly.subplots import make_subplots
+    fig = make_subplots(rows=1, cols=2, column_widths=[0.42, 0.58], horizontal_spacing=0.04,
+                        subplot_titles=(f"Vista frontale: {d.n_ribs} costole ogni {360 / d.n_ribs:.2f}°"
+                                        + (" + mezze costole" if d.half_ribs else ""),
+                                        "Sezione laterale (misure in cm)"))
+    cm = lambda v: v / 10.0
+
+    def ln(xs, ys, color, w=2, dash=None, col=1, name=None):
+        fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", line=dict(color=color, width=w, dash=dash),
+                                 hoverinfo="skip", showlegend=False, name=name), row=1, col=col)
+
+    # front view
+    for i in range(d.n_ribs):
+        a = 2 * math.pi * i / d.n_ribs
+        ln([cm(d.r_in * math.cos(a)), cm(d.R * math.cos(a))], [cm(d.r_in * math.sin(a)), cm(d.R * math.sin(a))], "#c0392b", 2)
+        if d.half_ribs:
+            b = a + math.pi / d.n_ribs
+            ln([cm(d.r_half * math.cos(b)), cm(d.R * math.cos(b))], [cm(d.r_half * math.sin(b)), cm(d.R * math.sin(b))],
+               "#e67e22", 1.5)
+    t = np.linspace(0, 2 * math.pi, 241)
+    for g in ring_table(d):
+        ln(cm(g["r"] * np.cos(t)), cm(g["r"] * np.sin(t)), "#2c3e50", 1.5)
+        fig.add_annotation(x=cm(g["r"] * 0.707), y=cm(g["r"] * 0.707), text=f"Ø {cm(2 * g['r']):.1f}", showarrow=False,
+                           font=dict(size=11, color="#2c3e50"), xshift=22, row=1, col=1)
+    ln(cm(d.hub_mm / 2 * np.cos(t)), cm(d.hub_mm / 2 * np.sin(t)), "#7f8c8d", 3)
+    lg = feed_legs(d)
+    for i in range(lg["n"]):
+        a = 2 * math.pi * i / lg["n"] + math.pi / 2
+        ln([cm(d.R * math.cos(a)), 0], [cm(d.R * math.sin(a)), 0], "#16a085", 1.5, "dash")
+    for st_ in strut_table(d):
+        fig.add_trace(go.Scatter(x=[cm(st_["r"] * math.cos(2 * math.pi * i / d.n_ribs)) for i in range(d.n_ribs)],
+                                 y=[cm(st_["r"] * math.sin(2 * math.pi * i / d.n_ribs)) for i in range(d.n_ribs)],
+                                 mode="markers", marker=dict(size=5, color="#7f8c8d"), hoverinfo="skip",
+                                 showlegend=False), row=1, col=1)
+    fig.add_annotation(x=0, y=-cm(d.R) * 1.08, text=f"D = {cm(d.D_mm):.1f} cm, mozzo Ø {cm(d.hub_mm):.1f} cm",
+                       showarrow=False, font=dict(size=12), row=1, col=1)
+    # side section
+    rr = np.linspace(-d.R, d.R, 301)
+    ln(cm(rr), cm(rr ** 2 / (4 * d.F_rib)), "#c0392b", 3, col=2)
+    ln([-cm(d.R), cm(d.R)], [cm(d.depth)] * 2, "#95a5a6", 1, "dot", col=2)
+    ln([0, 0], [-cm(d.strut_back_mm), cm(d.F_mm)], "#34495e", 2, col=2)
+    for sgn in (-1, 1):
+        ln([sgn * cm(d.R), 0], [cm(d.depth), cm(d.F_mm)], "#16a085", 1.5, "dash", col=2)
+        for st_ in strut_table(d):
+            ln([0, sgn * cm(st_["r"])], [-cm(d.strut_back_mm), cm(st_["z"])], "#7f8c8d", 2, col=2)
+    ln([0], [cm(d.F_mm)], "#16a085", col=2)
+    fig.add_trace(go.Scatter(x=[0], y=[cm(d.F_mm)], mode="markers", marker=dict(size=10, color="#16a085"),
+                             hoverinfo="skip", showlegend=False), row=1, col=2)
+
+    def dim(x0, y0, x1, y1, text, ax=0, ay=0):
+        fig.add_annotation(x=x1, y=y1, ax=x0, ay=y0, xref="x2", yref="y2", axref="x2", ayref="y2", showarrow=True,
+                           arrowhead=2, arrowside="end+start", arrowwidth=1.2, text="", row=1, col=2)
+        fig.add_annotation(x=0.5 * (x0 + x1) + ax, y=0.5 * (y0 + y1) + ay, text=text, showarrow=False,
+                           font=dict(size=12), bgcolor="rgba(255,255,255,0.75)", row=1, col=2)
+
+    yb = -cm(d.strut_back_mm) - 0.22 * cm(d.R)
+    dim(-cm(d.R), yb, cm(d.R), yb, f"D = {cm(d.D_mm):.1f}")
+    xr = cm(d.R) * 1.1
+    dim(xr, 0, xr, cm(d.depth), f"profondità {cm(d.depth):.2f}", ax=0.14 * cm(d.R))
+    xf = -cm(d.R) * 1.1
+    dim(xf, 0, xf, cm(d.F_mm), f"F = {cm(d.F_mm):.1f}", ax=-0.12 * cm(d.R))
+    fig.add_annotation(x=0, y=cm(d.F_mm), text=f"fuoco, f/D {d.fD:.3f}, ±{d.rim_angle_deg:.1f}°", showarrow=False,
+                       yshift=16, font=dict(size=12), row=1, col=2)
+    fig.add_annotation(x=-cm(d.R) * 0.5, y=0.5 * cm(d.depth + d.F_mm), text=f"gamba {cm(lg['L']):.1f}",
+                       showarrow=False, xshift=-30, font=dict(size=11, color="#16a085"), row=1, col=2)
+    for st_ in strut_table(d):
+        fig.add_annotation(x=cm(st_["r"]) * 0.55, y=0.55 * cm(st_["z"]) - 0.45 * cm(d.strut_back_mm),
+                           text=f"puntone {cm(st_['L']):.1f}", showarrow=False, xshift=40,
+                           font=dict(size=11, color="#7f8c8d"), row=1, col=2)
+    if d.strut_fracs:
+        fig.add_annotation(x=0, y=-cm(d.strut_back_mm), text=f"nodo {cm(d.strut_back_mm):.1f} dietro il vertice",
+                           showarrow=False, yshift=-14, font=dict(size=11), row=1, col=2)
+    fig.update_xaxes(visible=False)
+    fig.update_yaxes(visible=False)
+    fig.update_yaxes(scaleanchor="x", scaleratio=1, row=1, col=1)
+    fig.update_yaxes(scaleanchor="x2", scaleratio=1, row=1, col=2)
+    fig.update_layout(height=height, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="white")
     return fig
 
 
@@ -563,9 +957,127 @@ def _plt():
     return plt
 
 
+def details_figure(d: RibDish, title: str = ""):
+    """A3 page of construction details, dimensioned (mm): A) radial hub («raggiera»): the ribs clamped between two
+    plates, two bolts each (K2RIW, IK3GHY); B) ring under the ribs with an angle bracket; C) mesh on the rib: overlap
+    and ties, or a pressing strip screwed to the rib; D) strut ends flattened and bolted."""
+    plt = _plt()
+    from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle
+
+    sp = section_props(d.sec_kind, d.sec_b_mm, d.sec_h_mm, d.sec_t_mm)
+    h, b = sp["h"], d.sec_b_mm
+    tp = d.hub_t_mm
+    fig = plt.figure(figsize=(16.54, 11.69))
+    fig.text(0.04, 0.95, (title + " — " if title else "") + "DETTAGLI COSTRUTTIVI (misure in mm)", fontsize=15,
+             weight="bold")
+
+    def dimh(ax, x0, x1, y, text, fs=8):
+        ax.annotate("", (x0, y), (x1, y), arrowprops=dict(arrowstyle="<->", lw=0.6))
+        ax.text(0.5 * (x0 + x1), y, text, ha="center", va="bottom", fontsize=fs)
+
+    def dimv(ax, x, y0, y1, text, fs=8):
+        ax.annotate("", (x, y0), (x, y1), arrowprops=dict(arrowstyle="<->", lw=0.6))
+        ax.text(x, 0.5 * (y0 + y1), " " + text, ha="left", va="center", fontsize=fs)
+
+    # A) hub, top view of the whole raggiera
+    ax = fig.add_axes([0.03, 0.47, 0.3, 0.44])
+    Rh = d.hub_mm / 2
+    ax.add_patch(Circle((0, 0), Rh, fc="#d5d8dc", ec="k", lw=0.8))
+    ax.add_patch(Circle((0, 0), d.mast_mm / 2, fc="w", ec="k", lw=0.8))
+    for i in range(d.n_ribs):
+        a = 2 * math.pi * i / d.n_ribs
+        ca, sa = math.cos(a), math.sin(a)
+        x0, x1 = d.r_in, Rh * 1.35
+        pts = [(x0 * ca - b / 2 * -sa, x0 * sa - b / 2 * ca), (x1 * ca - b / 2 * -sa, x1 * sa - b / 2 * ca),
+               (x1 * ca + b / 2 * -sa, x1 * sa + b / 2 * ca), (x0 * ca + b / 2 * -sa, x0 * sa + b / 2 * ca)]
+        ax.add_patch(Polygon(pts, closed=True, fc="#e6b0aa", ec="#922b21", lw=0.4))
+        for pp in (d.r_in + 0.25 * d.clamp_mm, d.r_in + 0.75 * d.clamp_mm):
+            ax.add_patch(Circle((pp * ca, pp * sa), max(d.bolt_mm / 2, 2.5), fc="w", ec="k", lw=0.4))
+    dimh(ax, -Rh, Rh, -Rh * 1.25, f"piastre Ø {d.hub_mm:g}")
+    ax.text(0, -Rh * 1.45, f"foro palo Ø {d.mast_mm:g} — {d.n_ribs} costole ogni {360 / d.n_ribs:.2f}°", ha="center",
+            fontsize=8)
+    ax.set_aspect("equal"); ax.axis("off"); ax.set_xlim(-1.5 * Rh, 1.5 * Rh); ax.set_ylim(-1.6 * Rh, 1.45 * Rh)
+    ax.set_title("A) Mozzo a raggiera: vista dall'alto", fontsize=10)
+
+    # A') hub section along one rib (exploded)
+    ax = fig.add_axes([0.36, 0.5, 0.6, 0.4])
+    L0, L1 = d.r_in, Rh + 0.6 * d.clamp_mm
+    gap = 0.9 * h                                       # exploded distance
+    # upper plate, rib, lower plate
+    ax.add_patch(Rectangle((-Rh, h + gap), 2 * Rh, tp, fc="#d5d8dc", ec="k", lw=0.7))
+    ax.add_patch(Rectangle((-Rh, -tp - gap), 2 * Rh, tp, fc="#d5d8dc", ec="k", lw=0.7))
+    ax.add_patch(Rectangle((L0, 0), L1 - L0, h, fc="#e6b0aa", ec="#922b21", lw=0.7))
+    ax.add_patch(Rectangle((-L1, 0), L1 - L0, h, fc="#e6b0aa", ec="#922b21", lw=0.7))
+    ax.add_patch(Rectangle((-d.mast_mm / 2, -tp - gap - 0.8 * Rh), d.mast_mm, 0.8 * Rh + 2 * tp + 2 * gap + h + 0.4 * Rh,
+                           fc="none", ec="#34495e", lw=0.6, ls="--"))
+    for x in (d.r_in + 0.25 * d.clamp_mm, d.r_in + 0.75 * d.clamp_mm):
+        for sg in (1, -1):
+            xx = sg * x
+            ax.plot([xx, xx], [-tp - gap - 0.35 * h, h + gap + tp + 0.35 * h], color="k", lw=0.6, ls="-.")
+            ax.add_patch(Rectangle((xx - 0.9 * d.bolt_mm, h + gap + tp), 1.8 * d.bolt_mm, 0.25 * h, fc="#7f8c8d", ec="k", lw=0.4))
+            ax.add_patch(Rectangle((xx - 0.9 * d.bolt_mm, -tp - gap - 0.25 * h), 1.8 * d.bolt_mm, 0.25 * h, fc="#7f8c8d",
+                                   ec="k", lw=0.4))
+    dimh(ax, L0, L0 + d.clamp_mm, h + gap + tp + 0.55 * h, f"{d.clamp_mm:g} dentro il mozzo")
+    dimh(ax, L0 + 0.25 * d.clamp_mm, L0 + 0.75 * d.clamp_mm, -tp - gap - 0.6 * h,
+         f"M{d.bolt_mm - 0.5:g}, interasse {0.5 * d.clamp_mm:g}")
+    dimv(ax, L1 + 0.02 * Rh, 0, h, f"h {h:g}")
+    dimv(ax, Rh + 0.02 * Rh, h + gap, h + gap + tp, f"piastra {tp:g}")
+    dimh(ax, -Rh, Rh, -tp - gap - 1.1 * h, f"Ø {d.hub_mm:g}")
+    ax.text(0, h + gap + tp + 1.1 * h, "palo Ø %g" % d.mast_mm, ha="center", fontsize=8, color="#34495e")
+    ax.set_aspect("equal"); ax.axis("off")
+    ax.set_xlim(-L1 * 1.05, L1 * 1.25); ax.set_ylim(-tp - gap - 1.4 * h, h + gap + tp + 1.4 * h)
+    ax.set_title(f"A') Sezione lungo due costole opposte, esploso: piastra, costola ({section_name(d)}), piastra. "
+                 f"Forare le due piastre insieme.", fontsize=10)
+
+    # B) ring under the rib
+    ax = fig.add_axes([0.03, 0.06, 0.3, 0.36])
+    ax.add_patch(Rectangle((-b / 2, 0), b, h, fc="#e6b0aa", ec="#922b21", lw=0.8))
+    rd = max(h, 10.0)
+    ax.add_patch(Rectangle((-2.5 * b, -rd - 4), 5 * b, rd, fc="#d6eaf8", ec="#1f618d", lw=0.8))
+    ax.add_patch(Polygon([(b / 2, h * 0.9), (b / 2 + 3, h * 0.9), (b / 2 + 3, -rd - 4), (b / 2, -rd - 4)], closed=True,
+                         fc="#aab7b8", ec="k", lw=0.5))
+    ax.plot([b / 2 - 1, b / 2 + 8], [h * 0.5] * 2, color="k", lw=1.2)
+    ax.plot([b / 2 - 1, b / 2 + 8], [-rd / 2 - 4] * 2, color="k", lw=1.2)
+    ax.plot([-2.5 * b, 2.5 * b], [h + 1.5] * 2, color="#27ae60", lw=2)
+    ax.text(0, h + 4, "rete", ha="center", fontsize=8, color="#1e8449")
+    dimv(ax, -2.9 * b, -rd - 4, -4, f"anello {rd:g}")
+    ax.text(b / 2 + 10, h * 0.5, "M6", fontsize=7, va="center")
+    ax.text(b / 2 + 10, -rd / 2 - 4, "M6", fontsize=7, va="center")
+    ax.set_aspect("equal"); ax.axis("off"); ax.set_xlim(-3.6 * b, 3.6 * b); ax.set_ylim(-rd - 12, h + 12)
+    ax.set_title("B) Anello sotto le costole: squadretta 20×20×3 e due M6", fontsize=10)
+
+    # C) mesh on the rib
+    ax = fig.add_axes([0.36, 0.06, 0.3, 0.36])
+    m = d.gore_overlap_mm
+    ax.add_patch(Rectangle((-b / 2, 0), b, h, fc="#e6b0aa", ec="#922b21", lw=0.8))
+    ax.plot([-m - b / 2 - 40, b / 2 + m * 0.2], [h + 0.8] * 2, color="#27ae60", lw=1.6)
+    ax.plot([-b / 2 - m * 0.2, b / 2 + m + 40], [h + 2.0] * 2, color="#1e8449", lw=1.6)
+    ax.add_patch(Rectangle((-b / 2 - 2, h + 2.8), b + 4, 2.0, fc="#aab7b8", ec="k", lw=0.5))
+    ax.plot([0, 0], [h + 4.8, h * 0.4], color="k", lw=0.9)
+    dimh(ax, -b / 2 - m * 0.2, b / 2 + m * 0.2, h + 9, "sormonto sulla costola")
+    ax.text(0, -6, "piattina 15×2 avvitata ogni 10–15 cm (RF HAMDESIGN)\noppure legature in filo ogni 5–10 cm",
+            ha="center", va="top", fontsize=8)
+    ax.set_aspect("equal"); ax.axis("off"); ax.set_xlim(-b / 2 - 45, b / 2 + 45); ax.set_ylim(-20, h + 16)
+    ax.set_title("C) Rete sulla costola: i due spicchi si sovrappongono sopra la costola", fontsize=10)
+
+    # D) strut ends
+    ax = fig.add_axes([0.69, 0.06, 0.28, 0.36])
+    ax.add_patch(Rectangle((0, 0), 120, h, fc="#e6b0aa", ec="#922b21", lw=0.8))
+    ang = math.radians(35)
+    x0, y0 = 60, 0
+    ax.add_patch(Polygon([(x0 - 6, y0), (x0 + 6, y0), (x0 + 6 - 70 * math.sin(ang), y0 - 70 * math.cos(ang)),
+                          (x0 - 6 - 70 * math.sin(ang), y0 - 70 * math.cos(ang))], closed=True, fc="#d5d8dc", ec="k",
+                         lw=0.6))
+    ax.add_patch(Circle((x0, y0 - 6), 3.2, fc="w", ec="k", lw=0.5))
+    ax.text(x0 + 10, -8, "capo del puntone schiacciato,\nun M6 sotto la costola", fontsize=7.5, va="top")
+    ax.set_aspect("equal"); ax.axis("off"); ax.set_xlim(-10, 150); ax.set_ylim(-75, h + 15)
+    ax.set_title("D) Puntone sulla costola (e sul nodo dietro il mozzo)", fontsize=10)
+    return fig
+
+
 def drawing_pdf(d: RibDish, title: str | None = None) -> bytes:
-    """A3 landscape: 1) data and profile table; 2) rib with the stations; 3) top and side view (rings, struts, feed
-    legs); 4) mesh gore and hub plate; 5) bill of materials."""
+    """A3 landscape: 1) data and profile table; 2) template to draw full size; 3) front and side view (rings, struts,
+    feed legs, dimensions); 4) mesh gore and hub plate; 5) cutting plan of the mesh; 6) bill of materials."""
     plt = _plt()
     from matplotlib.backends.backend_pdf import PdfPages
     from matplotlib.patches import Circle, Polygon
@@ -718,6 +1230,13 @@ def drawing_pdf(d: RibDish, title: str | None = None) -> bytes:
             ax.text(st_["r"], st_["z"], f"  puntone {st_['L'] / 10:.1f} cm", fontsize=8, va="top")
         ax.text(-d.R / 2, (d.depth + d.F_mm) / 2, f"gamba {lg['L'] / 10:.1f} cm  ", fontsize=8, ha="right")
         ax.text(0, -d.strut_back_mm, f"  nodo {d.strut_back_mm / 10:.1f} cm dietro il vertice", fontsize=8, va="top")
+        yb = -d.strut_back_mm - 0.1 * d.R
+        ax.annotate("", (-d.R, yb), (d.R, yb), arrowprops=dict(arrowstyle="<->", lw=0.7))
+        ax.text(0, yb - 0.04 * d.R, f"D = {d.D_mm / 10:.1f} cm", ha="center", va="top", fontsize=9)
+        ax.annotate("", (1.06 * d.R, 0), (1.06 * d.R, d.depth), arrowprops=dict(arrowstyle="<->", lw=0.7))
+        ax.text(1.08 * d.R, d.depth / 2, f"profondità {d.depth / 10:.2f} cm", fontsize=9, va="center")
+        ax.annotate("", (-1.06 * d.R, 0), (-1.06 * d.R, d.F_mm), arrowprops=dict(arrowstyle="<->", lw=0.7))
+        ax.text(-1.08 * d.R, d.F_mm / 2, f"F = {d.F_mm / 10:.1f} cm", fontsize=9, va="center", ha="right")
         ax.set_aspect("equal"); ax.axis("off")
         ax.set_title("Vista laterale: puntoni dal nodo sull'asse a ogni costola intera, gambe del feed", fontsize=10)
         ax = fig.add_axes([0.5, 0.06, 0.47, 0.2]); ax.axis("off")
@@ -769,7 +1288,62 @@ def drawing_pdf(d: RibDish, title: str | None = None) -> bytes:
                  fontsize=9, va="top")
         _save(pdf, fig); plt.close(fig)
 
-        # ---- 5: BOM
+        # ---- details
+        fig = details_figure(d, title)
+        _save(pdf, fig); plt.close(fig)
+
+        # ---- 5: cutting plan of the mesh
+        cp = cutting_plan(d)
+        fig = plt.figure(figsize=A3)
+        fig.text(0.04, 0.95, f"{title} — PIANO DI TAGLIO DELLA RETE", fontsize=15, weight="bold")
+        fig.text(0.04, 0.92, f"Rotolo da {cp['roll_w'] / 10:g} cm: {cp['strips']} strisce da {cp['strip_len'] / 10:.1f} cm, "
+                              f"{cp['per_strip']} spicchi per striscia, {cp['roll_len'] / 1000:.2f} m di rete, scarto "
+                              f"{100 * cp['waste']:.0f} %."
+                 + (" Spicchi in due metà lungo la mezzeria (più larghi del rotolo), da cucire con un sormonto."
+                    if cp["halves"] else "") + " Il DXF 1:1 è nel pacchetto.", fontsize=9.5)
+        ax = fig.add_axes([0.04, 0.06, 0.92, 0.83])
+        W, sl = cp["roll_w"], cp["strip_len"]
+        for sidx in range(cp["strips"]):
+            ox = sidx * 1.08 * W
+            ax.add_patch(Polygon([(ox, 0), (ox + W, 0), (ox + W, sl), (ox, sl)], closed=True, fill=False, ec="0.6", lw=0.6))
+            ax.text(ox + W / 2, sl * 1.01, f"{sidx + 1}", ha="center", fontsize=8)
+            for k, o in enumerate(cp["outlines"]):
+                if o["strip"] == sidx:
+                    ax.add_patch(Polygon([(px + ox, py - sidx * sl) for px, py in o["pts"]], closed=True,
+                                         fc="#d5f5e3", ec="#1e8449", lw=0.6))
+        ax.set_aspect("equal"); ax.axis("off")
+        ax.set_xlim(-0.02 * W, cp["strips"] * 1.08 * W); ax.set_ylim(-0.03 * sl, 1.05 * sl)
+        _save(pdf, fig); plt.close(fig)
+
+        # ---- shopping list, weights, wind
+        fig = plt.figure(figsize=A3)
+        fig.text(0.04, 0.95, f"{title} — SPESA, PESI E VENTO", fontsize=15, weight="bold")
+        sl = shopping_list(d)
+        mech = rib_mechanics(d)
+        fig.text(0.04, 0.915, f"Peso della parabola ≈ {sl['total_kg']:.1f} kg (rete {sl['mesh_kg']:.1f} kg), senza feed e "
+                              f"palo. Costole {section_name(d)} in {d.material}: {mech['kg_m']:.3f} kg/m, freccia della "
+                              f"punta {mech['tip_mm']:.1f} mm (ammessa {mech['tol_mm']:.1f} mm).", fontsize=9.5)
+        ax = fig.add_axes([0.04, 0.47, 0.92, 0.42]); ax.axis("off")
+        rows = [[a, b, c_, f"{k:.2f}"] for a, b, c_, k in sl["rows"]]
+        tb = ax.table(cellText=rows, colLabels=["Voce", "Quantità", "Note", "kg"], loc="upper left",
+                      colWidths=[0.2, 0.15, 0.57, 0.08], bbox=[0, 1 - 0.075 * (len(rows) + 1), 1, 0.075 * (len(rows) + 1)])
+        tb.auto_set_font_size(False); tb.set_fontsize(8.5)
+        for (_, col), cl in tb.get_celld().items():
+            cl.set_text_props(ha="left")
+        top = 0.47 + 0.42 * (1 - 0.075 * (len(rows) + 1)) - 0.04          # wind table right under the list
+        ax = fig.add_axes([0.04, top - 0.22, 0.6, 0.22]); ax.axis("off")
+        wl = wind_load(d)
+        tb = ax.table(cellText=[[f"{w['v']}", f"{w['q']:.0f}", f"{w['F_mesh_N']:.0f}", f"{w['kgf']:.0f}",
+                                 f"{w['F_solid_N']:.0f}"] for w in wl],
+                      colLabels=["vento (km/h)", "pressione (Pa)", "forza sulla parabola a rete (N)", "kgf", "parabola piena (N)"],
+                      loc="upper left", bbox=[0, 0, 1, 1])
+        tb.auto_set_font_size(False); tb.set_fontsize(8.5)
+        import textwrap
+        fig.text(0.04, top - 0.26, "\n".join(textwrap.wrap(i18n.tr(DISCLAIMER.replace("⚠️ ", "ATTENZIONE: ")), 150)),
+                 fontsize=10, va="top", color="#922b21", weight="bold")
+        _save(pdf, fig); plt.close(fig)
+
+        # ---- 6: BOM
         fig = plt.figure(figsize=A3)
         fig.text(0.04, 0.95, f"{title} — DISTINTA MATERIALI", fontsize=15, weight="bold")
         ax = fig.add_axes([0.04, 0.35, 0.92, 0.55]); ax.axis("off")
@@ -872,8 +1446,9 @@ def readme_txt(d: RibDish) -> str:
     ] + (["rib_template_A4.pdf     the same 1:1 on A4 pages: print at 100 % (small dishes only)"] if d.D_mm <= A4_MAX_D else []) + [
         "gore_1to1.dxf           one mesh gore (cut N), mm",
         "hub_plate.dxf           hub plate (cut 2), mm",
+        "mesh_cutting_plan.dxf   gores laid out on the mesh roll 1:1, mm",
         "profile.csv             profile every 1 cm, as the spreadsheet (cm)",
-        "drawings.pdf            data, tables, rib, views, gore, hub, bill of materials",
+        "drawings.pdf            data, tables, template, views, gore, hub, cutting plan, bill of materials",
     ]) + "\n"
 
 
@@ -884,6 +1459,7 @@ def package_zip(d: RibDish) -> bytes:
         z.writestr("rib_1to1.dxf", rib_dxf(d))
         z.writestr("gore_1to1.dxf", gore_dxf(d))
         z.writestr("hub_plate.dxf", hub_dxf(d))
+        z.writestr("mesh_cutting_plan.dxf", cutting_dxf(d))
         z.writestr("profile.csv", profile_csv(d))
         z.writestr("drawings.pdf", drawing_pdf(d))
         if d.D_mm <= A4_MAX_D:

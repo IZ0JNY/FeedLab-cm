@@ -32,6 +32,9 @@ SOURCES = ("Fonti: profilo Y = X²/(4F) come il foglio di calcolo *Dish calculat
            "dalla geometria.")
 
 
+_STRUTS = {"una fila a 60 % del raggio": (0.6,), "due file (45 % e 85 %)": (0.45, 0.85), "nessun puntone": ()}
+
+
 def _rd(js: str) -> db.RibDish:
     d = json.loads(js)
     d["strut_fracs"] = tuple(d["strut_fracs"])
@@ -42,6 +45,22 @@ def _rd(js: str) -> db.RibDish:
 def _pdf(js: str) -> bytes:
     return db.drawing_pdf(_rd(js), title=i18n.tr(f"Parabola a rete Ø {_rd(js).D_mm / 10:.0f} cm, f/D "
                                                   f"{_rd(js).fD:.2f} — cm-FeedLab"))
+
+
+@st.cache_data(show_spinner=False, max_entries=20)
+def _details_png(js: str) -> bytes:
+    import io
+    fig = db.details_figure(_rd(js))
+    from matplotlib.text import Text
+    if i18n.get_lang() != "it":
+        for t in fig.findobj(Text):
+            if t.get_text():
+                t.set_text(i18n.tr(t.get_text()))
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=110, bbox_inches="tight")
+    import matplotlib.pyplot as plt
+    plt.close(fig)
+    return buf.getvalue()
 
 
 @st.cache_data(show_spinner=False, max_entries=20)
@@ -94,8 +113,9 @@ def _dish_inputs(S):
 
 
 IK3GHY = {"db_src": "altre misure", "db_D": 250.0, "db_fD": 0.45, "db_auto": False, "db_n": 24, "db_half": False,
-          "db_kind": "tubo o profilato curvato", "db_w": 10.0, "db_hub_2500": 25.0, "db_clamp": 60.0, "db_mast": 40.0,
-          "db_rings": 0}
+          "db_kind": "tubo o profilato curvato", "db_mat": "alluminio", "db_secauto": False, "db_sec": "tubo quadro",
+          "db_b": 10.0, "db_t": 1.0, "db_hub_2500": 25.0, "db_clamp": 60.0, "db_mast": 40.0, "db_rings": 0,
+          "db_struts": "nessun puntone", "db_mg": 1.5, "db_md": 0.25, "db_mm": "alluminio"}
 
 
 def _ik3ghy(S):
@@ -146,10 +166,30 @@ def render(S):
         hr = c[1].number_input("Altezza al bordo (mm)", 10.0, 300.0, 40.0, 5.0, key="db_hr")
         rib = dict(rib_kind="plate", rib_h_hub_mm=hh, rib_h_rim_mm=hr)
     else:
-        w = c[0].number_input("Sezione del tubo/profilato (mm)", 6.0, 100.0, 20.0, 1.0, key="db_w",
-                              help="altezza della sezione, dal lato della rete al dorso: la dima segue il dorso")
-        rib = dict(rib_kind="tube", rib_w_mm=w)
+        rib = dict(rib_kind="tube")
     step = c[3].selectbox("Passo della tabella", ["10 cm", "5 cm", "1 cm"], key="db_step")
+    c = st.columns(4)
+    mat = c[0].selectbox("Materiale", list(db.MATERIALS), key="db_mat")
+    sec = c[1].selectbox("Sezione delle costole", list(db.SECTIONS), key="db_sec",
+                         help="b = larghezza (o Ø), h = altezza dal lato della rete al dorso, t = spessore")
+    autos = c[2].checkbox("Misure proposte", True, key="db_secauto",
+                          help="il tubo quadro più piccolo la cui punta, col peso suo e della rete, si piega meno di "
+                               "λ/50 (al massimo 3 mm) con la parabola rivolta all'orizzonte")
+    rib.update(material=mat)
+    sub = st.columns(4)
+    if autos:
+        a, t = db.suggest_section(replace(base, material=mat, n_ribs=n, half_ribs=half, r_half_frac=rhf / 100,
+                                          strut_fracs=_STRUTS[S.get("db_struts", list(_STRUTS)[0])]))
+        rib.update(sec_kind="tubo quadro", sec_b_mm=a, sec_h_mm=a, sec_t_mm=t)
+        sub[0].metric("Sezione proposta", f"□ {a:g}×{a:g}×{t:g} mm")
+    else:
+        round_ = sec in ("tubo tondo", "tondo pieno")
+        b = sub[0].number_input("Ø (mm)" if round_ else "b larghezza (mm)", 3.0, 200.0, 20.0, 1.0, key="db_b")
+        h = b if sec in ("tubo quadro", "tubo tondo", "tondo pieno") else \
+            sub[1].number_input("h altezza (mm)", 3.0, 300.0, 30.0, 1.0, key="db_h")
+        t = 0.0 if sec in ("tondo pieno", "piatto pieno") else \
+            sub[2].number_input("t spessore (mm)", 0.5, 20.0, 2.0, 0.5, key="db_t")
+        rib.update(sec_kind=sec, sec_b_mm=b, sec_h_mm=h, sec_t_mm=t)
 
     st.subheader("Mozzo, anelli e telaio posteriore")
     c = st.columns(4)
@@ -160,16 +200,29 @@ def render(S):
     rings = c[2].number_input("Anelli intermedi", 0, 6, 1, 1, key="db_rings",
                               help="oltre a quello del bordo (e a quello da cui partono le mezze costole)")
     legs = c[2].radio("Gambe del feed", [3, 4], index=1, key="db_legs", horizontal=True)
-    rows = c[3].selectbox("Puntoni posteriori", ["una fila a 60 % del raggio", "due file (45 % e 85 %)", "nessun puntone"],
-                          key="db_struts")
-    fr = {"una fila a 60 % del raggio": (0.6,), "due file (45 % e 85 %)": (0.45, 0.85), "nessun puntone": ()}[rows]
+    rows = c[3].selectbox("Puntoni posteriori", list(_STRUTS), key="db_struts")
+    fr = _STRUTS[rows]
     node = c[3].number_input("Nodo dei puntoni dietro il vertice (cm)", 0.0, 500.0, round(0.25 * D / 10 / 2 * 1.0, 0),
                              5.0, key=f"db_node_{D:.0f}")
     over = c[1].number_input("Sormonto della rete per lato (cm)", 0.0, 20.0, 3.0, 0.5, key="db_over")
+    st.subheader("Rete")
+    dish = S.get("dish")
+    g0 = float(getattr(dish, "mesh_mm", None) or 6.0) if getattr(dish, "surface", "") == "mesh" else 6.0
+    d0 = float(getattr(dish, "wire_mm", None) or 0.6) if getattr(dish, "surface", "") == "mesh" else 0.6
+    c = st.columns(4)
+    mg = c[0].number_input("Maglia, passo (mm)", 0.5, 50.0, g0, 0.5, key="db_mg",
+                           help="da centro a centro del filo (rete quadrata o quadrata equivalente)")
+    md = c[1].number_input("Filo Ø (mm)", 0.1, 5.0, d0, 0.05, key="db_md")
+    mm_ = c[2].selectbox("Materiale della rete", list(db.MATERIALS), index=1, key="db_mm")
+    roll = c[3].number_input("Larghezza del rotolo di rete (cm)", 30.0, 400.0, 100.0, 5.0, key="db_roll")
+    split = c[3].selectbox("Spicchi", ["auto", "interi", "metà"], key="db_split",
+                           format_func=lambda v: {"auto": "interi o in due metà: quello che spreca meno",
+                                                  "interi": "interi", "metà": "in due metà (cucite)"}[v])
 
     d = replace(base, n_ribs=n, correct_ribs=corr, hub_mm=hub * 10, clamp_mm=clamp, mast_mm=mast, bolt_mm=bolt,
                 rings_inner=int(rings), feed_legs=int(legs), strut_fracs=fr, strut_back_mm=node * 10,
-                gore_overlap_mm=over * 10, step_mm={"10 cm": 100.0, "5 cm": 50.0, "1 cm": 10.0}[step], **rib)
+                gore_overlap_mm=over * 10, roll_w_mm=roll * 10, gore_split=split, mesh_g_mm=mg,
+                mesh_d_mm=md, mesh_mat=mm_, step_mm={"10 cm": 100.0, "5 cm": 50.0, "1 cm": 10.0}[step], **rib)
     if d.r_in >= d.R * 0.5:
         st.error("Il mozzo è troppo grande per questa parabola.")
         return
@@ -199,10 +252,12 @@ def render(S):
         st.warning(f"{d.n_ribs} costole non si dividono per {lg['n']} gambe: scegli un numero di costole multiplo di "
                    f"{lg['n']}, così le gambe partono da una costola.")
 
+    st.markdown("**Parabola in 3D** (trascina per ruotarla, rotella per lo zoom)")
+    st.plotly_chart(db.fig_3d(d), width="stretch", key="db_3d")
+    st.markdown("**Schema quotato**")
+    st.plotly_chart(db.fig_2d(d), width="stretch", key="db_2d")
     c = st.columns([1.15, 1])
     with c[0]:
-        st.plotly_chart(db.fig_3d(d), width="stretch", key="db_3d")
-    with c[1]:
         cur = _curve(json.dumps(asdict(replace(d, correct_ribs=False))))
         fig = go.Figure()
         fig.add_trace(go.Scatter(x=[q["n"] for q in cur], y=[q["loss_db"] for q in cur], mode="lines+markers",
@@ -217,9 +272,10 @@ def render(S):
                           yaxis_title="dB")
         fig.update_layout(height=430)
         st.plotly_chart(fig, width="stretch", key="db_loss")
-    st.markdown("**Distinta materiali**")
-    st.dataframe([{"Pezzo": a, "Quantità": b, "Dimensioni": cc} for a, b, cc in db.bill_of_materials(d)],
-                 hide_index=True, width="stretch")
+    with c[1]:
+        st.markdown("**Distinta materiali**")
+        st.dataframe([{"Pezzo": a, "Quantità": b, "Dimensioni": cc} for a, b, cc in db.bill_of_materials(d)],
+                     hide_index=True, width="stretch", height=430)
 
     st.subheader("Profilo delle costole")
     st.caption(f"Y = X² / (4 · {d.F_rib / 10:.2f} cm). «Lungo la costola» è la distanza da segnare sul tubo dritto, "
@@ -273,6 +329,54 @@ def render(S):
                          yaxis=dict(scaleanchor="x", title="mm"), xaxis=dict(title="mm"))
         st.plotly_chart(gf, width="stretch", key="db_gore")
 
+    st.subheader("Dettagli costruttivi")
+    st.caption("Mozzo a raggiera: le costole si serrano tra due piastre con due bulloni ciascuna (K2RIW, IK3GHY); "
+               "anelli sotto le costole con una squadretta; rete sovrapposta sopra la costola e fermata da una piattina "
+               "o da legature; puntoni con i capi schiacciati e un bullone.")
+    st.image(_details_png(json.dumps(asdict(d))), width="stretch")
+
+    st.subheader("Spesa, pesi e vento")
+    sl = db.shopping_list(d)
+    mech = db.rib_mechanics(d)
+    m = st.columns(5)
+    m[0].metric("Peso della parabola", f"{sl['total_kg']:.1f} kg", help="costole, anelli, puntoni, gambe, mozzo, rete e "
+                                                                        "viteria; senza feed e senza palo")
+    m[1].metric("Peso della rete", f"{sl['mesh_kg']:.1f} kg")
+    m[2].metric("Rete netta / da comprare", f"{sl['mesh_net_m2']:.1f} / {sl['mesh_buy_m2']:.1f} m²")
+    m[3].metric("Barre (6 m)", f"{sl['bars']}", help=f"{sl['metres']:.1f} m di {db.section_name(d)}")
+    m[4].metric("Freccia della punta di una costola", f"{mech['tip_mm']:.1f} mm",
+                help=f"peso proprio + rete, parabola rivolta all'orizzonte; ammessa {mech['tol_mm']:.1f} mm (λ/50, "
+                     f"al massimo 3 mm). Stima, senza vento.")
+    if not mech["ok"]:
+        st.warning(f"La punta delle costole si piega {mech['tip_mm']:.1f} mm, più di {mech['tol_mm']:.1f} mm: usa una "
+                   f"sezione più robusta o aggiungi una fila di puntoni.")
+    st.dataframe([{"Voce": a, "Quantità": b, "Note": c_, "kg": round(k, 2)} for a, b, c_, k in sl["rows"]],
+                 hide_index=True, width="stretch")
+    st.markdown("**Vento (stima)**")
+    phi = db.mesh_solidity(d)
+    st.dataframe([{"vento (km/h)": w["v"], "pressione (Pa)": round(w["q"]),
+                   "forza sulla parabola a rete (N)": round(w["F_mesh_N"]), "(kgf)": round(w["kgf"]),
+                   "parabola piena, per confronto (N)": round(w["F_solid_N"])} for w in db.wind_load(d)],
+                 hide_index=True, width="stretch")
+    st.caption(f"Rete con il {100 * phi:.0f} % di superficie piena (maglia {d.mesh_g_mm:g} mm, filo {d.mesh_d_mm:g} mm), "
+               f"più costole e puntoni. Parabola di fronte al vento, coefficiente 1,4 per la parabola piena.")
+    st.error(db.DISCLAIMER)
+
+    st.subheader("Piano di taglio della rete")
+    cp = db.cutting_plan(d)
+    m = st.columns(4)
+    m[0].metric("Spicchi da tagliare", f"{cp['pieces']}" + (" mezzi" if cp["halves"] else ""))
+    m[1].metric("Spicchi per striscia", f"{cp['per_strip']}")
+    m[2].metric("Rete da comprare", f"{cp['roll_len'] / 1000:.1f} m × {cp['roll_w'] / 10:g} cm")
+    m[3].metric("Scarto", f"{100 * cp['waste']:.0f} %")
+    st.caption(f"Il rotolo si taglia in {cp['strips']} strisce lunghe {cp['strip_len'] / 10:.1f} cm (uno spicchio); "
+               f"in ogni striscia gli spicchi si affiancano uno in su e uno in giù, così la parte larga sta accanto a "
+               f"quella stretta."
+               + (" Lo spicchio, con i sormonti, è più largo del rotolo: si taglia in due metà lungo la mezzeria e "
+                  "si cuciono sovrapponendole di un sormonto." if cp["halves"] else "")
+               + " Con un rotolo più largo lo scarto cala.")
+    st.plotly_chart(db.fig_cutting(d), width="stretch", key="db_cut")
+
     st.subheader("File per costruirla")
     js = json.dumps(asdict(d))
     name = f"parabola_rete_{d.D_mm / 10:.0f}cm_fD{d.fD:.2f}_{d.n_ribs}costole".replace(".", "")
@@ -283,7 +387,10 @@ def render(S):
                          mime="application/dxf", key="db_dl_gore")
     c[2].download_button("⚙️ Piastra del mozzo DXF", db.hub_dxf(d), file_name=f"{name}_mozzo.dxf",
                          mime="application/dxf", key="db_dl_hub")
-    c[3].download_button("📊 Profilo ogni cm (CSV)", db.profile_csv(d), file_name=f"{name}_profilo.csv",
+    c[3].download_button("✂️ Piano di taglio della rete DXF", db.cutting_dxf(d), file_name=f"{name}_taglio_rete.dxf",
+                         mime="application/dxf", key="db_dl_cut")
+    c = st.columns(4)
+    c[0].download_button("📊 Profilo ogni cm (CSV)", db.profile_csv(d), file_name=f"{name}_profilo.csv",
                          mime="text/csv", key="db_dl_csv")
     if st.button("📄 Prepara disegni PDF e pacchetto", key="db_pdf_go",
                  help="con la dima 1:1 su fogli A4 per le parabole fino a 150 cm"):

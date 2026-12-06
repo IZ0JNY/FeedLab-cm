@@ -1,17 +1,15 @@
-## cm-FeedLab 0.6.1 beta per Windows e Linux / for Windows and Linux
+## cm-FeedLab 0.6 beta per Windows e Linux / for Windows and Linux
 
 **Versione di prova per i beta tester / Test version for beta testers.** Segnalate i problemi con il pulsante «Segnala un problema» / Please report problems with the «Report a problem» button.
 
-**Installazione / Installation:** Windows: `cm-FeedLab-Setup-0.6.1.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-0.6.1-portable.zip` (cartella / folder `cm-FeedLab`, avvio / start `cm-FeedLab.bat`). Linux: `cm-FeedLab-0.6.1-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
+**Installazione / Installation:** Windows: `cm-FeedLab-Setup-0.6.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-0.6-portable.zip` (cartella / folder `cm-FeedLab`, avvio / start `cm-FeedLab.bat`). Linux: `cm-FeedLab-0.6-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
 
 ![cm-FeedLab: feed 23 e 13 cm](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_23_13cm.jpg)
 
 ![cm-FeedLab: feed 10 GHz](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_10GHz.jpg)
 
 ### 🇮🇹 Novità
-- **🕸️ Costruisci la parabola** (scheda nuova): parabola a rete a primo fuoco su costole radiali. Profilo delle costole Y = X²/(4F), errore della rete tesa tra le costole e numero di costole consigliato per la banda, mezze costole, anelli, mozzo, puntoni del telaio, gambe del feed, spicchi di rete, cordino perimetrale e distinta. **Disegno quotato per tracciare la dima a grandezza reale** (anche per parabole di 5 m), DXF di costola, spicchio e mozzo, PDF, CSV; dima 1:1 su fogli A4 fino a 150 cm. Esempio della parabola pieghevole di IK3GHY (DUBUS 2/2026).
-
-Dalla 0.6 / From 0.6:
+- **🕸️ Costruisci la parabola** (scheda nuova): parabola a rete a primo fuoco su costole radiali, con 3D ruotabile e schema quotato. Profilo delle costole Y = X²/(4F), errore della rete tesa tra le costole e numero di costole consigliato per la banda, mezze costole, anelli, mozzo, puntoni del telaio, gambe del feed, cordino perimetrale e distinta. **Disegno quotato per tracciare la dima a grandezza reale** (anche per parabole di 5 m), **piano di taglio della rete** (spicchi sul rotolo, metri di rete e scarto), DXF di costola, spicchio, mozzo e piano di taglio, PDF, CSV; dima 1:1 su fogli A4 fino a 150 cm. Esempio della parabola pieghevole di IK3GHY (DUBUS 2/2026).
 - **Feed septum nella lista dei feed** (23, 13 e 9 cm): OK1DFC, W1GHZ e OM6AA sono nel «Tipo di feed» e nella procedura guidata (polarizzazione circolare). Scegliendone uno si apre la scheda **🌀 Feed septum** e le schede dei feed a simmetria circolare restano bloccate; la frequenza resta bloccata per il progetto.
 - **Simulazione & S11 e Lobo 3D** mostrano per il septum i risultati openEMS a 100 celle/λ (S11, isolamento, rapporto assiale, diagrammi RHCP/LHCP, efficienza della parabola): la simulazione rapida non modella il septum.
 - **Scheda septum**: spiegazione di come lavora FeedLab sui feed non circolari e **tempo stimato della simulazione openEMS** in base a processore e RAM del PC; **3D completo del feed** (sezione a quarto, setto, connettori, viti e dadi, vista esplosa).
@@ -56,9 +54,7 @@ Dalla 0.3.1 / From 0.3.1:
 - **Misure vs simulazione**: S11, diagramma di radiazione, Sole e cielo freddo (flusso RSTN 1415, 2695 e 4995 MHz) e guida alla taratura di feed e choke.
 
 ### 🇬🇧 What's new
-- **🕸️ Build the dish** (new tab): prime focus mesh reflector on radial ribs. Rib profile Y = X²/(4F), error of the mesh stretched between the ribs and suggested number of ribs for the band, half ribs, rings, hub, frame struts, feed legs, mesh gores, perimeter cord and bill of materials. **Dimensioned drawing to draw the template full size** (also for 5 m reflectors), DXF of rib, gore and hub, PDF, CSV; 1:1 template on A4 sheets up to 150 cm. Example of IK3GHY's foldable reflector (DUBUS 2/2026).
-
-From 0.6:
+- **🕸️ Build the dish** (new tab): prime focus mesh reflector on radial ribs, with a rotatable 3D view and a dimensioned sketch. Rib profile Y = X²/(4F), error of the mesh stretched between the ribs and suggested number of ribs for the band, half ribs, rings, hub, frame struts, feed legs, perimeter cord and bill of materials. **Dimensioned drawing to draw the template full size** (also for 5 m reflectors), **mesh cutting plan** (gores on the roll, metres of mesh and waste), DXF of rib, gore, hub and cutting plan, PDF, CSV; 1:1 template on A4 sheets up to 150 cm. Example of IK3GHY's foldable reflector (DUBUS 2/2026).
 - **Septum feeds in the feed list** (23, 13 and 9 cm): OK1DFC, W1GHZ and OM6AA are in «Feed type» and in the guided procedure (circular polarisation). Choosing one opens the **🌀 Septum feed** tab and the tabs of the rotationally symmetric feeds stay locked; the frequency stays locked for the project.
 - **Simulation & S11 and 3D pattern** show the septum's openEMS results at 100 cells/λ (S11, isolation, axial ratio, RHCP/LHCP patterns, dish efficiency): the fast simulation does not model the septum.
 - **Septum tab**: how FeedLab handles non-circular feeds and the **estimated openEMS run time** from this PC's processor and RAM; **complete 3D of the feed** (quarter cut, septum, connectors, screws and nuts, exploded view).

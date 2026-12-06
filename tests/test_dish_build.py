@@ -57,7 +57,7 @@ def test_suggested_ribs_grow_with_frequency():
 
 
 def test_template_table_and_frame():
-    d = db.RibDish(D_mm=5000, F_mm=2500, rib_w_mm=25)
+    d = db.RibDish(D_mm=5000, F_mm=2500, sec_b_mm=25, sec_h_mm=25)
     t = db.template_table(d)
     assert t["step"] == 100 and t["rows"][-1]["x"] == pytest.approx(2500)
     assert all(q["back"] is None or 0 < q["back"] < q["front"] for q in t["rows"])
@@ -76,7 +76,38 @@ def test_files():
     assert db.hub_dxf(d).count("CIRCLE") == 2 + 2 * 12
     z = zipfile.ZipFile(io.BytesIO(db.package_zip(d)))
     assert {"README.txt", "rib_1to1.dxf", "gore_1to1.dxf", "hub_plate.dxf", "profile.csv", "drawings.pdf",
-            "rib_template_A4.pdf"} == set(z.namelist())
+            "rib_template_A4.pdf", "mesh_cutting_plan.dxf"} == set(z.namelist())
     assert z.read("drawings.pdf")[:4] == b"%PDF"
     big = zipfile.ZipFile(io.BytesIO(db.package_zip(db.RibDish(D_mm=5000, F_mm=2500))))
     assert "rib_template_A4.pdf" not in big.namelist()           # 5 m: the template is drawn from the table
+
+
+def test_sections_and_mechanics():
+    # square tube 20x20x2: A = 20² - 16² = 144 mm², I = (20⁴ - 16⁴)/12
+    p = db.section_props("tubo quadro", 20, 20, 2)
+    assert p["A"] == pytest.approx(144) and p["I"] == pytest.approx((20 ** 4 - 16 ** 4) / 12)
+    p = db.section_props("tondo pieno", 10, 10, 0)
+    assert p["A"] == pytest.approx(math.pi * 25) and p["I"] == pytest.approx(math.pi * 10 ** 4 / 64)
+    d = db.RibDish(D_mm=2500, F_mm=1125, n_ribs=24, f_ghz=1.296)
+    a, t = db.suggest_section(d)
+    m = db.rib_mechanics(replace(d, sec_b_mm=a, sec_h_mm=a, sec_t_mm=t))
+    assert m["ok"] and m["tip_mm"] <= m["tol_mm"]
+    # a bigger tube bends less
+    assert db.rib_mechanics(replace(d, sec_b_mm=40, sec_h_mm=40, sec_t_mm=2))["tip_mm"] < \
+        db.rib_mechanics(replace(d, sec_b_mm=15, sec_h_mm=15, sec_t_mm=1.5))["tip_mm"]
+
+
+def test_mesh_wind_and_cutting():
+    d = db.RibDish(D_mm=3000, F_mm=1200, n_ribs=24, f_ghz=1.296, mesh_g_mm=6, mesh_d_mm=0.6)
+    assert db.mesh_solidity(d) == pytest.approx(1 - (5.4 / 6) ** 2)
+    w = db.wind_load(d)
+    assert [x["v"] for x in w] == list(db.WIND_KMH)
+    assert all(0 < x["F_mesh_N"] < x["F_solid_N"] for x in w)
+    assert w[-1]["q"] == pytest.approx(0.5 * 1.25 * (150 / 3.6) ** 2)
+    cp = db.cutting_plan(d)
+    A = db.mesh_area(d)
+    assert cp["roll_len"] * cp["roll_w"] > A and 0 <= cp["waste"] < 1
+    assert cp["pieces"] == (2 * d.n_ribs if cp["halves"] else d.n_ribs)
+    sl = db.shopping_list(d)
+    assert sl["total_kg"] > sl["mesh_kg"] > 0 and sl["mesh_buy_m2"] >= sl["mesh_net_m2"]
+    assert db.cutting_dxf(d).rstrip().endswith("EOF")
