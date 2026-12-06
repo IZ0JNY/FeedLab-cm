@@ -55,6 +55,7 @@ Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AG
 | **0.2.1** (5/12/2026) | connettore **«Altra»** con lettura del datasheet (PDF o immagine) e disegno quotato N/SMA, 3D del connettore montato con vista esplosa; appoggio della flangia (a mano, adattatore a sella, zona spianata); **quattro tipi di rete** con un piccolo 3D quotato; **stima del prezzo** e **officine online** con pacchetto STEP + DXF + CSV; misure delle parabole **in cm**; **elevazione di lavoro unica**, 3D di parabola e feed inclinato e script openEMS/CST generati per quell'elevazione; bibliografia per 23–6 cm |
 | **0.3.0 / 0.3.1** | scheda **🌀 Feed septum** (OK1DFC, W1GHZ, OM6AA) con due connettori per RHCP e LHCP, disegni del setto, simulazione openEMS a 2 porte; esempio OK1DFC + parabola 1,9 m per Bill KB2SA |
 | **0.4** (5/12/2026) | nuovo nome **cm-FeedLab**, installer e cartelle nuove; banda dei **3 cm (10368 MHz)** dove il programma è **mm-FeedLab 1.1.0 intero** (guida WR-90 o WR-75, piastrina λ/4, montaggio, CNC, costi, niente N né SMA); **frequenza del progetto bloccata** dopo la scelta del feed; icona SMA per la scheda Ingresso coassiale |
+| **0.5** (6/12/2026) | scheda **⑦ Modello STEP (CST)** nel Full-wave openEMS: lo STEP di feed e parabola fatto in CST simulato così com'è (esempio: KB2SA 1,9 m di Bill KB2SA); zip portable con cartella **cm-FeedLab** e **cm-FeedLab.bat** |
 
 ### 1.5 I 3 cm: mm-FeedLab 1.1.0 dentro cm-FeedLab
 
