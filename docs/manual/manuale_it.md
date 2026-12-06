@@ -182,7 +182,7 @@ Note dei progettisti, riportate anche in 📐 Progetto feed:
 1. Apri la pagina **Releases** del repository GitHub **IZ0JNY/FeedLab-cm** e scarica l'ultima versione.
 2. Scegli uno dei due pacchetti:
    - **Installer** `cm-FeedLab-Setup-{VERSION}.exe`: non servono diritti di amministratore; cm-FeedLab compare nel menu Start, nella sua finestra o nel browser. La lingua si sceglie durante l'installazione.
-   - **Portable** `cm-FeedLab-{VERSION}-portable.zip`: estrai la cartella dove vuoi e fai doppio clic su `FeedLab.bat` (oppure `FeedLab (browser).bat`). Non installa nulla.
+   - **Portable** `cm-FeedLab-{VERSION}-portable.zip`: estrai la cartella dove vuoi e fai doppio clic su `cm-FeedLab.bat` (oppure `cm-FeedLab (browser).bat`). Non installa nulla.
 3. Facoltativo: controlla il file scaricato con `SHA256SUMS.txt`, pubblicato con la release.
 
 **Avviso SmartScreen.** Finché l'installer non è firmato, Windows può dire «Windows ha protetto il PC»: premi **Ulteriori informazioni → Esegui comunque**.

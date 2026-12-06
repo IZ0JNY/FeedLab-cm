@@ -47,7 +47,7 @@ cm-FeedLab è il frutto di centinaia di ore di progettazione e sviluppo. Se lo u
 
 ## cm-FeedLab per Windows
 
-Scarica **`cm-FeedLab-Setup-<versione>.exe`** dalla pagina [Releases](https://github.com/IZ0JNY/FeedLab-cm/releases) e avvialo: si installa per l'utente corrente in `%LOCALAPPDATA%\Programs\cm-FeedLab` (accanto a cm-FeedLab, senza toccarlo), senza diritti di amministratore, con icona nel menu Start (e sul desktop, se vuoi). C'è anche lo zip *portable*: estrai e avvia `FeedLab.bat`.
+Scarica **`cm-FeedLab-Setup-<versione>.exe`** dalla pagina [Releases](https://github.com/IZ0JNY/FeedLab-cm/releases) e avvialo: si installa per l'utente corrente in `%LOCALAPPDATA%\Programs\cm-FeedLab` (accanto a cm-FeedLab, senza toccarlo), senza diritti di amministratore, con icona nel menu Start (e sul desktop, se vuoi). C'è anche lo zip *portable*: estrai e avvia `cm-FeedLab.bat`.
 
 - **Bilingue**: italiano e inglese, sia nell'installer sia nell'app (selettore nella barra laterale; la lingua scelta nell'installazione è quella iniziale). Disegni PDF e report seguono la lingua scelta.
 - Tutte le schede di cm-FeedLab in una **finestra propria** (Microsoft Edge WebView2); funziona senza internet. Se WebView2 manca, si apre nel browser.
