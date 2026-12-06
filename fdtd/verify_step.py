@@ -6,7 +6,7 @@
 
 The JSON is the geometry that openems_step.import_step made from the STEP (made in the cloud session, where gmsh
 is installed; the runner only needs openEMS). Results: fdtd/results/step_<name>_p<port>.json (numbers) and
-step_<name>_p<port>_results.json (the whole results.json, to open in FeedLab LSC, tab «Full-wave openEMS»).
+step_<name>_p<port>_results.json (the whole results.json, to open in cm-FeedLab, tab «Full-wave openEMS»).
 """
 from __future__ import annotations
 

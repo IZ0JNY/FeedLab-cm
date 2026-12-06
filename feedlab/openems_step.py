@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
-"""FeedLab LSC: a STEP model (feed + prime-focus dish, e.g. exported from CST) turned into an openEMS model as it is.
+"""cm-FeedLab: a STEP model (feed + prime-focus dish, e.g. exported from CST) turned into an openEMS model as it is.
 
 Asked by Bill KB2SA (5/12/2026): simulate his exact CST model (KB2SA_1p9m.stp) instead of FeedLab's own drawing.
 The STEP solids are read with CadQuery (OpenCASCADE, already used by FeedLab for its STEP files) and each one becomes CSXCAD primitives, with no change of shape:
@@ -529,7 +529,7 @@ def template() -> str:
     a = _TEMPLATE.index("def build(sim_path):")
     b = _TEMPLATE.index("def preview():")
     head = _TEMPLATE[:a].replace('"""FeedLab - openEMS full-wave "deep analysis" of a dish feed. Auto-generated.',
-                                 '"""FeedLab LSC - openEMS model imported from a STEP file (feed + dish, coaxial '
+                                 '"""cm-FeedLab - openEMS model imported from a STEP file (feed + dish, coaxial '
                                  'ports). Auto-generated.')
     return head + _BUILD + "\n\n" + _TEMPLATE[b:]
 
@@ -758,10 +758,10 @@ for k in range(1, @@N@@ + 1):
     d = "porta%d" % k
     print("==", d, flush=True)
     subprocess.run([sys.executable, "-u", "@@NAME@@"], cwd=os.path.join(here, d), check=True)
-print("done: porta*/results.json -> FeedLab LSC, tab Full-wave openEMS, Risultati", flush=True)
+print("done: porta*/results.json -> cm-FeedLab, tab Full-wave openEMS, Risultati", flush=True)
 '''
 
-_README = """FeedLab LSC - modello STEP {src} importato in openEMS, {f:.1f} MHz
+_README = """cm-FeedLab - modello STEP {src} importato in openEMS, {f:.1f} MHz
 Mesh: {cells} celle/lambda nel feed, {air} in aria. Porte coassiali: {n} (una simulazione per porta).
 
 Solidi dello STEP e come sono nel modello:
@@ -769,7 +769,7 @@ Solidi dello STEP e come sono nel modello:
 
 Avvio:      python -u run_both.py        (oppure python -u sim_step.py in ogni cartella)
 Anteprima:  python sim_step.py --preview   (modello in AppCSXCAD, senza simulare)
-Risultati:  results.json in ogni cartella: caricali in FeedLab LSC, scheda «Full-wave openEMS», «Risultati»
+Risultati:  results.json in ogni cartella: caricali in cm-FeedLab, scheda «Full-wave openEMS», «Risultati»
             (guadagno, S11, S12, rapporto assiale, G/T vs elevazione con ANTC).
 Serve openEMS >= 0.0.36 con i binding Python (numpy, h5py).
 """
