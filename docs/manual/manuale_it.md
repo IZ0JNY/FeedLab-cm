@@ -502,7 +502,7 @@ Simulazione rapida del feed (mode matching), per i feed lisci. Per i feed con an
 
 ![Simulazione rapida: comandi e S11 del W2IMU a 2320 MHz]({IMG}/s54_sim.jpg)
 
-In testa alla scheda: un breve riquadro che ricorda di verificare il progetto finale con openEMS e il **📖 Glossario: cosa vogliono dire i termini di questa pagina** (S11, modi, taper, spillover, centro di fase, HPBW e gli altri), con le figure accanto alle voci.
+In testa alla scheda: un breve riquadro che ricorda di verificare il progetto finale con openEMS e il **📖 Glossario: cosa vogliono dire i termini di questa pagina** (S11, modi, taper, spillover, centro di fase, HPBW e gli altri), con le figure accanto alle voci, e in fondo i termini del **feed septum** e della **parabola a rete** (costole, spicchi, dima…). Lo stesso glossario è il capitolo 21 di questo manuale.
 
 ### 8.1 Comandi
 
@@ -1202,3 +1202,7 @@ Con **Altra frequenza…** e per esempio **8400 MHz** tutto funziona come sulle 
 **Come segnalo un problema?** **🩺 Info diagnostica** → copia il testo → **🐞 Segnala un problema**.
 
 cm-FeedLab è software libero (GNU GPL v3): github.com/IZ0JNY/FeedLab-cm.
+
+## 21. Glossario
+
+{GLOSSARY}

@@ -79,6 +79,7 @@ if _bst["expiry"]:                                 # 30-day test builds only (of
                         unsafe_allow_html=True)
 
         _beta_popup()
+from feedlab import glossary_cm as _glossary_cm  # noqa: E402  septum and mesh dish terms
 from feedlab_core import glossary as _glossary, openems_why as _openems_why, updates as _updates  # noqa: E402
 _updates.startup_notice(_st, i18n.get_lang())     # new version of cm-FeedLab or of mm-FeedLab: once per launch
 WORK = Path(tempfile.gettempdir()) / "feedlab_work"
@@ -944,15 +945,9 @@ with st.sidebar:
         S["overrides_f"] = S.f_ghz
     if S.f_ghz:
         st.metric("λ", f"{wavelength_mm(S.f_ghz) / 10:.0f} cm")
-    if S.dish:
-        d = S.dish
-        st.markdown(f"**Parabola:** {'offset' if d.kind == 'offset' else i18n.tr('primo fuoco')} · D {d.D_mm / 10:.0f} cm · "
-                    f"f/D{' eq.' if d.kind == 'offset' else ''} {d.fD:.3f} · apertura {d.opening_deg:.1f}°")
-    if S.feed_kind:
-        st.markdown(f"**Feed:** {geometry.FEED_TYPES[S.feed_kind]}")
-    elif S.get("sep_choice"):
-        from feedlab import septum as _sep_sb
-        st.markdown(f"**Feed:** 🌀 {i18n.tr(_sep_sb.SEPTUM_TYPES[S['sep_choice']])}")
+    # dish and feed lines: filled at the END of the run (_sidebar_dish_feed), after the wizard has set the dish and
+    # the feed of this run; drawn here they showed the old dish on the first run after a band change
+    _sb_dish_feed = st.empty()
     if S.get("proj_loaded"):                         # where the dimensions come from, always visible
         st.info(_T("📂 Quote dal progetto aperto ({name}, {f:g} GHz). Cambiando banda il feed viene riprogettato "
                    "per la nuova frequenza.", name=S["proj_loaded"]["name"], f=S["proj_loaded"]["f"]))
@@ -1743,7 +1738,7 @@ with tabs[3], contextlib.suppress(_Skip):
     if S.get("sep_choice") and S.f_ghz:      # the fast solver does not model the septum: openEMS reference
         from feedlab import app_septum as _aps
         st.header('Simulazione rapida: S11, contenuto modale, lobo, efficienza')
-        _glossary.render(st, lang=i18n.get_lang())          # what the terms on this page mean (FeedLab-core)
+        _glossary.render(st, lang=i18n.get_lang(), extra=_glossary_cm.GROUPS)   # terms of this page (FeedLab-core + cm)
         st.info(i18n.tr("La simulazione rapida di cm-FeedLab vale solo per i feed a simmetria circolare e non modella il "
                         "septum. Qui ci sono i risultati openEMS a 100 celle/λ del feed septum scelto."))
         _aps.reference_section(S, S["sep_choice"], key="sep_ref_sim", lobe_only=False)
@@ -1752,7 +1747,7 @@ with tabs[3], contextlib.suppress(_Skip):
     _need("t2")
     st.header("Simulazione rapida: S11, contenuto modale, lobo, efficienza")
     _openems_why.render_short(st, lang=i18n.get_lang())   # fast model: check the final design with openEMS
-    _glossary.render(st, lang=i18n.get_lang())          # what the terms on this page mean (FeedLab-core)
+    _glossary.render(st, lang=i18n.get_lang(), extra=_glossary_cm.GROUPS)   # terms of this page (FeedLab-core + cm)
     geo = current_geometry()
     is_rect = isinstance(geo, geometry.RectHornGeometry)
     if not is_rect and geo.kind not in geometry.MODEMATCH_OK:
@@ -3425,6 +3420,26 @@ with tabs[12]:
 with tabs[-1]:
     from feedlab import credits as _credits
     _credits.render(st)
+
+
+def _sidebar_dish_feed(ph) -> None:
+    """«Parabola: …» and «Feed: …» in the sidebar, with the values of this run."""
+    lines = []
+    if S.dish:
+        d = S.dish
+        lines.append(f"**{i18n.tr('Parabola:')}** {'offset' if d.kind == 'offset' else i18n.tr('primo fuoco')} · "
+                     f"D {d.D_mm / 10:.0f} cm · f/D{' eq.' if d.kind == 'offset' else ''} {d.fD:.3f} · "
+                     f"{i18n.tr('apertura')} {d.opening_deg:.1f}°")
+    if S.feed_kind:
+        lines.append(f"**Feed:** {geometry.FEED_TYPES[S.feed_kind]}")
+    elif S.get("sep_choice"):
+        from feedlab import septum as _sep_sb
+        lines.append(f"**Feed:** 🌀 {i18n.tr(_sep_sb.SEPTUM_TYPES[S['sep_choice']])}")
+    if lines:
+        ph.markdown("\n\n".join(lines))
+
+
+_sidebar_dish_feed(_sb_dish_feed)
 
 # the mounting and plate tabs run after the 3D model and drawing tabs: when they changed the drilling, the page runs
 # once more so that those tabs show the holes just chosen (check 1.0.4: «Base del feed senza fori» and a 3D model

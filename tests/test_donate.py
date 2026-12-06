@@ -12,6 +12,14 @@ _spec.loader.exec_module(rn)
 ACC = "sponsor@example.com"
 
 
+def test_box_is_the_core_one():
+    from feedlab_core import donate as core
+    assert donate.TIERS is core.TIERS and donate.PAYPAL_ME == core.PAYPAL_ME
+    assert donate.TEXT_IT.startswith("cm-FeedLab è il frutto") and donate.TITLE_EN == "Support cm-FeedLab"
+    assert rn.donate.__file__.endswith(str(Path("core", "feedlab_core", "donate.py")))
+    assert "Sostieni cm-FeedLab / Support cm-FeedLab" in rn.with_donate("# Note", ACC)
+
+
 def test_tiers():
     assert [(it, en, a) for it, en, _c, a in donate.TIERS] == [
         ("Alluminio", "Aluminium", 5), ("Ottone", "Brass", 10), ("Rame", "Copper", 20),

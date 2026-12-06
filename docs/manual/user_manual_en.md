@@ -502,7 +502,7 @@ Fast simulation of the feed (mode matching), for smooth feeds. For feeds with ri
 
 ![Fast simulation: controls and S11 of the W2IMU at 2320 MHz]({IMG}/s54_sim.jpg)
 
-At the top of the tab: a short box reminding you to check the final design with openEMS and the **📖 Glossary: what the terms on this page mean** (S11, modes, taper, spillover, phase centre, HPBW and the others), with figures next to the entries.
+At the top of the tab: a short box reminding you to check the final design with openEMS and the **📖 Glossary: what the terms on this page mean** (S11, modes, taper, spillover, phase centre, HPBW and the others), with figures next to the entries, and at the end the terms of the **septum feed** and of the **mesh dish** (ribs, gores, template…). The same glossary is chapter 21 of this manual.
 
 ### 8.1 Controls
 
@@ -1200,3 +1200,7 @@ With **Other frequency…** and for example **8400 MHz** everything works as on 
 **How do I report a problem?** **🩺 Diagnostic info** → copy the text → **🐞 Report a problem**.
 
 cm-FeedLab is free software (GNU GPL v3): github.com/IZ0JNY/FeedLab-cm.
+
+## 21. Glossary
+
+{GLOSSARY}

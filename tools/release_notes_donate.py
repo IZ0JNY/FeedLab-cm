@@ -1,7 +1,7 @@
 """Add the «buy me a coffee» PayPal buttons (sponsor tiers) at the end of release notes.
 
-Tiers and texts come from feedlab/donate.py (loaded by path: the release runner has no numpy). The links go to
-donate.PAYPAL_ME. Running it again replaces the section instead of adding a second one.
+Tiers and texts come from FeedLab-core, core/feedlab_core/donate.py (loaded by path: the release runner has no
+numpy), the same box as mm-FeedLab. The links go to donate.PAYPAL_ME. Running it again replaces the section instead of adding a second one.
 Usage: python3 tools/release_notes_donate.py NOTES.md > notes.md
 """
 from __future__ import annotations
@@ -12,10 +12,12 @@ import sys
 from pathlib import Path
 from urllib.parse import quote
 
-_spec = importlib.util.spec_from_file_location("feedlab_donate", Path(__file__).resolve().parent.parent / "feedlab" / "donate.py")
+_spec = importlib.util.spec_from_file_location(
+    "feedlab_donate", Path(__file__).resolve().parent.parent / "core" / "feedlab_core" / "donate.py")
 donate = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(donate)
 
+NAME = "cm-FeedLab"
 MARK = "<!-- feedlab-donate -->"
 
 
@@ -25,13 +27,13 @@ def badges(account: str) -> str:
     for it, en, colour, amount in donate.TIERS:
         label = f"{it} · {en} {amount} €" if amount else f"{it} · {en}"
         img = f"https://img.shields.io/badge/{quote(label, safe='')}-{colour.lstrip('#')}?logo=paypal&logoColor=white"
-        out.append(f"[![Sponsor {label}]({img})]({donate.url(amount, account)})")
+        out.append(f"[![Sponsor {label}]({img})]({donate.url(amount, account, NAME)})")
     return " ".join(out)
 
 
 def donate_section(account: str) -> str:
-    return (f"{MARK}\n---\n\n### 💙 Sostieni cm-FeedLab / Support cm-FeedLab\n\n"
-            f"{donate.TEXT_IT}  \n*{donate.TEXT_EN}*\n\n{badges(account)}\n")
+    return (f"{MARK}\n---\n\n### 💙 {donate.title('it', NAME)} / {donate.title('en', NAME)}\n\n"
+            f"{donate.text('it', NAME)}  \n*{donate.text('en', NAME)}*\n\n{badges(account)}\n")
 
 
 def with_donate(notes: str, account: str) -> str:

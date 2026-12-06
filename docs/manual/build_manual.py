@@ -244,8 +244,22 @@ def _slug(text: str, used: set) -> str:
     return s
 
 
+def glossary_md(lang: str) -> str:
+    """Chapter «Glossario»: the glossary of the simulation page (FeedLab-core, same as mm-FeedLab) with cm-FeedLab's
+    septum and mesh dish groups; its figures are written as SVG in img/<lang>/. The chapter heading is in the .md."""
+    from feedlab import glossary_cm
+    from feedlab_core import glossary
+    glossary.write_figures(HERE / "img" / lang, lang)
+    md = glossary.markdown(lang, img_dir=(HERE / "img" / lang).as_uri(), level=2, extra=glossary_cm.GROUPS)
+    md = md.split("\n", 1)[1]                                    # drop the core's chapter title
+    n = iter(range(1, 100))
+    return re.sub(r"(?m)^### ", lambda _m: f"### 21.{next(n)} ", md)          # 21.1 Le basi … 21.8 Parabola a rete
+
+
 def body_html(lang: str, quick: bool = False) -> tuple[str, list]:
     src = (HERE / (QUICK["src"] if quick else SOURCES[lang])).read_text(encoding="utf-8")
+    if "{GLOSSARY}" in src:
+        src = src.replace("{GLOSSARY}", glossary_md(lang))
     src = src.replace("{VERSION}", __version__).replace("{IMG}", (HERE / "img" / lang).as_uri())
     src = re.sub(r"(?ms)^##+ (Indice|Contents)\s*\n.*?(?=^## )", "", src)       # the PDF builds its own contents
     body = markdown.markdown(_normalise(src), extensions=["tables", "fenced_code", "attr_list"])
