@@ -857,7 +857,7 @@ def _diag_dialog():
                 "o in una e-mail: aiuta a capire subito il problema. cm-FeedLab non invia nulla da solo.")
     _st.code(txt, language=None, height=360)
     c1, c2, c3 = st.columns(3)
-    c1.download_button("💾 Salva come file", txt.encode("utf-8"), file_name=f"FeedLab_{feedlab.__version__}_{'diagnostics' if i18n.get_lang() == 'en' else 'diagnostica'}.txt",
+    c1.download_button("💾 Salva come file", txt.encode("utf-8"), file_name=f"cm-FeedLab_{feedlab.__version__}_{'diagnostics' if i18n.get_lang() == 'en' else 'diagnostica'}.txt",
                        mime="text/plain", width="stretch")
     if c2.button("📂 Apri la cartella dei log", width="stretch"):
         try:
@@ -2470,7 +2470,7 @@ def _quote_section(geo):
             with st.spinner("OpenCascade…"):
                 wdir = WORK / "outputs"
                 wdir.mkdir(exist_ok=True)
-                base = f"FeedLab_{S.feed_kind}_{S.f_ghz:.3f}GHz"
+                base = f"cm-FeedLab_{S.feed_kind}_{S.f_ghz:.3f}GHz"
                 _en = i18n.get_lang() == "en"
                 files = {f"{base}.stp": cad.export_step(geo, wdir / "feed_quote.step").read_bytes(),
                          f"{base}_{'sheet_blanks' if _en else 'lamiere'}.dxf": costing.blanks_dxf(geo, i18n.tr),
@@ -2478,7 +2478,7 @@ def _quote_section(geo):
                 S["quote_zip"] = (_sig, _rep.zip_all(files))
         if S.get("quote_zip") and S["quote_zip"][0] == _sig:
             k2.download_button("⬇️ Scarica il pacchetto (ZIP)", S["quote_zip"][1],
-                               file_name=f"FeedLab_{'quote' if i18n.get_lang() == 'en' else 'preventivo'}_{S.f_ghz:g}GHz.zip",
+                               file_name=f"cm-FeedLab_{'quote' if i18n.get_lang() == 'en' else 'preventivo'}_{S.f_ghz:g}GHz.zip",
                                mime="application/zip", key="quote_zip_dl")
         with st.expander("🌍 Officine online: carica il pacchetto e ricevi il preventivo", expanded=False):
             lang = i18n.get_lang()
@@ -2984,7 +2984,7 @@ def _compare_section():
                            yaxis_title="S11 (dB)", margin=dict(t=40, b=10))
         st.plotly_chart(fig3, width="stretch")
     st.download_button("⬇️ Tabella del confronto (CSV)", _cmp.csv_text(entries).encode("utf-8"),
-                       file_name=f"FeedLab_{'comparison' if i18n.get_lang() == 'en' else 'confronto'}.csv", mime="text/csv", key="cmp_csv")
+                       file_name=f"cm-FeedLab_{'comparison' if i18n.get_lang() == 'en' else 'confronto'}.csv", mime="text/csv", key="cmp_csv")
 
 
 def _out_save(files: dict, name: str) -> None:
@@ -3041,7 +3041,7 @@ with tabs[9]:
         if S.get("coax_seat") == "saddle":
             st.caption(i18n.tr("Con il modello 3D del feed ci sono anche lo STEP e l'STL dell'adattatore a sella del "
                                "connettore (alluminio CNC)."))
-        base_name = f"FeedLab_{S.feed_kind}_{S.f_ghz:.3f}GHz"
+        base_name = f"cm-FeedLab_{S.feed_kind}_{S.f_ghz:.3f}GHz"
         out_name = _filenames.pick(st, base_name, "outputs")
         try:
             _odir, _ofb = _outdir.default_dir()

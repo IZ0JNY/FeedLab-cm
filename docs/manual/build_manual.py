@@ -36,7 +36,7 @@ QUICK = {"src": "guida_rapida_it.md", "title": "Guida rapida", "pdf": "cm-FeedLa
 
 COVER_TXT = {
     "it": dict(kicker="Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm",
-               title="Manuale d’uso", band="1,2 – 9,5 GHz",
+               title="Manuale d’uso", band="1,2 – 10,4 GHz",
                lead="Dalla parabola al feed finito: parabola piena o a rete, scelta e progetto del feed, ingresso "
                     "coassiale N o SMA, disegni PDF, STEP e STL, prezzo e officine, feed e parabola insieme in "
                     "openEMS e CST, G/T in funzione dell’elevazione col metodo ANTC.",
@@ -143,7 +143,7 @@ body {{ width: 210mm; height: 297mm; overflow: hidden; font-family: "Segoe UI", 
 </style></head><body>
 {_polar_bg()}
 <div class="top"><div class="logo">{LOGO_SVG}</div>
-<div><div class="brand">Feed<span>Lab</span> cm</div><div class="kicker">{t['kicker']}</div></div></div>
+<div><div class="brand"><span>cm-</span>Feed<span>Lab</span></div><div class="kicker">{t['kicker']}</div></div></div>
 <div class="rule"></div>
 <div class="title"><h1>{t['title']}</h1><div class="band">{t['band']}</div><p>{t['lead']}</p></div>
 <div class="ver"><span class="pill">{t['version']} {__version__}</span></div>

@@ -1,6 +1,6 @@
 # cm-FeedLab — Guida rapida
 
-**Progettazione di feed per parabole a 23, 13, 9 e 6 cm (1,2–9,5 GHz)**
+**Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm (1,2–10,4 GHz)**
 Versione {VERSION} · Software progettato da Ivan De Cesaris, IZ0JNY
 
 ## 1. Cos'è cm-FeedLab

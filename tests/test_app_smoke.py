@@ -320,8 +320,8 @@ def test_project_outputs_saved_to_output_folder(isolated, monkeypatch):
     next(b for b in at.button if b.label == "⚙️ Genera").click().run()
     assert not at.exception, _errors(at)
     saved = [p for p in out.rglob("*") if p.is_file()]
-    assert [p.name for p in saved] == ["FeedLab_w2imu_1.296GHz.feedlab.json"]
-    assert saved[0].parent == out / "FeedLab_w2imu_1.296GHz"
+    assert [p.name for p in saved] == ["cm-FeedLab_w2imu_1.296GHz.feedlab.json"]
+    assert saved[0].parent == out / "cm-FeedLab_w2imu_1.296GHz"
     assert any(str(saved[0].parent) in i.value and "1 file salvato in" in i.value for i in at.info)
     assert any(b.label == "📂 Apri la cartella" for b in at.button)
     # the saved project now appears in the list of «Open a project file» and opens from there
