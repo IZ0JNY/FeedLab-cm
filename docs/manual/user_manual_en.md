@@ -953,7 +953,7 @@ In **openEMS results** you load the `results.json` of the two ports (made here, 
 
 ## 16. 🕸️ Build the dish
 
-This tab helps you **build your own prime-focus mesh dish**: radial **ribs** like sun rays clamped on a **hub**, **mesh** tied on the ribs, **rings**, back **struts** to a node on the axis and **feed legs**. The rib profile is **Y = X² / (4F)**, as in the classic spreadsheet; on top of it cm-FeedLab gives the **dimensioned drawing to draw the template**, the **error of the mesh** stretched straight between the ribs and **how many ribs you need**, the **mesh gores** and their **cutting plan**, the **hub**, the **bill of materials**, the **weights** and a **wind estimate**.
+This tab helps you **build your own prime-focus mesh dish**: radial **ribs** like sun rays clamped on a **hub**, **mesh** fixed on the ribs, **rings**, back **struts** to a node on the axis and **feed legs**. The rib profile is **Y = X² / (4F)**, as in the classic spreadsheet; on top of it cm-FeedLab gives the **dimensioned drawing to draw the template**, the **error of the mesh** stretched straight between the ribs and **how many ribs you need**, the **mesh gores** and their **cutting plan**, the **hub**, the **bill of materials**, the **weights** and a **wind estimate**.
 
 The tab can be used **without choosing a feed**. In this chapter's example: a **480 cm, f/D 0.5 dish at 1296 MHz**.
 
@@ -982,7 +982,21 @@ The tab can be used **without choosing a feed**. In this chapter's example: a **
 - **Feed legs**: 3 or 4. The number of ribs must be a multiple of the legs, so every leg starts from a rib (otherwise a warning).
 - **Back struts** (none, one or two rows) and **Strut node behind the vertex (cm)**.
 - **Mesh overlap on each side (cm)**: how much the gore extends over the rib to tie it.
-- **Mesh**: **mesh pitch** and **wire Ø** (taken from the guided procedure's mesh, if any), **material**, **width of the mesh roll**, **gores** whole or in two sewn halves (or automatically whichever wastes less).
+- **Mesh**: **mesh pitch** and **wire Ø** (taken from the guided procedure's mesh, if any) and **material**.
+- **Mesh on the market**: the kind of mesh you buy, with the widths it is sold in: **galvanised welded mesh** (Europe: 50, 60, 80, 90, 100, 120, 125, 150, 180, 200 cm), **hexagonal triple-twist mesh** (50, 80, 90, 100, 150 cm), **aluminium or fibreglass insect screen** (60, 80, 100, 120, 150, 160 cm), **hardware cloth or screen** USA (24, 36, 48, 60 inches = 61, 91, 122, 152 cm), **expanded or perforated sheet** (100 × 200 and 125 × 250 cm sheets). The cutting plan (§16.8) tries them all.
+- **Other roll width (cm)**: a width of your own (for example your supplier's), tried together with the ones on the market.
+- **Fixing the mesh to the ribs**, four choices (no plastic cable ties: the sun breaks them):
+
+| Fixing | How | Pitch |
+|---|---|---|
+| **Screwed pressure strip** (recommended) | an aluminium flat bar as wide as the rib (at least 15 mm; 3 mm thick from 25 mm or on dishes of 3 m and more) presses the mesh along the whole rib | one screw every 15 cm |
+| **Self-tapping screws with large washer** | stainless Ø 4.2 screw with a 20 mm washer | every 10 cm |
+| **Self-drilling screws with washer head** | stainless Ø 4.2 self-drilling screw, no pilot hole | every 10 cm |
+| **Stainless wire ties** | Ø 0.8 stainless wire around the rib | every 7.5 cm |
+
+cm-FeedLab puts strips, screws or wire in the right quantity in the bill of materials, and the chosen fixing appears in construction detail C and in the instructions.
+
+![Mesh, mesh on the market, other width and fixing of the mesh (3 m dish, f/D 0.4)]({IMG}/s91_db_mesh_fix.jpg)
 
 ### 16.4 Results, 3D and dimensioned sketch
 
@@ -1019,11 +1033,11 @@ The dimensioned drawing with these instructions is the **second page of the PDF 
 
 ### 16.6 Rings, struts, gores and details
 
-**Rings and struts**: radius, depth, position along the rib and length of every ring (also as N straight pieces), of every strut (with its angle from the axis) and of the feed legs. **Mesh gore**: N equal gores from rib to rib, with length, width at the hub and at the rim and the overlap on each side. Tie the mesh **every 5–10 cm** and **stretch it well**: the error computation takes it straight from rib to rib.
+**Rings and struts**: radius, depth, position along the rib and length of every ring (also as N straight pieces), of every strut (with its angle from the axis) and of the feed legs. **Mesh gore**: N equal gores from rib to rib, with length, width at the hub and at the rim and the overlap on each side. **Stretch the mesh well** and hold it on the ribs with the chosen fixing (§16.3): the error computation takes it straight from rib to rib.
 
 ![Rings, struts and mesh gore]({IMG}/s83_db_rings.jpg)
 
-**Construction details** (dimensions in mm): A) the **spoked hub** seen from above, with the ribs between two plates and two bolts each; A1) the section along two opposite ribs, exploded; B) the **ring under the ribs** with a small angle bracket and two bolts; C) the **mesh on top of the rib**, the two gores overlapping, held by a screwed flat strip or by ties; D) the **strut** with flattened ends and one bolt.
+**Construction details** (dimensions in mm): A) the **spoked hub** seen from above, with the ribs between two plates and two bolts each; A1) the section along two opposite ribs, exploded; B) the **ring under the ribs** with a small angle bracket and two bolts; C) the **mesh on top of the rib**, the two gores overlapping, held by the chosen fixing (strip, screws or wire); D) the **strut** with flattened ends and one bolt.
 
 ![Construction details: spoked hub, ring, mesh on the rib, strut]({IMG}/s84_db_details.jpg)
 
@@ -1039,24 +1053,35 @@ The dimensioned drawing with these instructions is the **second page of the PDF 
 
 ![Wind (estimate) with the warning]({IMG}/s87_db_wind.jpg)
 
-### 16.8 Cutting plan of the mesh and files
+### 16.8 Cutting plan of the mesh: the options
 
-The **cutting plan** tells how many gores to cut, how many fit in one strip of the roll, how much mesh to buy and the **waste**. The roll is cut into strips one gore long; in every strip the gores lie side by side, one up and one down, so the wide part sits next to the narrow one. If the gore with its overlaps is wider than the roll, it is cut in two halves along the centre line and sewn. A wider roll wastes less.
+**Choose how to cut the mesh.** cm-FeedLab tries all the widths of the chosen **mesh on the market**, plus your **other width**, each in two ways:
 
-![Cutting plan of the mesh]({IMG}/s88_db_cut.jpg)
+- **whole gores**, side by side and **alternated**: one with the wide part up and the next one down, so the wide part sits next to the narrow one;
+- **gores in two halves (sewn)**: each gore is cut in two along its centre line and the halves are laid **head to tail and mirrored**, with the slanted sides next to each other; then they are sewn overlapping by one overlap. It often wastes much less mesh, and it is needed when the gore with its overlaps is wider than the roll.
 
-**Files to build it**: **📏 Rib / template DXF (1:1)**, **🕸️ Mesh gore DXF (1:1)**, **⚙️ Hub plate DXF**, **✂️ Mesh cutting plan DXF**, **📊 Profile every cm (CSV)**. With **📄 Prepare PDF drawings and package** you get the **📄 PDF drawings** (sketch, dimensioned template, hub, details, bill of materials), the **🖨️ 1:1 template on A4 sheets** (up to 150 cm) and **📦 Everything in one zip**.
+Every combination is an **Option** (1, 2, 3…), sorted from the cheapest (least m² to buy; for the same mesh, whole gores first): the ⭐ one is Option 1. For each there is the drawing of one strip of the roll with the pieces in green and below: **roll** (or **sheet**) and width, whole gores or two halves, **m² to buy**, **metres of roll** and **waste** in %. With sheets, a strip longer than the sheet is not offered. Choose the option in **Chosen option**: everything else (plan, DXF, bill of materials) follows.
 
-![Files to build it]({IMG}/s89_db_files.jpg)
+![The cutting plan options: 3 m dish, f/D 0.4, welded mesh; Option 1 200 cm roll, whole gores, 12.6 m², 28 % waste]({IMG}/s92_db_cut_options.jpg)
 
-### 16.9 Step by step
+For the chosen option: **gores to cut**, **gores per strip**, **mesh to buy** (metres × roll width) and **waste** (with half gores, how much is saved compared with whole gores). The drawing shows the gore with its dimensions (width at the hub and at the rim, overlap per side, length) and the roll with the numbered strips and the cuts. Below, **How to cut it**, step by step: lay out the roll and mark a straight cut every strip length; on every strip draw the gores (or halves) with the given dimensions; cut along the green outline, which already includes the overlap; with halves, sew along the centre line. The 1:1 DXF of the cutting plan and of the gore are in the package.
+
+![Dimensioned gore, roll with the strips and «How to cut it»]({IMG}/s94_db_cut_steps.jpg)
+
+### 16.9 Files and bill of materials
+
+**Files to build it**: **📏 Rib / template DXF (1:1)**, **🕸️ Mesh gore DXF (1:1)**, **⚙️ Hub plate DXF**, **✂️ Mesh cutting plan DXF**, **📊 Profile every cm (CSV)** and the **🧾 Bill of materials** in **CSV** (semicolon separated, for Excel or LibreOffice) and **PDF** (A4 landscape): what to buy with weights (bars, mesh, strips, screws or wire, bolts, cord) and then the pieces to cut. With **📄 Prepare PDF drawings and package** you get the **📄 PDF drawings** (sketch, dimensioned template, hub, details, cutting plan, bill of materials), the **🖨️ 1:1 template on A4 sheets** (up to 150 cm) and **📦 Everything in one zip**.
+
+![Files to build it, with the bill of materials in CSV and PDF]({IMG}/s95_db_files.jpg)
+
+### 16.10 Step by step
 
 1. Choose diameter, f/D and frequency; keep the **automatic number** of ribs and the **suggested size** of the section.
 2. Look at the mesh loss: if you want fewer ribs, try the **half ribs**.
 3. Choose hub, rings, legs and struts; check the rib deflection and the weight.
-4. Buy the material from the bill (6 m bars, mesh to buy) and cut the mesh with the cutting plan.
+4. Choose the cutting plan option, buy the material from the bill (6 m bars, mesh to buy, fixings) and cut the mesh.
 5. Draw the **template** (page 2 of the PDF) and bend the ribs; make the hub plates from the DXF.
-6. Mount the ribs in the hub, then rings and struts; tie the mesh gores, well stretched, on the ribs.
+6. Mount the ribs in the hub, then rings and struts; stretch the mesh gores on the ribs and hold them with the chosen fixing.
 7. Mount the legs and the feed: the feed's phase centre goes at the **focus of the mesh** given in the results.
 8. Have the support (mast, foundation, frame) checked by someone who does structural calculations.
 
@@ -1117,7 +1142,7 @@ Three complete paths, from starting the program to the files to build. Every ste
 1. Open **🕸️ Build the dish**. If the project already has a prime-focus dish choose **the one of the project**, otherwise **other dimensions**: **Diameter** 300 cm, **f/D** 0.40. Frequency 1296 MHz.
 2. **Ribs**: keep **Automatic number** (16 full ribs: mesh loss between the ribs ≤ 0.1 dB with the feed at the focus of the mesh). **Rib**: bent tube; **Material** aluminium; **Suggested size** (□ 10 × 10 × 1 mm square tube: the tip bends about 2.4 mm, below the 3 mm allowed).
 3. **Hub, rings and frame**: proposed hub plate Ø, rib inside the hub 120 mm, mast hole for your mast, M6 bolts (6.5 mm hole); 1 intermediate ring; **4 feed legs** (16 is a multiple of 4); one row of struts.
-4. **Mesh**: pitch 12.7 mm, wire 1 mm, galvanised steel, roll width from your supplier (for example 100 cm).
+4. **Mesh**: pitch 12.7 mm, wire 1 mm, galvanised steel; **Mesh on the market** galvanised welded mesh, and in **Other width** your supplier's if different; **Fixing** screwed pressure strip.
 5. **Read the results**: depth at the centre 46.9 cm, rim angle ±64°, mesh error 6.9 mm rms, loss −0.15 dB with the feed at F, −0.08 dB with the feed's phase centre 3 cm closer to the dish (focus of the mesh). For the exact F, tick **Correct the focal length of the ribs**.
 6. **Check 3D, dimensioned sketch and bill of materials**: 16 ribs about 151 cm long developed, rings, struts, 4 legs about 167 cm.
 7. **Shopping and weights**: dish about 20 kg (mesh about 9 kg), 15 bars of 6 m, about 24 m² of mesh to buy. Read the **wind estimate** and the warning: mast and foundation must be checked by a structural engineer.
@@ -1126,7 +1151,7 @@ Three complete paths, from starting the program to the files to build. Every ste
 10. **Ribs**: mark on the straight tube the distances «along the rib», bend each rib on the template until every mark falls on its station.
 11. **Hub**: cut the two plates from the **hub DXF**, clamp the ribs between the plates with two bolts each, check that all the tips lie in the same plane (300 cm diameter).
 12. **Rings and struts**: mount the intermediate ring (r ≈ 79 cm) and the rim ring under the ribs with the angle brackets; the struts from the node behind the vertex.
-13. **Mesh**: cut the 16 gores with the **cutting plan** (DXF), overlap them on the ribs and tie them every 5–10 cm, well stretched.
+13. **Mesh**: in the cutting plan choose the option (the ⭐ one wastes least), cut the 16 gores (or the 32 halves to sew) with the DXF, lay them well stretched on the ribs and hold them with the strip, one screw every 15 cm. Download the **🧾 Bill of materials** (CSV or PDF) for shopping.
 14. **Feed**: mount the 4 legs and the feed with its phase centre at the **focus of the mesh** given in the results; then refine with the sun (§14.3).
 
 ## 19. More examples
