@@ -2,6 +2,12 @@
 
 *(repository: [IZ0JNY/FeedLab-cm](https://github.com/IZ0JNY/FeedLab-cm))*
 
+### ⬇️ [Scarica cm-FeedLab 0.5](https://github.com/IZ0JNY/FeedLab-cm/releases/latest) — Windows (installer o portabile) e Linux (AppImage)
+
+![Feed per 23 e 13 cm: VE4MA con choke, W2IMU dual-mode, setti OK1DFC e OM6AA](docs/img/readme/feed_23_13cm.jpg)
+
+![Feed 10 GHz con piastrina λ/4 e guida WR-90, esploso e spaccato](docs/img/readme/feed_10GHz.jpg)
+
 Software per **progettare e simulare illuminatori (feed) per parabole EME sulle bande L, S, C e X: 23, 13, 9, 6 e
 3 cm (1,2–10,5 GHz)**. Nasce da [FeedLab LSC](https://github.com/IZ0JNY/FeedLab-LSC) (23–6 cm, beta 0.3) con in più
 la **banda X a 10368 MHz** presa da [mm-FeedLab](https://github.com/IZ0JNY/FeedLab): a 3 cm il feed si avvita a una guida
@@ -25,7 +31,7 @@ Le basi di conoscenza sono:
 - le design guide e le simulazioni openEMS/GRASP di Gerald OE2IGL;
 - la teoria classica: Kildal, Milligan, Baars, Silver, Balanis.
 
-> Stato: **v0.2.1** (beta), software libero con licenza **GPLv3**. Una release si pubblica alzando la versione in `pyproject.toml` sul main.
+> Stato: **v0.5** (beta), software libero con licenza **GPLv3**. Una release si pubblica alzando la versione in `pyproject.toml` sul main.
 
 ## Cosa fa oggi
 | Modulo | Funzioni |
