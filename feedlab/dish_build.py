@@ -676,6 +676,7 @@ def cutting_dxf(d: RibDish) -> str:
         x.text((o["x"] - 20, o["y0"] + 0.5 * cp["L"]), f"{k + 1}", h=40)
     x.text((0, -80), f"MESH ROLL {W / 10:g} cm x {Lr / 1000:.2f} m  {cp['pieces']} "
                      f"{'half gores' if cp['halves'] else 'gores'}  waste {100 * cp['waste']:.0f} %", h=30)
+    x.designer((0, -130), h=30)
     return x.out()
 
 
@@ -993,6 +994,15 @@ class _Dxf:
         s = s.encode("ascii", "replace").decode("ascii")
         self.ent += ["0", "TEXT", "8", layer, "10", f"{p[0]:.3f}", "20", f"{p[1]:.3f}", "30", "0.0", "40", f"{h:.3f}", "1", s]
 
+    def designer(self, p, h):
+        """«Progettato da: Mario Rossi IZ0ABC» (feedlab_core.author), nothing when not set."""
+        from feedlab_core import author
+
+        from . import i18n
+        by = author.dxf_line(i18n.get_lang())
+        if by:
+            self.text(p, by, h=h)
+
     def out(self) -> str:
         head = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1009", "9", "$INSUNITS", "70", "4",
                 "0", "ENDSEC", "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", str(len(self.LAYERS))]
@@ -1033,6 +1043,7 @@ def rib_dxf(d: RibDish) -> str:
         x.text((r + 0.3 * h, z + 0.6 * h), f"r{r / 10:.0f} z{z / 10:.2f}", h=0.7 * h)
     x.text((0, -3 * h), f"RIB / COSTOLA  D {d.D_mm / 10:.1f} cm  F {d.F_rib / 10:.2f} cm (f/D {d.F_rib / d.D_mm:.3f})"
                         f"  units mm  y = r^2/(4F)", h=h)
+    x.designer((0, -4.6 * h), h=h)
     return x.out()
 
 
@@ -1052,6 +1063,7 @@ def gore_dxf(d: RibDish) -> str:
         w = float(np.interp(yy, y, hw))
         x.line((-w, yy), (w, yy), "MARKS")
     x.text((-g["w_rim"] / 2, -40), f"GORE / SPICCHIO x{d.n_ribs}  overlap {m:g} mm each side", h=20)
+    x.designer((-g["w_rim"] / 2, -72), h=20)
     return x.out()
 
 
@@ -1067,6 +1079,7 @@ def hub_dxf(d: RibDish) -> str:
         for p in (d.r_in + 0.25 * d.clamp_mm, d.r_in + 0.75 * d.clamp_mm):
             x.circle((ca * p, sa * p), d.bolt_mm / 2)
     x.text((-d.hub_mm / 2, -d.hub_mm / 2 - 30), f"HUB / MOZZO x2  {d.n_ribs} ribs  bolts {d.bolt_mm:g} mm", h=12)
+    x.designer((-d.hub_mm / 2, -d.hub_mm / 2 - 50), h=12)
     return x.out()
 
 
@@ -1229,6 +1242,8 @@ def _save(pdf, fig):
             v = t.get_text()
             if v:
                 t.set_text(i18n.tr(v))
+    from feedlab_core import author
+    author.stamp(fig, i18n.get_lang())             # «Progettato da», after the translation (a name is never translated)
     pdf.savefig(fig)
     fig.clf()
 

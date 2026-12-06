@@ -1,0 +1,84 @@
+{
+ "examples": [
+  {
+   "file": "23cm_1296MHz_kb2sa_3m_fD0.40.feedlab.json",
+   "f_mhz": 1296.0,
+   "band": "23 cm",
+   "feed_kind": "kb2sa",
+   "title": {
+    "it": "Feed KB2SA (choke profondo), parabola a rete 3 m f/D 0,40, uscita N",
+    "en": "KB2SA feed (deep choke), 3 m mesh dish f/D 0.40, N output"
+   },
+   "description": {
+    "it": "Efficienza 56 %, guadagno 29,7 dBi, G/T 8,6 dB/K a 30° di elevazione.",
+    "en": "Efficiency 56 %, gain 29.7 dBi, G/T 8.6 dB/K at 30° elevation."
+   },
+   "name": "Ivan",
+   "callsign": "IZ0JNY"
+  },
+  {
+   "file": "13cm_2320MHz_ve4ma_2.4m_fD0.40.feedlab.json",
+   "f_mhz": 2320.0,
+   "band": "13 cm",
+   "feed_kind": "ve4ma",
+   "title": {
+    "it": "Feed VE4MA (choke), parabola a rete 2,4 m f/D 0,40, uscita N",
+    "en": "VE4MA feed (choke), 2.4 m mesh dish f/D 0.40, N output"
+   },
+   "description": {
+    "it": "Efficienza 55 %, guadagno 32,8 dBi, G/T 11,4 dB/K a 30° di elevazione.",
+    "en": "Efficiency 55 %, gain 32.8 dBi, G/T 11.4 dB/K at 30° elevation."
+   },
+   "name": "Ivan",
+   "callsign": "IZ0JNY"
+  },
+  {
+   "file": "9cm_3400MHz_chaparral_2.4m_fD0.40.feedlab.json",
+   "f_mhz": 3400.0,
+   "band": "9 cm",
+   "feed_kind": "chaparral",
+   "title": {
+    "it": "Feed Chaparral 3 anelli, parabola a rete 2,4 m f/D 0,40, uscita SMA",
+    "en": "3-ring Chaparral feed, 2.4 m mesh dish f/D 0.40, SMA output"
+   },
+   "description": {
+    "it": "Efficienza 55 %, guadagno 36,1 dBi, G/T 14,7 dB/K a 30° di elevazione.",
+    "en": "Efficiency 55 %, gain 36.1 dBi, G/T 14.7 dB/K at 30° elevation."
+   },
+   "name": "Ivan",
+   "callsign": "IZ0JNY"
+  },
+  {
+   "file": "6cm_5760MHz_w2imu_1.8m_fD0.55.feedlab.json",
+   "f_mhz": 5760.0,
+   "band": "6 cm",
+   "feed_kind": "w2imu",
+   "title": {
+    "it": "Feed W2IMU dual-mode, parabola piena 1,8 m f/D 0,55, uscita SMA",
+    "en": "W2IMU dual-mode feed, 1.8 m solid dish f/D 0.55, SMA output"
+   },
+   "description": {
+    "it": "Efficienza 64 %, guadagno 38,8 dBi, G/T 17,8 dB/K a 30° di elevazione.",
+    "en": "Efficiency 64 %, gain 38.8 dBi, G/T 17.8 dB/K at 30° elevation."
+   },
+   "name": "Ivan",
+   "callsign": "IZ0JNY"
+  },
+  {
+   "file": "3cm_10368MHz_ve4ma_1.2m_fD0.40.feedlab.json",
+   "f_mhz": 10368.0,
+   "band": "3 cm",
+   "feed_kind": "ve4ma",
+   "title": {
+    "it": "Feed VE4MA (choke), parabola piena 1,2 m f/D 0,40, guida WR-90 con piastrina λ/4",
+    "en": "VE4MA feed (choke), 1.2 m solid dish f/D 0.40, WR-90 waveguide with λ/4 plate"
+   },
+   "description": {
+    "it": "Efficienza 60 %, guadagno 40,1 dBi, G/T 18,9 dB/K a 30° di elevazione.",
+    "en": "Efficiency 60 %, gain 40.1 dBi, G/T 18.9 dB/K at 30° elevation."
+   },
+   "name": "Ivan",
+   "callsign": "IZ0JNY"
+  }
+ ]
+}
