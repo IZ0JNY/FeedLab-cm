@@ -8,8 +8,9 @@ Ogni voce dice cosa cambia, perché e come è stata provata.
 |---|---|---|
 | 1 | Scheda «🌀 Feed septum» tolta a 6 cm | ✅ in `main`, da pubblicare |
 | 2 | Avviso nella scheda septum a 6 cm (PR 23) | ✅ in `main`, sostituito dalla voce 1 |
-| 3 | Nome e nominativo al primo avvio, «Progettato da» in PDF, DXF e progetti | 🔧 PR in corso |
-| 4 | «📘 Apri esempio»: un feed per banda dal repository pubblico (`esempi/`) | 🔧 PR in corso |
+| 3 | Manuali IT/EN: tutorial 4, simulazione feed + parabola con openEMS o CST (§18.4) | ✅ in `main`, da pubblicare |
+| 4 | Nome e nominativo al primo avvio, «Progettato da» in PDF, DXF e progetti | 🔧 PR in corso |
+| 5 | «📘 Apri esempio»: un feed per banda dal repository pubblico (`esempi/`) | 🔧 PR in corso |
 
 ---
 
@@ -46,7 +47,28 @@ testo dell'avviso è stato tolto anche dal catalogo IT/EN. Resta solo la tendina
 
 ---
 
-## 3. Nome e nominativo al primo avvio («Progettato da»)
+## 3. Manuali IT/EN: tutorial 4, simulazione feed + parabola (§18.4)
+
+**Cosa cambia.** Nuovo capitolo **18.4 Tutorial 4: progettare il feed ed esportare la simulazione feed + parabola
+(openEMS o CST)** nel manuale italiano e in quello inglese (18.4 *Design the feed and export the feed + dish
+simulation*). Venti passi con le schermate: feed KB2SA a 1296 MHz su parabola da 190 cm f/D 0,35, sottoscheda
+⑥ (banda, celle, posizione del feed −65 mm, due sonde, elevazione di lavoro 30°), stima di celle/RAM/durata,
+download dello script openEMS e della macro CST, contenuto degli zip, comandi (`--preview`, `--port 2`,
+`--antc --elev N`), passi in CST (Run Macro, Time Domain Solver, Farfield > Combine, export ASCII, `antc_feedlab.py`),
+rilettura in ④ Risultati (results.json o campo lontano CST, G/T da 0° a 90°, CSV) e confronto con l'esempio
+`examples/kb2sa_1900`. Il passo 13 del tutorial 1 e il capitolo 19 rimandano al nuovo tutorial.
+
+**Perché.** Ivan (6/12/2026): «c'è un tutorial su come si progetta un feed e si esportano simulazioni con parabola
+nel manuale?». C'erano solo la descrizione della scheda (§12.6) e una riga nel tutorial 1.
+
+**Come è provato.** Gli zip sono stati scaricati dall'app (Playwright, 23 cm, KB2SA): `kb2sa_1p296GHz_openems_el30.zip`
+(sim_kb2sa.py, feed.json, LEGGIMI) e `kb2sa_1p296GHz_cst_el30.zip` (.bas, antc_feedlab.py, feed.json, LEGGIMI); gli
+script Python compilano; `antc_feedlab.py` sul campo lontano di `examples/kb2sa_1900` dà a 30° T antenna 20,5 K,
+Tsys 47,3 K, G/T 8,90 dB/K, i numeri scritti nel tutorial. PDF rigenerati e controllati pagina per pagina.
+
+---
+
+## 4. Nome e nominativo al primo avvio («Progettato da»)
 
 **Cosa cambia.** Al primo avvio si apre la finestra **👤 Nome e nominativo**, che spiega a cosa servono: nome e
 nominativo compaiono nel cartiglio di ogni disegno PDF (riga «Progettato da»; in basso a destra nelle tavole di setto
@@ -66,7 +88,7 @@ taglio rete, file di progetto scaricati e controllati (nome presente, DXF letti 
 
 ---
 
-## 4. «📘 Apri esempio» dal repository pubblico
+## 5. «📘 Apri esempio» dal repository pubblico
 
 **Cosa cambia.** Pulsante **📘 Apri esempio** in alto nella barra laterale: elenco scaricato da
 `esempi/index.json` (raw.githubusercontent), un feed per banda (1296, 2320, 3400, 5760, 10368 MHz, autore Ivan

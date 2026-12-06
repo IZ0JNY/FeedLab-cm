@@ -1110,7 +1110,7 @@ The tab shows version, author and contacts, the **💙 Support cm-FeedLab** box 
 
 ## 18. Step-by-step tutorials
 
-Three complete paths, from starting the program to the files to build. Every step tells **where** to click, **what** to enter and **what to check** before moving on.
+Four complete paths: from starting the program to the files to build, and from the designed feed to the full-wave simulation of the whole antenna. Every step tells **where** to click, **what** to enter and **what to check** before moving on.
 
 ### 18.1 Tutorial 1: KB2SA feed on 23 cm with N connector, for EME
 
@@ -1128,7 +1128,7 @@ Three complete paths, from starting the program to the files to build. Every ste
 10. **🧊 3D model**: look at the part with the **quarter cut**.
 11. **Coaxial input**: **Connector** N; **Probes** 2 probes at 90°; **Flange** 25.4 mm (or **Other** with your connector's dimensions or its datasheet). Write down: probe 1 at 78.6 mm from the back, 53.2 mm long, Ø 4 mm; second probe at 3λg/4, rotated by 90°. **Fixing holes**: threaded M3 (or through with nut). **Flange seat**: look at the gap at the corners and choose by hand, saddle or flat spot. Read the **🔩 Screws** line. **Struts**: 4 × 20 mm (fibreglass if you can), **isolation** 25 dB. In the cable table: put the LNA on the connector.
 12. **📄 Drawing & STEP**: **📄 Create PDF** (two sheets: dimensioned section and connector holes), **🧊 Create STEP**, **🖨️ Create STL**.
-13. **🖥️ Full-wave openEMS** (optional): ① install openEMS; ② **Single simulation**, 150 cells/λ, **▶️ Run in the background** for the S11 seen from the connector; ⑥ **Feed + dish**, feed position −65 mm, both probes, working elevation 30°: download the openEMS scripts or the CST macro and run them on a powerful PC. ④ Results → G/T from 0° to 90°.
+13. **🖥️ Full-wave openEMS** (optional): ① install openEMS; ② **Single simulation**, 150 cells/λ, **▶️ Run in the background** for the S11 seen from the connector; ⑥ **Feed + dish**, feed position −65 mm, both probes, working elevation 30°: download the openEMS scripts or the CST macro and run them on a powerful PC. ④ Results → G/T from 0° to 90°. The complete path, step by step, is tutorial 4 (§18.4).
 14. **📦 Project outputs**: **✅ Select all** → **⚙️ Generate** → **⬇️ Download all**. Look at the **price estimate** and, if you want it made, **📦 Prepare the package** and upload it to a workshop from the list. Save the **project file**.
 15. **Building**: cut the tube, drill the connector centre at the PTFE Ø, mark and tap the 4 holes, solder the rod to the pin a little longer, close the back (§10.3).
 16. **🧪 Measurements vs simulation**: ① load the measured S11 and shorten the probe in small steps; ③ with the sun and the cold sky move the feed in 10 mm steps and the choke setback in 5 mm steps, keeping the maximum sun/cold sky ratio.
@@ -1167,9 +1167,69 @@ Three complete paths, from starting the program to the files to build. Every ste
 13. **Mesh**: in the cutting plan choose the option (the ⭐ one wastes least), cut the 16 gores (or the 32 halves to sew) with the DXF, lay them well stretched on the ribs and hold them with the strip, one screw every 15 cm. Download the **🧾 Bill of materials** (CSV or PDF) for shopping.
 14. **Feed**: mount the 4 legs and the feed with its phase centre at the **focus of the mesh** given in the results; then refine with the sun (§14.3).
 
+### 18.4 Tutorial 4: design the feed and export the feed + dish simulation (openEMS or CST)
+
+**Goal**: start from the KB2SA feed of tutorial 1 (190 cm dish, f/D 0.35, two N probes) and get **antenna T and G/T from 0° to 90° elevation** computed on the far field of the whole antenna, simulated full-wave with **openEMS** (free) or with **CST Studio Suite**. This is Bill KB2SA's method (§12.6). The same path works for every rotationally symmetric feed with a coaxial input; septum feeds have the 2-port script of the 🌀 tab (§15), and a model made in a CAD goes through ⑦ STEP model (§12.7).
+
+**Part A: feed and dish in the project**
+
+1. **Sidebar → Band** 1296 MHz. In the **🧭 Guided procedure** enter the dish: **Prime focus**, **Diameter (cm)** 190, **f/D** 0.35, surface **Mesh**, **Polarisation** Circular (steps 2–6 of tutorial 1).
+2. **🔎 Find the best feed** → in **Feed to design** choose **KB2SA** → **➡️ Use this feed**. From here the frequency is locked (§1.6).
+3. **Coaxial input**: **Connector** N, **Probes** 2 probes at 90°, **Struts** 4 × 20 mm. The probes and struts chosen here go into the simulation model: set them before exporting.
+
+**Part B: prepare the feed + dish simulation**
+
+4. Open **🖥️ Full-wave openEMS** → sub-tab **⑥ Feed+Dish simulation**.
+
+![Tutorial 4, steps 4–6: the settings of the feed + dish simulation]({IMG}/s29_feeddish.jpg)
+
+5. **Band ± %** 10 (1166 to 1426 MHz); **Cells per λ** the proposed value (150 in the feed; never below 100 for results); **Pattern frequencies** 3.
+6. **Feed + dish in one model**: on. **Feed position: focus from the aperture (mm)**: −65 (the focus falls 65 mm inside the feed, as in Bill KB2SA's station; if you don't know the value, start from the proposed one). **Both probes (2 runs)**: on, so you get S11, S21 (isolation) and circular polarisation.
+7. **Look at the 🧊 3D model**: feed, probes, struts, dish and focus (red dot). With the **Elevation °** slider set the **working elevation**, for example 30°: it is the same as in the Laboratory and in Results and applies to the whole project. Next to it read antenna T, Tsys and G/T of the fast model: they are the reference to compare the simulation with.
+
+![Tutorial 4, step 7: the 3D at the working elevation and the G/T of the fast model]({IMG}/s30_feeddish_3d.jpg)
+
+8. **Read the estimate** under the 3D: millions of cells, RAM and duration on a typical desktop PC (in the example, at 150 cells/λ: 132.6 M cells, 11.8 GB, about 28 hours). With the dish it is many hours and many GB: if your PC is not enough, download the scripts and run them on a more powerful PC or overnight.
+
+9. **Download the files**: **⬇️ openEMS script at 30° (.zip)** (for openEMS) or **⬇️ CST macro at 30° (.zip)** (for CST). The file name gives feed, frequency and elevation, for example `kb2sa_1p296GHz_openems_el30.zip` and `kb2sa_1p296GHz_cst_el30.zip`.
+
+![Tutorial 4, steps 8–9: the estimate and the two export buttons]({IMG}/s31b_feeddish_buttons.jpg)
+
+**Part C1: with openEMS**
+
+10. **Zip contents**: `sim_kb2sa.py` (the script, with geometry and settings inside: cm-FeedLab is not needed), `feed.json` (readable copy of the geometry) and `LEGGIMI_README.txt` (instructions in Italian and English).
+11. **Install openEMS** with its Python bindings (on Windows the ① Installation wizard does it, §12.1). Before the long run check the model: `python -u sim_kb2sa.py --preview` opens it in AppCSXCAD without simulating.
+12. **Start the simulation**: `python -u sim_kb2sa.py`. With two probes copy the script into another folder and start the second one with `python -u sim_kb2sa.py --port 2`. On the same PC you can also use **② New analysis** with **Feed + dish in one model** on and **▶️ Start in background**: follow it in **③ Simulations**.
+13. **When the run ends** the folder holds `results.json`, the curve `gt_vs_elevation.csv` (0° to 90°) and the far field in CST format; the script prints antenna T, Tsys and G/T at 30° by the ANTC method (NF 0.3 dB, line loss 0.1 dB). For another elevation, in a few seconds and without simulating again: `python -u sim_kb2sa.py --antc --elev 20`.
+
+```
+python -u sim_kb2sa.py --preview        (model only, in AppCSXCAD)
+python -u sim_kb2sa.py                  (port 1 -> results.json, gt_vs_elevation.csv)
+python -u sim_kb2sa.py --port 2         (second probe, in another folder)
+python -u sim_kb2sa.py --antc --elev 20 (ANTC computation only, at 20°)
+```
+
+**Part C2: with CST Studio Suite**
+
+14. **Zip contents**: the macro `kb2sa_1p296GHz.bas`, the script `antc_feedlab.py`, `feed.json` and `LEGGIMI_README.txt`.
+15. In CST: **File > New**, empty **MW & RF & Optical** project; then **Home > Macros > Run Macro…** and pick the `.bas` macro. The History List holds units (mm, GHz), band, PEC feed with backshort and probes (a 50 Ω discrete port per probe), struts, dish, open boundaries, mesh and far-field monitors.
+16. **Check the model** (for losses assign copper to the feed) and start the **Time Domain Solver**. With two probes S21 is the isolation; for circular polarisation combine the far fields of ports 1 and 2 with 90° of phase (**Farfield > Combine**).
+17. **Export the far field**: **Farfields > Export > ASCII**, θ and φ in 1° steps, preferably as **Gain** (so losses and port mismatch are included). Then `python antc_feedlab.py farfield.txt` gives antenna T, Tsys and G/T at 30° and writes `gt_vs_elevation.csv`; add `--elev 20` for another elevation.
+
+**Part D: read the results back in cm-FeedLab**
+
+18. Open **🖥️ Full-wave openEMS → ④ Results**. For openEMS load `results.json` in **…or upload a results.json (from another PC)** (simulations started here appear by themselves); for CST, or for the far field written by the openEMS script, open **📥 CST far field of the whole antenna** and load the `.txt` file.
+
+![Tutorial 4, step 18: the far field of the whole antenna loaded in ④ Results, with the results.json upload below]({IMG}/s28_results_antc3.jpg)
+
+19. **Read the results**: gain, efficiency, S11 and S21, HPBW, and the **G/T and antenna T from 0° to 90°** curve with the point at the working elevation. In **Dish and receiver for the analysis** change LNA NF, line loss, surface RMS and elevation; **Sky and ground** ANTC (KB2SA) or cm-FeedLab atmosphere; with two probes **Circular polarisation (hybrid)**.
+20. **Download**: **G/T vs elevation (.csv)** and **Far field in CST format (.txt, for ANTC)** → **Download the far field (.txt)**, to compare with the original ANTC code or another simulator.
+
+**Check against the real example.** With these data (openEMS, 100 cells/λ in the feed) the repository has the results in `examples/kb2sa_1900`: gain 25.8 dBi, efficiency 57 %, S11 −14.5 dB, isolation 17.8 dB; antenna T 54.2 / 20.5 / 10.5 K at 10° / 30° / 90°. Fed to `antc_feedlab.py`, the far field of the example gives at 30° antenna T 20.5 K, Tsys 47.3 K and G/T 8.90 dB/K (NF 0.3 dB, line loss 0.1 dB, surface RMS 3 mm). If your numbers are very different, check feed position, probes and struts before changing the dimensions.
+
 ## 19. More examples
 
-The complete paths for a 23 cm feed with N, an OK1DFC septum and a 3 m mesh dish are the tutorials of chapter 18. Here are a few cases in short.
+The complete paths for a 23 cm feed with N, an OK1DFC septum, a 3 m mesh dish and the feed + dish simulation with openEMS or CST are the tutorials of chapter 18. Here are a few cases in short.
 
 ### 19.1 13 cm: 120 cm solid dish with W2IMU
 
