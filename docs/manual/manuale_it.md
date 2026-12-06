@@ -955,7 +955,7 @@ In **Risultati openEMS** carichi i `results.json` delle due porte (fatti qui, su
 
 ## 16. 🕸️ Costruisci la parabola
 
-Questa scheda aiuta a **costruire da sé una parabola a rete a primo fuoco**: **costole** radiali come i raggi del sole serrate su un **mozzo**, **rete** legata sulle costole, **anelli**, **puntoni** dietro fino a un nodo sull'asse e **gambe del feed**. Il profilo delle costole è **Y = X² / (4F)**, come nel foglio di calcolo classico; in più cm-FeedLab dà il **disegno quotato per tracciare la dima**, l'**errore della rete** tesa dritta tra le costole e **quante costole servono**, gli **spicchi di rete** e il loro **piano di taglio**, il **mozzo**, la **distinta**, i **pesi** e una **stima del vento**.
+Questa scheda aiuta a **costruire da sé una parabola a rete a primo fuoco**: **costole** radiali come i raggi del sole serrate su un **mozzo**, **rete** fissata sulle costole, **anelli**, **puntoni** dietro fino a un nodo sull'asse e **gambe del feed**. Il profilo delle costole è **Y = X² / (4F)**, come nel foglio di calcolo classico; in più cm-FeedLab dà il **disegno quotato per tracciare la dima**, l'**errore della rete** tesa dritta tra le costole e **quante costole servono**, gli **spicchi di rete** e il loro **piano di taglio**, il **mozzo**, la **distinta**, i **pesi** e una **stima del vento**.
 
 La scheda si usa anche **senza aver scelto il feed**. Nell'esempio di questo capitolo: parabola da **480 cm, f/D 0,5, a 1296 MHz**.
 
@@ -984,7 +984,21 @@ La scheda si usa anche **senza aver scelto il feed**. Nell'esempio di questo cap
 - **Gambe del feed**: 3 o 4. Il numero di costole deve essere un multiplo delle gambe, così ogni gamba parte da una costola (altrimenti un avviso).
 - **Puntoni posteriori** (nessuno, una o due file) e **Nodo dei puntoni dietro il vertice (cm)**.
 - **Sormonto della rete per lato (cm)**: quanto lo spicchio sborda sulla costola per legarlo.
-- **Rete**: **passo della maglia** e **Ø del filo** (partono dalla rete della procedura guidata, se c'è), **materiale**, **larghezza del rotolo**, **spicchi** interi o in due metà cucite (o in automatico quello che spreca meno).
+- **Rete**: **passo della maglia** e **Ø del filo** (partono dalla rete della procedura guidata, se c'è) e **materiale**.
+- **Rete in commercio**: il tipo di rete che compri, con le larghezze in cui si trova nei negozi: **rete elettrosaldata zincata** (Europa: 50, 60, 80, 90, 100, 120, 125, 150, 180, 200 cm), **rete esagonale a tripla torsione** (50, 80, 90, 100, 150 cm), **zanzariera in alluminio o fibra** (60, 80, 100, 120, 150, 160 cm), **hardware cloth o screen** USA (24, 36, 48, 60 pollici = 61, 91, 122, 152 cm), **lamiera stirata o forata in fogli** (100 × 200 e 125 × 250 cm). Il piano di taglio (§16.8) le prova tutte.
+- **Altra larghezza del rotolo (cm)**: una larghezza tua (per esempio quella del tuo fornitore), provata insieme a quelle in commercio.
+- **Fissaggio della rete sulle costole**, quattro scelte (niente fascette di plastica: col sole si rompono):
+
+| Fissaggio | Come si fa | Passo |
+|---|---|---|
+| **Piattina di spinta avvitata** (consigliata) | una piattina di alluminio larga quanto la costola (almeno 15 mm; 3 mm di spessore da 25 mm o per parabole da 3 m in su) schiaccia la rete su tutta la costola | una vite ogni 15 cm |
+| **Viti autofilettanti con rondella larga** | vite inox Ø 4,2 con rondella da 20 mm | ogni 10 cm |
+| **Viti autoforanti con testa a rondella** | autoforante inox Ø 4,2, senza preforo | ogni 10 cm |
+| **Legature in filo inox** | filo inox Ø 0,8 intorno alla costola | ogni 7,5 cm |
+
+cm-FeedLab mette nella distinta piattine, viti o filo nella quantità giusta, e il fissaggio scelto compare nel dettaglio costruttivo C e nelle istruzioni.
+
+![Rete, rete in commercio, altra larghezza e fissaggio della rete (parabola da 3 m, f/D 0,4)]({IMG}/s91_db_mesh_fix.jpg)
 
 ### 16.4 Risultati, 3D e schema quotato
 
@@ -1021,11 +1035,11 @@ Il disegno quotato con queste istruzioni è la **seconda pagina dei disegni PDF*
 
 ### 16.6 Anelli, puntoni, spicchi e dettagli
 
-**Anelli e puntoni**: raggio, profondità, posizione lungo la costola e lunghezza di ogni anello (anche come N pezzi dritti), di ogni puntone (con l'angolo dall'asse) e delle gambe del feed. **Spicchio di rete**: N spicchi uguali da costola a costola, con lunghezza, larghezza al mozzo e al bordo e il sormonto per lato. La rete si lega **ogni 5–10 cm** e va **tesa bene**: il calcolo dell'errore la considera dritta da costola a costola.
+**Anelli e puntoni**: raggio, profondità, posizione lungo la costola e lunghezza di ogni anello (anche come N pezzi dritti), di ogni puntone (con l'angolo dall'asse) e delle gambe del feed. **Spicchio di rete**: N spicchi uguali da costola a costola, con lunghezza, larghezza al mozzo e al bordo e il sormonto per lato. La rete va **tesa bene** e bloccata sulle costole col fissaggio scelto (§16.3): il calcolo dell'errore la considera dritta da costola a costola.
 
 ![Anelli, puntoni e spicchio di rete]({IMG}/s83_db_rings.jpg)
 
-**Dettagli costruttivi** (misure in mm): A) il **mozzo a raggiera** visto dall'alto, con le costole tra due piastre e due bulloni ciascuna; A1) la sezione lungo due costole opposte, esplosa; B) l'**anello sotto le costole** con una squadretta e due bulloni; C) la **rete sopra la costola**, i due spicchi sovrapposti e fermati da una piattina avvitata o da legature; D) il **puntone** con i capi schiacciati e un bullone.
+**Dettagli costruttivi** (misure in mm): A) il **mozzo a raggiera** visto dall'alto, con le costole tra due piastre e due bulloni ciascuna; A1) la sezione lungo due costole opposte, esplosa; B) l'**anello sotto le costole** con una squadretta e due bulloni; C) la **rete sopra la costola**, i due spicchi sovrapposti e bloccati col fissaggio scelto (piattina, viti o filo); D) il **puntone** con i capi schiacciati e un bullone.
 
 ![Dettagli costruttivi: mozzo a raggiera, anello, rete sulla costola, puntone]({IMG}/s84_db_details.jpg)
 
@@ -1041,24 +1055,35 @@ Il disegno quotato con queste istruzioni è la **seconda pagina dei disegni PDF*
 
 ![Vento (stima) con l'avviso]({IMG}/s87_db_wind.jpg)
 
-### 16.8 Piano di taglio della rete e file
+### 16.8 Piano di taglio della rete: le opzioni
 
-Il **piano di taglio** dice quanti spicchi tagliare, quanti ne stanno in una striscia del rotolo, quanta rete comprare e lo **scarto**. Il rotolo si taglia in strisce lunghe uno spicchio; in ogni striscia gli spicchi si affiancano uno in su e uno in giù, così la parte larga sta accanto a quella stretta. Se lo spicchio con i sormonti è più largo del rotolo si taglia in due metà lungo la mezzeria e si cuce. Con un rotolo più largo lo scarto cala.
+**Scegli come tagliare la rete.** cm-FeedLab prova tutte le larghezze della **rete in commercio** scelta, più la tua **altra larghezza**, ognuna in due modi:
 
-![Piano di taglio della rete]({IMG}/s88_db_cut.jpg)
+- **spicchi interi**, affiancati e **alternati**: uno con la parte larga in alto e il successivo in basso, così la parte larga sta accanto a quella stretta;
+- **spicchi in due metà (cucite)**: ogni spicchio si taglia in due lungo la mezzeria e le metà si dispongono **testa-coda e a specchio**, con i lati obliqui affiancati; poi si cuciono sovrapponendole di un sormonto. Spesso si spreca molta meno rete, e serve quando lo spicchio con i sormonti è più largo del rotolo.
 
-**File per costruirla**: **📏 Costola / dima DXF (1:1)**, **🕸️ Spicchio di rete DXF (1:1)**, **⚙️ Piastra del mozzo DXF**, **✂️ Piano di taglio della rete DXF**, **📊 Profilo ogni cm (CSV)**. Con **📄 Prepara disegni PDF e pacchetto** arrivano i **📄 Disegni PDF** (schema, dima quotata, mozzo, dettagli, distinta), la **🖨️ Dima 1:1 su fogli A4** (fino a 150 cm) e **📦 Tutto in uno zip**.
+Ogni combinazione è un'**Opzione** (1, 2, 3…), ordinate dalla più conveniente (meno m² da comprare; a pari rete prima gli spicchi interi): la ⭐ è l'Opzione 1. Per ognuna c'è il disegno di una striscia del rotolo con i pezzi in verde e sotto: **rotolo** (o **foglio**) e larghezza, spicchi interi o in due metà, **m² da comprare**, **metri di rotolo** e **scarto** in %. Con i fogli, una striscia più lunga del foglio non è proposta. Scegli l'opzione in **Opzione scelta**: tutto il resto (piano, DXF, distinta) segue.
 
-![File per costruirla]({IMG}/s89_db_files.jpg)
+![Le opzioni del piano di taglio: parabola da 3 m, f/D 0,4, rete elettrosaldata; Opzione 1 rotolo da 200 cm, spicchi interi, 12,6 m², scarto 28 %]({IMG}/s92_db_cut_options.jpg)
 
-### 16.9 Passo passo
+Per l'opzione scelta: **spicchi da tagliare**, **spicchi per striscia**, **rete da comprare** (metri × larghezza del rotolo) e **scarto** (con i mezzi spicchi, quanto si risparmia rispetto agli spicchi interi). Il disegno mostra lo spicchio con le misure (larghezza al mozzo e al bordo, sormonto per lato, lunghezza) e il rotolo con le strisce numerate e i tagli. Sotto, **Come si taglia**, passo per passo: stendi il rotolo e segna un taglio dritto ogni lunghezza di striscia; su ogni striscia disegna gli spicchi (o le metà) con le misure date; taglia lungo il contorno verde, che comprende già il sormonto; con le metà, cuci lungo la mezzeria. Il DXF 1:1 del piano di taglio e quello dello spicchio sono nel pacchetto.
+
+![Spicchio quotato, rotolo con le strisce e «Come si taglia»]({IMG}/s94_db_cut_steps.jpg)
+
+### 16.9 File e distinta materiali
+
+**File per costruirla**: **📏 Costola / dima DXF (1:1)**, **🕸️ Spicchio di rete DXF (1:1)**, **⚙️ Piastra del mozzo DXF**, **✂️ Piano di taglio della rete DXF**, **📊 Profilo ogni cm (CSV)** e la **🧾 Distinta materiali** in **CSV** (separato da punto e virgola, per Excel o LibreOffice) e in **PDF** (A4 orizzontale): cosa comprare con i pesi (barre, rete, piattine, viti o filo, bulloni, cordino) e poi i pezzi da tagliare. Con **📄 Prepara disegni PDF e pacchetto** arrivano i **📄 Disegni PDF** (schema, dima quotata, mozzo, dettagli, piano di taglio, distinta), la **🖨️ Dima 1:1 su fogli A4** (fino a 150 cm) e **📦 Tutto in uno zip**.
+
+![File per costruirla, con la distinta materiali in CSV e PDF]({IMG}/s95_db_files.jpg)
+
+### 16.10 Passo passo
 
 1. Scegli diametro, f/D e frequenza; lascia il **numero automatico** di costole e le **misure proposte** della sezione.
 2. Guarda la perdita della rete: se vuoi meno costole, prova le **mezze costole**.
 3. Scegli mozzo, anelli, gambe e puntoni; controlla la freccia delle costole e il peso.
-4. Compra il materiale dalla distinta (barre da 6 m, rete da comprare) e taglia la rete col piano di taglio.
+4. Scegli l'opzione del piano di taglio, compra il materiale dalla distinta (barre da 6 m, rete da comprare, fissaggi) e taglia la rete.
 5. Traccia la **dima** (pagina 2 del PDF) e curva le costole; prepara le piastre del mozzo dal DXF.
-6. Monta le costole nel mozzo, poi anelli e puntoni; lega gli spicchi di rete tesi sulle costole.
+6. Monta le costole nel mozzo, poi anelli e puntoni; tendi gli spicchi di rete sulle costole e bloccali col fissaggio scelto.
 7. Monta le gambe e il feed: il centro di fase del feed va nel **fuoco della rete** indicato nei risultati.
 8. Fai verificare il sostegno (palo, plinto, telaio) a chi fa calcoli strutturali.
 
@@ -1119,7 +1144,7 @@ Tre percorsi completi, dall'avvio del programma ai file per costruire. Ogni pass
 1. Apri **🕸️ Costruisci la parabola**. Se nel progetto c'è già una parabola a primo fuoco scegli **quella del progetto**, altrimenti **altre misure**: **Diametro** 300 cm, **f/D** 0,40. Frequenza 1296 MHz.
 2. **Costole**: lascia **Numero automatico** (16 costole intere: perdita della rete tra le costole ≤ 0,1 dB col feed nel fuoco della rete). **Costola**: tubo curvato; **Materiale** alluminio; **Misure proposte** (tubo quadro □ 10 × 10 × 1 mm: la punta si piega circa 2,4 mm, sotto i 3 mm ammessi).
 3. **Mozzo, anelli e telaio**: Ø piastre del mozzo proposto, costola dentro il mozzo 120 mm, foro per il palo secondo il tuo palo, bulloni M6 (foro 6,5 mm); 1 anello intermedio; **4 gambe del feed** (16 è multiplo di 4); una fila di puntoni.
-4. **Rete**: passo 12,7 mm, filo 1 mm, acciaio zincato, larghezza del rotolo del tuo fornitore (per esempio 100 cm).
+4. **Rete**: passo 12,7 mm, filo 1 mm, acciaio zincato; **Rete in commercio** rete elettrosaldata zincata, e in **Altra larghezza** quella del tuo fornitore se è diversa; **Fissaggio** piattina di spinta avvitata.
 5. **Leggi i risultati**: profondità al centro 46,9 cm, angolo di bordo ±64°, errore della rete 6,9 mm rms, perdita −0,15 dB col feed a F, −0,08 dB col centro di fase del feed 3 cm più vicino alla parabola (fuoco della rete). Se vuoi la F esatta, spunta **Correggi la focale delle costole**.
 6. **Controlla 3D, schema quotato e distinta**: 16 costole lunghe circa 151 cm di sviluppo, anelli, puntoni, 4 gambe da circa 167 cm.
 7. **Spesa e pesi**: parabola circa 20 kg (rete circa 9 kg), 15 barre da 6 m, circa 24 m² di rete da comprare. Leggi la **stima del vento** e l'avviso: palo e plinto li verifica un esperto di strutture.
@@ -1128,7 +1153,7 @@ Tre percorsi completi, dall'avvio del programma ai file per costruire. Ogni pass
 10. **Costole**: segna sul tubo dritto le distanze «lungo la costola», curva ogni costola sulla dima finché ogni segno cade sulla sua stazione.
 11. **Mozzo**: taglia le due piastre dal **DXF del mozzo**, serra le costole tra le piastre con due bulloni ciascuna, controlla che le punte stiano tutte sullo stesso piano (diametro 300 cm).
 12. **Anelli e puntoni**: monta l'anello intermedio (r ≈ 79 cm) e quello del bordo sotto le costole con le squadrette; i puntoni dal nodo dietro il vertice.
-13. **Rete**: taglia i 16 spicchi col **piano di taglio** (DXF), sovrapponili sulla costola e legali ogni 5–10 cm, ben tesi.
+13. **Rete**: nel piano di taglio scegli l'opzione (la ⭐ spreca meno), taglia i 16 spicchi (o le 32 metà da cucire) col DXF, sovrapponili sulla costola ben tesi e blocca con la piattina, una vite ogni 15 cm. Scarica la **🧾 Distinta materiali** (CSV o PDF) per gli acquisti.
 14. **Feed**: monta le 4 gambe e il feed con il centro di fase nel **fuoco della rete** indicato nei risultati; poi rifinisci col Sole (§14.3).
 
 ## 19. Altri esempi
