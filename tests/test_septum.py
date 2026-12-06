@@ -158,3 +158,11 @@ def test_cst_macro(kind):
     assert ("feed:cup" in m) == (fd.choke is not None)
     z = zipfile.ZipFile(io.BytesIO(cst_septum.cst_zip(fd, dp)))
     assert any(n.endswith(".bas") for n in z.namelist())
+
+
+def test_septum_tab_only_on_23_13_9_cm():
+    from feedlab import app_septum
+    assert all(septum.available(f) for f in app_septum.BANDS.values())
+    assert not septum.available(5.76) and not septum.available(10.368)
+    src = (Path(__file__).resolve().parent.parent / "feedlab" / "app_septum.py").read_text(encoding="utf-8")
+    assert "not septum.available(S.get(\"f_ghz\"))" in src
