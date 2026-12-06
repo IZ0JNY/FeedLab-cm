@@ -1,72 +1,76 @@
-# cm-FeedLab — feed per parabole a 23, 13, 9, 6 e 3 cm
+# cm-FeedLab — feeds for dishes on 23, 13, 9, 6 and 3 cm
 
 *(repository: [IZ0JNY/FeedLab-cm](https://github.com/IZ0JNY/FeedLab-cm))*
 
-<p align="center"><a href="https://github.com/IZ0JNY/FeedLab-cm/releases/latest"><b>⬇️ Scarica cm-FeedLab 0.5</b></a> · Windows (installer o portabile) e Linux (AppImage) · gratuito, licenza GPLv3 · <a href="https://github.com/IZ0JNY/FeedLab-cm/raw/main/docs/manual/cm-FeedLab_Manuale_IT.pdf">📖 Manuale in italiano (PDF)</a></p>
+<p align="center"><a href="https://github.com/IZ0JNY/FeedLab-cm/releases/latest"><b>⬇️ Download cm-FeedLab 0.5</b></a> · Windows (installer or portable) and Linux (AppImage) · free, GPLv3 licence · <a href="https://github.com/IZ0JNY/FeedLab-cm/raw/main/docs/manual/cm-FeedLab_Manuale_IT.pdf">📖 User manual (PDF, Italian)</a></p>
 
-![Feed per 23 e 13 cm: VE4MA con choke, W2IMU dual-mode, setti OK1DFC e OM6AA](docs/img/readme/feed_23_13cm.jpg)
+![Feeds for 23 and 13 cm: VE4MA with choke, W2IMU dual-mode, OK1DFC and OM6AA septum feeds](docs/img/readme/feed_23_13cm_en.jpg)
 
-## Il feed giusto per la tua parabola, dal progetto all'officina
+## The right feed for your dish, from design to workshop
 
-Chi fa EME sulle microonde lo sa: la parabola si compra o si recupera, ma il feed quasi sempre si costruisce. E il feed decide
-quanto rende tutta l'antenna. **cm-FeedLab** è nato per questo: parte dalla parabola che hai davvero, ti dice quale feed la
-illumina meglio, lo dimensiona, lo simula e alla fine ti dà i disegni, i file 3D e perfino una stima di quanto costa farlo fare.
-Copre i 23, 13, 9, 6 e 3 cm (da 1,2 a 10,5 GHz) e funziona su un normale PC, senza licenze da pagare.
+Anyone doing microwave EME knows the story: you buy or salvage the dish, but you almost always build the feed yourself, and
+the feed decides how well the whole antenna works. **cm-FeedLab** was made for exactly this. It starts from the dish you
+actually have, tells you which feed illuminates it best, sizes it, simulates it, and in the end gives you the drawings, the 3D
+files and even an estimate of what it costs to have it made. It covers 23, 13, 9, 6 and 3 cm (1.2 to 10.5 GHz), runs on an
+ordinary PC and needs no paid licence.
 
-### Si comincia dalla parabola
+### It all starts from the dish
 
-La **procedura guidata** chiede diametro, f/D (o la profondità, se l'hai misurata col metro), se è piena o a rete e che cosa
-vuoi ottenere: massimo guadagno, miglior G/T in ricezione o un compromesso. Se un valore non lo conosci, il programma parte da
-quelli tipici della banda. Poi mette in fila i feed adatti (W2IMU, VE4MA e Super-VE4MA, Chaparral, KB2SA, setti OK1DFC, W1GHZ e
-OM6AA) e ti mostra subito lobo, efficienza e perdite della rete.
+The **guided procedure** asks for the diameter, the f/D (or the depth, if you measured it with a tape), whether the dish is
+solid or mesh, and what you are after: maximum gain, best receive G/T, or a compromise. If you don't know a value, the program
+starts from typical figures for the band. It then ranks the feeds that suit your dish (W2IMU, VE4MA and Super-VE4MA,
+Chaparral, KB2SA, and the OK1DFC, W1GHZ and OM6AA septum feeds) and shows you the illumination, the efficiency and the mesh
+losses straight away.
 
-![La procedura guidata: parabola, obiettivo e classifica dei feed](docs/img/readme/wizard.jpg)
+![Guided procedure: dish illumination and the ranking of the feeds](docs/img/readme/en_wizard.jpg)
 
-### Il feed prende forma
+### The feed takes shape
 
-Scelto il feed, cm-FeedLab calcola ogni quota: guida, choke, cono, setto. A 23–6 cm l'ingresso è un **connettore N o SMA**: il
-programma ti dice dove mettere la sonda, quanto deve essere lunga, che fori fare e quale connettore comprare, e lo disegna
-montato sul tubo. A 3 cm il feed si avvita invece a una guida **WR-90 o WR-75** con la piastrina λ/4, viti comprese.
+Once you pick a feed, cm-FeedLab works out every dimension: guide, choke, cone, septum. On 23 to 6 cm the input is an **N or
+SMA connector**: the program tells you where to put the probe, how long it must be, which holes to drill and which connector
+to buy, and it draws it mounted on the tube. On 3 cm the feed instead bolts to a **WR-90 or WR-75** waveguide through the λ/4
+plate, screws included.
 
-![Sonda e fori del connettore N, con il connettore montato in 3D](docs/img/readme/connettore.jpg)
+![Coaxial input: probe position and the holes for the N connector](docs/img/readme/en_connector.jpg)
 
-![Feed 10 GHz con piastrina λ/4 e guida WR-90, esploso e spaccato](docs/img/readme/feed_10GHz.jpg)
+![10 GHz feed with λ/4 plate and WR-90 waveguide, exploded and cut-away views](docs/img/readme/feed_10GHz_en.jpg)
 
-### Parabola e feed insieme, all'elevazione a cui lavori
+### Dish and feed together, at your working elevation
 
-Un feed va giudicato montato sulla parabola, non da solo. Nel modello 3D vedi l'antenna inclinata all'elevazione di lavoro, con il
-suolo che "scalda" lo spillover: cm-FeedLab calcola temperatura d'antenna e **G/T in funzione dell'elevazione**, con il metodo
-ANTC usato da Bill KB2SA.
+A feed should be judged on the dish, not on its own. The 3D model shows the antenna tilted to your working elevation, with
+the ground warming up the spillover: cm-FeedLab computes the antenna temperature and the **G/T against elevation**, with the
+ANTC method used by Bill KB2SA.
 
-![Parabola e feed all'elevazione di lavoro, con T antenna e G/T](docs/img/readme/parabola_feed.jpg)
+![Dish and feed at the working elevation, with antenna temperature and G/T](docs/img/readme/en_dish_feed.jpg)
 
-### Simulare sul serio, quando serve
+### Real simulations, when you need them
 
-Le schede principali rispondono in pochi secondi. Quando vuoi la conferma "full-wave", cm-FeedLab prepara gli script per
-**openEMS** (gratuito) o le macro per **CST**, li lancia e riporta i risultati nel programma. Dalla versione 0.5 puoi anche
-caricare il modello STEP completo di un'antenna fatto in CST e simularlo così com'è, una porta alla volta.
+The main tabs answer in a few seconds. When you want a full-wave check, cm-FeedLab writes the scripts for **openEMS** (free)
+or the macros for **CST**, runs them and brings the results back into the program. Since version 0.5 you can also load the
+complete STEP model of an antenna built in CST and simulate it exactly as it is, one port at a time.
 
-![Risultati full-wave: si carica il campo lontano e si calcolano T antenna e G/T](docs/img/readme/fullwave.jpg)
+![The new STEP model tab: a whole antenna from CST simulated in openEMS](docs/img/readme/en_step_model.jpg)
 
-### Dal disegno all'officina
+### From drawing to workshop
 
-Alla fine hai tutto quello che serve per costruirlo: disegno PDF quotato, STEP e STL, sviluppo delle lamiere in DXF, distinta dei
-pezzi e una **stima del prezzo** (Asia, Europa, USA, oppure "fai da te" con tubo e lamiere già tagliate), con l'elenco delle
-officine online a cui mandare il pacchetto.
+At the end you have everything you need to build it: a dimensioned PDF drawing, STEP and STL files, flat sheet-metal blanks in
+DXF, a parts list and a **price estimate** (Asia, Europe, USA, or "do it yourself" with tube and sheet bought ready cut),
+together with a list of online workshops you can send the package to.
 
-![Stima del prezzo e pacchetto per l'officina](docs/img/readme/prezzo.jpg)
+![Price estimate and the package for the workshop](docs/img/readme/en_price.jpg)
 
-### Scaricalo e provalo
+### Download it and try it
 
-cm-FeedLab è in **beta**: provalo sulla tua parabola e segnala quello che non va con il pulsante «Segnala un problema» dentro il
-programma. Windows: installer senza diritti di amministratore oppure versione portabile. Linux: AppImage. Le bande da 24 GHz in
-su sono nel programma gemello [mm-FeedLab](https://github.com/IZ0JNY/FeedLab).
+cm-FeedLab is in **beta**: try it on your own dish and report anything that goes wrong with the «Report a problem» button
+inside the program. The interface is available in English and Italian. Windows: installer that needs no administrator rights,
+or portable version. Linux: AppImage. Bands from 24 GHz upwards are in the sister program
+[mm-FeedLab](https://github.com/IZ0JNY/FeedLab).
 
-<p align="center"><a href="https://github.com/IZ0JNY/FeedLab-cm/releases/latest"><b>⬇️ Scarica cm-FeedLab 0.5</b></a></p>
+<p align="center"><a href="https://github.com/IZ0JNY/FeedLab-cm/releases/latest"><b>⬇️ Download cm-FeedLab 0.5</b></a></p>
 
 ---
 
-## Dettagli tecnici
+## Technical details (in Italian)
 
 Software per **progettare e simulare illuminatori (feed) per parabole EME sulle bande L, S, C e X: 23, 13, 9, 6 e
 3 cm (1,2–10,5 GHz)**. Nasce da [FeedLab LSC](https://github.com/IZ0JNY/FeedLab-LSC) (23–6 cm, beta 0.3) con in più
