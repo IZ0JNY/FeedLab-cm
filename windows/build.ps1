@@ -91,7 +91,7 @@ if ($iscc) {
   Write-Warning "Inno Setup non trovato: creato solo lo zip portatile."
 }
 # 8. SHA-256 checksums of what is published (users can check the download: Get-FileHash <file>)
-$sums = Get-ChildItem $dist -File | Where-Object { $_.Name -like "FeedLab-*" } | ForEach-Object {
+$sums = Get-ChildItem $dist -File | Where-Object { $_.Name -like "cm-FeedLab-*" } | ForEach-Object {
   "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name }
 Set-Content -Encoding ascii (Join-Path $dist "SHA256SUMS.txt") $sums
 Get-ChildItem $dist | Format-Table Name, Length
