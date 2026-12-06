@@ -1,6 +1,6 @@
 <#
   Builds FeedLab for Windows:
-    build\FeedLab\            portable folder (embedded Python + packages + app)
+    build\cm-FeedLab\         portable folder (embedded Python + packages + app)
     dist\cm-FeedLab-<ver>-portable.zip
     dist\cm-FeedLab-Setup-<ver>.exe   (if Inno Setup is installed)
 
@@ -14,7 +14,7 @@ param(
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 $root  = Split-Path $PSScriptRoot -Parent
-$build = Join-Path $root "build\FeedLab"
+$build = Join-Path $root "build\cm-FeedLab"
 $dist  = Join-Path $root "dist"
 
 if (-not $Version) {
@@ -59,11 +59,11 @@ Get-ChildItem -Recurse -Directory -Filter "__pycache__" "$build\app" | Remove-It
 # Software Foundation's digital signature intact: a renamed / re-iconed copy (formerly FeedLab.exe, made with
 # rcedit) has a broken signature and is what antivirus heuristics flag. The FeedLab icon comes from the
 # shortcuts (and from the window, set at run time).
-Set-Content -Encoding ascii "$build\FeedLab.bat" "@start `"`" `"%~dp0python\pythonw.exe`" -m feedlab.desktop %*`r`n"
-Set-Content -Encoding ascii "$build\FeedLab (browser).bat" "@start `"`" `"%~dp0python\pythonw.exe`" -m feedlab.desktop --browser`r`n"
+Set-Content -Encoding ascii "$build\cm-FeedLab.bat" "@start `"`" `"%~dp0python\pythonw.exe`" -m feedlab.desktop %*`r`n"
+Set-Content -Encoding ascii "$build\cm-FeedLab (browser).bat" "@start `"`" `"%~dp0python\pythonw.exe`" -m feedlab.desktop --browser`r`n"
 Set-Content -Encoding utf8 "$build\LEGGIMI.txt" @"
 cm-FeedLab $Version - Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm
-Avvio: doppio clic su FeedLab.bat (finestra propria) oppure "FeedLab (browser).bat".
+Avvio: doppio clic su cm-FeedLab.bat (finestra propria) oppure "cm-FeedLab (browser).bat".
 openEMS (opzionale, per la deep analysis full-wave): scheda "Full-wave openEMS" > Installazione.
 Progetto: https://github.com/IZ0JNY/FeedLab-cm
 "@
