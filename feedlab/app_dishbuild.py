@@ -116,7 +116,7 @@ IK3GHY = {"db_src": "altre misure", "db_D": 250.0, "db_fD": 0.45, "db_auto": Fal
           "db_kind": "tubo o profilato curvato", "db_mat": "alluminio", "db_secauto": False, "db_sec": "tubo quadro",
           "db_b": 10.0, "db_t": 1.0, "db_hub_2500": 25.0, "db_clamp": 60.0, "db_mast": 40.0, "db_rings": 0,
           "db_struts": "nessun puntone", "db_mg": 1.5, "db_md": 0.25, "db_mm": "alluminio",
-          "db_stock": "zanzariera in alluminio o fibra"}
+          "db_stock": "zanzariera in alluminio o fibra (Europa)"}
 
 
 @st.cache_data(show_spinner=False, max_entries=64)
@@ -386,7 +386,7 @@ def render(S):
     st.subheader("Piano di taglio della rete")
     st.markdown("**Scegli come tagliare la rete**: ogni opzione è una disposizione diversa degli spicchi sulla "
                 "striscia di rotolo (in verde), dalla più conveniente.")
-    shown = opts[:12]
+    shown = opts
     for r0 in range(0, len(shown), 4):
         cols = st.columns(4)
         for j, o in enumerate(shown[r0:r0 + 4]):
@@ -400,7 +400,7 @@ def render(S):
                            f"{'interi' if o['split'] == 'interi' else 'in due metà (cucite)'}: "
                            f"{o['m2']:.1f} m² ({o['roll_m']:.1f} m), scarto {100 * o['waste']:.0f} %")
     st.radio("Opzione scelta", ids, key="db_cutopt", horizontal=True,
-             format_func=lambda v: f"Opzione {ids.index(v) + 1}" if ids.index(v) < len(shown) else v)
+             format_func=lambda v: f"Opzione {ids.index(v) + 1}")
     cp = db.cutting_plan(d)
     m = st.columns(4)
     m[0].metric("Spicchi da tagliare", f"{cp['pieces']}" + (" mezzi" if cp["halves"] else ""))
