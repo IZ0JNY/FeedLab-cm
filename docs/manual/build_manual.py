@@ -328,6 +328,8 @@ def build(lang: str, quick: bool = False) -> Path:
     out = HERE / (QUICK["pdf"] if quick else MANUALS[lang])
     with open(out, "wb") as fh:
         w.write(fh)
+    if not quick and lang == "it":            # same PDF under the old name: the link already shared keeps working
+        (HERE / "FeedLab_Manuale_IT.pdf").write_bytes(out.read_bytes())
     return out
 
 

@@ -1,4 +1,4 @@
-﻿; cm-FeedLab installer (Inno Setup 6). Built by windows\build.ps1 from build\FeedLab.
+﻿; cm-FeedLab installer (Inno Setup 6). Built by windows\build.ps1 from build\cm-FeedLab.
 #ifndef MyAppVersion
   #define MyAppVersion "0.0.0"
 #endif
@@ -72,7 +72,7 @@ Type: files; Name: "{autoprograms}\cm-FeedLab (in the browser).lnk"
 Type: files; Name: "{app}\python\FeedLab.exe"
 
 [Files]
-Source: "..\build\FeedLab\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\build\cm-FeedLab\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\cm-FeedLab"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"; Comment: "{cm:AppComment}"

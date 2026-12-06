@@ -266,4 +266,4 @@ def wrap(st_module):
 
 
 # user manual PDF per language (docs/manual); a missing file falls back to English
-MANUALS = {"it": "FeedLab_Manuale_IT.pdf", "en": "FeedLab_User_Manual_EN.pdf"}
+MANUALS = {"it": "cm-FeedLab_Manuale_IT.pdf", "en": "FeedLab_User_Manual_EN.pdf"}

@@ -26,7 +26,7 @@ Scarica l'ultima versione dalla pagina **Releases** del repository GitHub **IZ0J
 | Sistema | File | Come si avvia |
 |---|---|---|
 | Windows | `cm-FeedLab-Setup-{VERSION}.exe` | installer, senza diritti di amministratore; voce **cm-FeedLab** nel menu Start |
-| Windows | `cm-FeedLab-{VERSION}-portable.zip` | estrai la cartella e doppio clic su `FeedLab.bat` |
+| Windows | `cm-FeedLab-{VERSION}-portable.zip` | estrai la cartella e doppio clic su `cm-FeedLab.bat` |
 | Linux | `cm-FeedLab-{VERSION}-x86_64.AppImage` | `chmod +x` sul file, poi doppio clic |
 
 Se Windows mostra «Windows ha protetto il PC», premi **Ulteriori informazioni → Esegui comunque**. A ogni avvio cm-FeedLab controlla se esiste una versione nuova; il pulsante **🔄 Controlla aggiornamenti** lo fa quando vuoi.
