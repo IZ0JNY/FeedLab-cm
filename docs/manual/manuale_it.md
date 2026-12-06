@@ -5,14 +5,16 @@ Versione {VERSION} · Software progettato da Ivan De Cesaris, IZ0JNY
 
 ## 1. Benvenuto in cm-FeedLab
 
-cm-FeedLab progetta il **feed** (l'illuminatore che sta nel fuoco della parabola) per le bande radioamatoriali basse delle microonde, dove si fa quasi tutto l'EME: **23 cm, 13 cm, 9 cm e 6 cm**, più una **frequenza libera da 1200 a 9500 MHz**, e dalla 0.4.0 i **3 cm (10368 MHz)**, dove il programma diventa **mm-FeedLab 1.1.0** (vedi 1.5). Fino alla 0.3.1 si chiamava **FeedLab LSC**. È la versione per le bande basse di cm-FeedLab (che copre 10–134 GHz): stesso metodo, ma feed, parabole, costruzione e simulazioni pensati per queste lunghezze d'onda, dove la parabola è grande, spesso a rete, e il feed è fatto di tubo e lamiera con un connettore N o SMA.
+cm-FeedLab progetta il **feed** (l'illuminatore che sta nel fuoco della parabola) per le bande radioamatoriali basse delle microonde, dove si fa quasi tutto l'EME: **23 cm, 13 cm, 9 cm e 6 cm**, più una **frequenza libera da 1200 a 9500 MHz**, e dalla 0.4 i **3 cm (10368 MHz)**, dove il programma diventa **mm-FeedLab 1.1.0** (vedi 1.5). Fino alla 0.3.1 si chiamava **FeedLab LSC**. È il fratello per le bande basse di **mm-FeedLab** (che copre 10–134 GHz): stesso metodo, ma feed, parabole, costruzione e simulazioni pensati per queste lunghezze d'onda, dove la parabola è grande, spesso a rete, e il feed è fatto di tubo e lamiera con un connettore N o SMA.
+
+Dalla **0.6** cm-FeedLab progetta anche i **feed septum** a polarizzazione circolare (OK1DFC, OM6AA, W1GHZ: due connettori, uno per RHCP e uno per LHCP) e ti aiuta a **costruire da te la parabola a rete** su costole radiali, con la dima da tracciare, il mozzo, la rete tagliata a spicchi e la distinta.
 
 Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AGO, KB2SA, OE2IGL), un simulatore rapido che risponde in pochi secondi e, quando serve, **openEMS**, un simulatore full-wave gratuito che cm-FeedLab installa e pilota da solo. Per chi usa **CST Studio Suite** prepara anche la macro con feed e parabola.
 
 ### 1.1 Cosa fa cm-FeedLab
 
 - **Descrivi la tua parabola**, anche autocostruita: primo fuoco oppure offset, diametro in **cm**, f/D, focale, profondità o **punti misurati** sulla superficie, superficie **piena o a rete** (quattro tipi di rete), precisione RMS, ostacolo centrale. Se non conosci un valore, cm-FeedLab parte da un valore medio tipico per la banda.
-- **Sceglie il feed** più adatto tra W2IMU dual-mode, VE4MA / Super-VE4MA, Chaparral e KB2SA, secondo la tua parabola, l'obiettivo (guadagno in TX, G/T in RX ed EME) e i mezzi (tornio o solo lamiera).
+- **Sceglie il feed** più adatto tra W2IMU dual-mode, VE4MA / Super-VE4MA, Chaparral, KB2SA e i feed septum, secondo la tua parabola, l'obiettivo (guadagno in TX, G/T in RX ed EME) e i mezzi (tornio o solo lamiera).
 - **Progetta il feed** per l'illuminazione scelta e calcola tutte le quote; ogni quota resta modificabile.
 - **Prepara l'ingresso coassiale**: connettore **N o SMA**, una o due sonde, posizione e lunghezza della sonda, fori del connettore, viti, appoggio della flangia sul tubo, 3D del connettore montato. Il feed esce **sempre su connettore coassiale**, mai in guida d'onda.
 - **Simula in pochi secondi** i feed lisci (W2IMU): S11, modi, lobi, efficienza, G/T, con **Laboratorio**, sensibilità, ottimizzazione e tolleranze di lavorazione.
@@ -20,6 +22,8 @@ Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AG
 - **Feed e parabola nello stesso modello full-wave** (metodo di Bill KB2SA) per openEMS e CST, all'**elevazione di lavoro**, con **temperatura d'antenna e G/T da 0° a 90°** calcolati col codice **ANTC** (Martin Macaš, Rastislav Galuščák).
 - **Stima il prezzo** del feed (Asia, Europa, USA, fai da te), prepara il pacchetto **STEP + DXF delle lamiere + distinta** e ti dà l'elenco delle **officine online** che lo accettano.
 - **Confronta le misure** (S11, diagramma, Sole e cielo freddo, lobo da CST/HFSS/GRASP) con la simulazione e guida la **messa a punto del feed col Sole**.
+- **Feed septum** (OK1DFC quadrato, OM6AA tondo, W1GHZ con choke) a 23, 13 e 9 cm: misure già verificate con openEMS, setto da tagliare in DXF, disegno PDF, STEP e STL, 3D del feed completo con connettori e viteria, script openEMS a due porte col tempo stimato per il tuo PC (§15).
+- **Costruisci la parabola**: parabola a rete a primo fuoco su costole radiali, con profilo, dima quotata da tracciare, numero di costole, mozzo a raggiera, anelli, puntoni, piano di taglio della rete, pesi, una stima del vento e i file DXF e PDF (§16).
 
 ### 1.2 Cosa cm-FeedLab non fa
 
@@ -27,7 +31,8 @@ Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AG
 - **Non fa feed in guida d'onda**: a 23–6 cm il feed si alimenta con una sonda coassiale. Non ci sono piastrine o flange WR.
 - **Non ha un catalogo di parabole**: la parabola la descrivi tu. Non tratta le parabole **Cassegrain**.
 - Il **simulatore rapido non calcola i choke** (VE4MA, Chaparral, KB2SA): per questi feed fanno fede openEMS o CST.
-- I **feed septum** (OK1DFC, OM6AA, W1GHZ) arriveranno in una versione successiva.
+- **Non calcola al volo i feed septum**: non sono a simmetria di rotazione, quindi il simulatore rapido non li tratta. Le misure proposte sono già verificate con openEMS; se le cambi, cm-FeedLab ti prepara lo script openEMS.
+- **Non fa il calcolo strutturale** della parabola autocostruita: il vento è solo una stima, telaio, palo e plinto li verifica un esperto di strutture.
 
 > **Regola pratica.** Usa il simulatore rapido per **scegliere e mettere a punto**, openEMS o CST per **confermare** con feed e parabola insieme, e il rumore del Sole e del cielo freddo per **verificare** il feed costruito. cm-FeedLab ti accompagna in tutti e tre i passi.
 
@@ -46,6 +51,8 @@ Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AG
 | 9 | 📦 Output di progetto | generi i documenti, stimi il prezzo, prepari il pacchetto per l'officina, salvi il progetto |
 | 10 | 🧪 Misure vs simulazione | a feed costruito confronti le misure e lo regoli col Sole |
 
+Con un **feed septum** i passi 3–7 si fanno tutti nella scheda **🌀 Feed septum** (§15). Se la parabola la costruisci tu, la scheda **🕸️ Costruisci la parabola** (§16) si può usare in qualsiasi momento, anche prima di scegliere il feed.
+
 ### 1.4 Le versioni di cm-FeedLab
 
 | Versione | Novità principali |
@@ -53,9 +60,10 @@ Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AG
 | **0.1.0** (4/12/2026) | prima beta: bande 23, 13, 9, 6 cm; parabole custom (primo fuoco e offset, piena o a rete); feed W2IMU, VE4MA, Chaparral, KB2SA; ingresso coassiale N/SMA al posto della guida WR; openEMS con porta coassiale da 50 Ω verificato a 100 celle/λ; idee dalla stazione 1,9 m di KB2SA (rete con la formula di Otoshi, supporti, isolamento delle sonde, parabola da punti misurati, taratura col Sole) |
 | **0.2.0** | **frequenza libera 1200–9500 MHz**; **feed + parabola nello stesso modello** openEMS e CST (metodo di Bill KB2SA); **T antenna e G/T in funzione dell'elevazione** col codice ANTC; esempio completo KB2SA 1,9 m |
 | **0.2.1** (5/12/2026) | connettore **«Altra»** con lettura del datasheet (PDF o immagine) e disegno quotato N/SMA, 3D del connettore montato con vista esplosa; appoggio della flangia (a mano, adattatore a sella, zona spianata); **quattro tipi di rete** con un piccolo 3D quotato; **stima del prezzo** e **officine online** con pacchetto STEP + DXF + CSV; misure delle parabole **in cm**; **elevazione di lavoro unica**, 3D di parabola e feed inclinato e script openEMS/CST generati per quell'elevazione; bibliografia per 23–6 cm |
-| **0.3.0 / 0.3.1** | scheda **🌀 Feed septum** (OK1DFC, W1GHZ, OM6AA) con due connettori per RHCP e LHCP, disegni del setto, simulazione openEMS a 2 porte; esempio OK1DFC + parabola 1,9 m per Bill KB2SA |
+| **0.3.0 / 0.3.1** | prima scheda **🌀 Feed septum** (OK1DFC, W1GHZ, OM6AA) con due connettori per RHCP e LHCP, disegni del setto, simulazione openEMS a 2 porte; esempio OK1DFC + parabola 1,9 m per Bill KB2SA |
 | **0.4** (5/12/2026) | nuovo nome **cm-FeedLab**, installer e cartelle nuove; banda dei **3 cm (10368 MHz)** dove il programma è **mm-FeedLab 1.1.0 intero** (guida WR-90 o WR-75, piastrina λ/4, montaggio, CNC, costi, niente N né SMA); **frequenza del progetto bloccata** dopo la scelta del feed; icona SMA per la scheda Ingresso coassiale |
 | **0.5** (6/12/2026) | scheda **⑦ Modello STEP (CST)** nel Full-wave openEMS: lo STEP di feed e parabola fatto in CST simulato così com'è (esempio: KB2SA 1,9 m di Bill KB2SA); zip portable con cartella **cm-FeedLab** e **cm-FeedLab.bat** |
+| **0.6** (6/12/2026) | **feed septum** nella lista dei feed e nella procedura guidata a 23, 13 e 9 cm, con la sua scheda **🌀 Feed septum** (le schede dei feed normali restano bloccate), 3D del feed completo con connettori, viti e dadi, adattatore a sella per l'OM6AA, risultati openEMS di riferimento e tempo stimato della simulazione; **connettore SMA o N** e **viteria** per tutti i feed; nuova scheda **🕸️ Costruisci la parabola** (parabola a rete su costole) |
 
 ### 1.5 I 3 cm: mm-FeedLab 1.1.0 dentro cm-FeedLab
 
@@ -68,9 +76,13 @@ Scegliendo **10368 MHz (3 cm)** nella barra laterale il programma **diventa mm-F
 
 Tornando a 23, 13, 9 o 6 cm riparte l'interfaccia di cm-FeedLab per 23–6 cm, con l'ingresso coassiale N/SMA e il feed septum.
 
+![A 10368 MHz il programma diventa mm-FeedLab 1.1.0: guida WR-90/WR-75, piastrina, montaggio, CNC]({IMG}/s60_x3cm.jpg)
+
 ### 1.6 La frequenza del progetto è bloccata
 
-Finché non hai scelto il feed puoi cambiare banda liberamente, e il programma ti porta alla **🧭 Procedura guidata**. Dopo la scelta del feed la frequenza **resta quella del progetto**: se la cambi nella barra laterale l'app rifiuta, tiene la frequenza del progetto e mostra un avviso con due pulsanti, **🧭 Ricomincia dalla procedura guidata** (passa alla nuova frequenza, il feed scelto si perde) e **Tieni questa frequenza**.
+Finché non hai scelto il feed puoi cambiare banda liberamente, e il programma ti porta alla **🧭 Procedura guidata**. Dopo la scelta del feed la frequenza **resta quella del progetto**: se la cambi nella barra laterale l'app rifiuta, tiene la frequenza del progetto e mostra un avviso con due pulsanti, **🧭 Ricomincia dalla procedura guidata** (passa alla nuova frequenza, il feed scelto si perde) e **Tieni questa frequenza**. Lo stesso vale per il feed septum.
+
+![Feed scelto a 1296 MHz, banda cambiata in 2320 MHz: l'avviso nella barra laterale]({IMG}/s62_freqlock.jpg)
 
 ## 2. Un po' di teoria, per le bande da 23 a 6 cm
 
@@ -168,6 +180,7 @@ A 23 e 13 cm molte parabole sono **a rete**. Una parte della potenza passa attra
 | **VE4MA / Super-VE4MA** (Barry VE4MA, da Kumar; Super misurato da WD5AGO) | guida tonda con un anello choke | 0.35–0.45 | tubo + choke di lamiera | openEMS / CST |
 | **Chaparral** (Wohlleben; versione TVRO con W6HD) | guida tonda con 3 anelli bassi | 0.25–0.4 | tornio o lamiera | openEMS / CST |
 | **KB2SA, un choke profondo** (Bill KB2SA, 2024) | choke Ø ≈ 2 λ, profondo ≈ λ/2, ottimizzato per il G/T | 0.33–0.40 | tubo + choke di lamiera | openEMS / CST |
+| **Septum** OK1DFC, OM6AA, W1GHZ (23, 13, 9 cm) | setto a gradini: due porte, RHCP e LHCP | 0.33–0.43 (OM6AA con choke fino a 0.50) | lamiera + setto tagliato da una lamiera | openEMS (risultati di riferimento inclusi) |
 
 Note dei progettisti, riportate anche in 📐 Progetto feed:
 
@@ -206,7 +219,7 @@ pip install -e .
 feedlab-gui
 ```
 
-Serve Python 3.10 o più recente. In alternativa `streamlit run feedlab/app.py` apre l'interfaccia nel browser.
+Serve Python 3.10 o più recente. In alternativa `streamlit run feedlab_main.py` apre l'interfaccia nel browser.
 
 ### 3.4 Nuove versioni
 
@@ -241,7 +254,9 @@ La finestra ha la **barra laterale** a sinistra e le **schede** in alto, da usar
 | 🖥️ **Full-wave openEMS** | installazione, analisi, risultati, feed + parabola | §12 |
 | 📦 **Output di progetto** | documenti, prezzo, officine, progetti | §13 |
 | 🧪 **Misure vs simulazione** | S11, diagramma, Sole e cielo freddo, lobo esterno | §14 |
-| ℹ️ **Credits** | autore, licenza, contributori, fonti | §15 |
+| 🌀 **Feed septum** | feed septum OK1DFC, OM6AA, W1GHZ: misure, connettori, setto da tagliare, 3D, openEMS | §15 |
+| 🕸️ **Costruisci la parabola** | parabola a rete su costole: dima, mozzo, rete, pesi, vento, DXF e PDF | §16 |
+| ℹ️ **Credits** | autore, licenza, contributori, fonti | §17 |
 
 **All'avvio non c'è nessuna banda scelta**: finché non scegli frequenza, parabola e feed, le schede dicono cosa manca e dove sceglierlo. Così nessun risultato nasce da un valore che non hai deciso tu. Il **materiale** parte invece da alluminio 6082/6061 T6, il più usato per questi feed.
 
@@ -356,7 +371,7 @@ I valori della parabola sono separati per banda: cambiando banda ritrovi la para
 
 | Campo | Scelte | Effetto |
 |---|---|---|
-| **Polarizzazione** | Lineare · Circolare | con la circolare cm-FeedLab tiene conto delle due sonde e della cross-polarizzazione |
+| **Polarizzazione** | Lineare · Circolare | con la circolare cm-FeedLab tiene conto delle due sonde e della cross-polarizzazione, e propone anche i feed septum (23, 13, 9 cm) |
 | **Obiettivo** | **Massimo guadagno (TX/terrestre)** · **Massimo G/T (RX, EME, sole)** · **Massime prestazioni RX (minimo rumore)** | il G/T bilancia guadagno e rumore; le prestazioni RX scelgono un'illuminazione più morbida e feed con lobi laterali e posteriori più bassi |
 | **Mezzi di costruzione** | **Tornio / CNC** · **Solo lamiera e saldatura** | con solo lamiera cm-FeedLab preferisce feed fatti di tubi e lamiere |
 | **Stima con simulazione rapida** | sì / no | la classifica usa il mode matching (circa 20 s) dove possibile |
@@ -382,9 +397,9 @@ Premi **🔎 Trova il feed migliore**. La tabella ordina i feed adatti alla para
 | **Ingombro Ø mm** | diametro esterno del feed, che fa ombra sulla parabola |
 | **Perché** | il motivo, con i dati pubblicati (per esempio «Super-VE4MA: 79 % calc., 65 % misurato») |
 
-Scegli il feed in **Feed da progettare** e premi **➡️ Usa questo feed**: la barra laterale mostra subito il feed scelto e le altre schede lavorano su quello.
+Scegli il feed in **Feed da progettare** e premi **➡️ Usa questo feed**: la barra laterale mostra subito il feed scelto e le altre schede lavorano su quello. A 23, 13 e 9 cm, con polarizzazione **circolare**, la classifica comprende anche i **feed septum** (§15).
 
-![Classifica dei feed per la parabola da 190 cm, f/D 0,35, a 23 cm: VE4MA, KB2SA, Chaparral]({IMG}/s07_ranking.jpg)
+![Classifica dei feed per la parabola da 190 cm, f/D 0,35, a 23 cm, polarizzazione circolare: i tre septum, poi VE4MA, KB2SA, Chaparral]({IMG}/s07_ranking.jpg)
 
 Su parabole profonde (f/D 0,33–0,45) vincono i feed con choke; da f/D 0,55 in su compare il W2IMU:
 
@@ -396,7 +411,7 @@ Su parabole profonde (f/D 0,33–0,45) vincono i feed con choke; da f/D 0,55 in 
 
 ### 6.1 Tipo di feed e quote
 
-- **Tipo di feed**: puoi cambiare feed anche qui, senza passare dalla classifica.
+- **Tipo di feed**: puoi cambiare feed anche qui, senza passare dalla classifica. A 23, 13 e 9 cm l'elenco finisce con i tre feed 🌀 septum: sceglierne uno apre la scheda 🌀 Feed septum (§15).
 - **Spessore parete (mm)**: 2,5 mm di default su tutte le bande (tubi e lamiere comuni). Cambia l'esterno, non l'interno.
 - **Spessore piastra di fondo (mm)**: il backshort; «automatico» lo sceglie cm-FeedLab.
 - **Quote (modificabili)**: tutte le quote interne in mm, con il loro nome tecnico. Per i feed con choke: **diametro della tromba** (horn_diam), **larghezza**, **profondità** e **arretramento dell'anello** (ring_width, ring_depth, ring_setback), **spessore della parete dell'anello** (ring_wall), **lunghezza** (length). Per il W2IMU: **Ø ingresso A**, **Ø apertura B**, **semiangolo del cono**, **lunghezza di fase C**.
@@ -483,7 +498,7 @@ Ogni quota lavorata varia dentro la sua tolleranza: cm-FeedLab stima con un **Mo
 
 ## 8. 📈 Simulazione & S11
 
-Simulazione rapida del feed (mode matching), per i feed lisci. Per i feed con anelli o choke la scheda lo dice e mostra l'efficienza attesa dalle simulazioni W1GHZ/WD5AGO e i dati del progetto; i risultati veri vengono da openEMS (§12).
+Simulazione rapida del feed (mode matching), per i feed lisci. Per i feed con anelli o choke la scheda lo dice e mostra l'efficienza attesa dalle simulazioni W1GHZ/WD5AGO e i dati del progetto; i risultati veri vengono da openEMS (§12). Con un feed septum la scheda mostra i risultati openEMS di riferimento del septum (§15.5).
 
 ![Simulazione rapida: comandi e S11 del W2IMU a 2320 MHz]({IMG}/s54_sim.jpg)
 
@@ -607,7 +622,7 @@ La flangia è piana, il tubo è tondo: agli angoli resta una luce (nell'esempio 
 
 ### 10.6 Il connettore montato (3D)
 
-Il 3D mostra la guida d'ingresso sezionata, la piastra di fondo, la flangia, il corpo del connettore, il PTFE nel foro centrale, il pin, la sonda e le viti. **Vista esplosa** separa i pezzi. Si ruota col mouse.
+Il 3D mostra la guida d'ingresso sezionata, la piastra di fondo, la flangia, il corpo del connettore, il PTFE nel foro centrale, il pin, la sonda e le viti (con i dadi, se i fori sono passanti). **Vista esplosa** separa i pezzi. Si ruota col mouse. Sotto il 3D la riga **🔩 Viteria** dice quante viti servono, di che tipo e lunghezza (per esempio 4 viti ISO 4762 M3 × 5 mm, inox A2); la stessa riga è nel disegno PDF.
 
 ![Il connettore N montato sul feed, vista esplosa]({IMG}/s16_coax_3d.jpg)
 
@@ -664,6 +679,7 @@ cm-FeedLab funziona anche senza openEMS: le altre schede usano il simulatore rap
 | **④ Risultati** | analisi dei risultati e G/T vs elevazione da un campo lontano CST |
 | **⑤ Space mapping** | openEMS corregge il modello rapido (feed lisci) |
 | **⑥ Simulazione feed + parabola** | script openEMS e macro CST di feed e parabola insieme, 3D all'elevazione di lavoro |
+| **⑦ Modello STEP (CST)** | lo STEP di feed e parabola fatto in CST o in un CAD, simulato così com'è |
 
 ### 12.1 ① Installazione openEMS
 
@@ -750,6 +766,14 @@ Ogni zip contiene le istruzioni (LEGGIMI).
 ![Stima della simulazione e i pulsanti degli script openEMS e CST]({IMG}/s31_feeddish_scripts.jpg)
 
 **Esempio reale.** Feed KB2SA a due sonde N e parabola primo fuoco da 1,9 m, f/D 0,35, fuoco 65 mm dentro il feed, 4 supporti Ø 20 mm, simulati con openEMS a 100 celle/λ nel feed: guadagno 25,8 dBi, efficienza 57 %, S11 −14,5 dB, isolamento 17,8 dB, HPBW 8,7° (E) e 7,6° (H). Col campo lontano di questa simulazione il codice ANTC originale (Matlab) e cm-FeedLab danno lo stesso G/T entro 0,02 dB: 10,2 dB/K allo zenit, 9,2 dB/K a 30°, 6,8 dB/K a 10°. I file sono nella cartella `examples/kb2sa_1900` del repository.
+
+### 12.7 ⑦ Modello STEP (CST)
+
+Se hai già il modello 3D completo dell'antenna (fatto in CST o in un CAD), cm-FeedLab lo simula **così com'è**, senza ridisegnarlo. Carica il **File STEP** (AP203/AP214/AP242, in millimetri): feed, sonde con il loro coassiale, setto, choke, parabola primo fuoco e bordo. Ogni solido diventa **metallo perfetto** in openEMS senza cambiare forma; i solidi chiamati «Air» restano vuoti; ogni coassiale (pin dentro un tubo, a filo all'estremità esterna) diventa una **porta da 50 Ω**. Si fa una simulazione per porta, come in CST.
+
+Campi: **Frequenza (MHz)**, **Celle per λ nel feed** (100 per i risultati, 30 per una prova), **Celle per λ in aria** (16; 24 per la verifica di convergenza), **Banda da / a (MHz)** (per confrontare con CST usa la stessa banda, Bill KB2SA: 1200–1400 MHz) e **Fine simulazione** (−35 dB per i risultati). Dopo la lettura (circa un minuto) cm-FeedLab dice diametro, f/D e posizione del fuoco della parabola trovata e quante porte ha visto, poi dà **📦 File openEMS (una cartella per porta)** e **▶️ Avvia qui in background**. A simulazioni finite, ④ Risultati si apre da solo su tutte le porte. Esempio nel repository: `examples/kb2sa_step_1900` (KB2SA 1,9 m di Bill KB2SA).
+
+![⑦ Modello STEP (CST)]({IMG}/s61_step_cst.jpg)
 
 ## 13. 📦 Output di progetto
 
@@ -843,21 +867,216 @@ Carica il lobo del feed esportato da un altro simulatore (**CST .txt**, **HFSS .
 
 ![④ Lobo da CST / HFSS / GRASP]({IMG}/s42_measure_cst.jpg)
 
-## 15. ℹ️ Credits
+## 15. 🌀 Feed septum
 
-La scheda riporta versione, autore e contatti, il riquadro **💙 Sostieni cm-FeedLab** (livelli Alluminio 5 €, Ottone 10 €, Rame 20 €, Argento 50 €, Oro 100 €, Platino offerta libera, con **Dona con PayPal**), la **licenza** GNU GPL v3, i **contributori e beta tester** (tra cui **Bill KB2SA** per il modello feed + parabola, il G/T in funzione dell'elevazione, il codice ANTC e le tabelle) e le **fonti tecniche** per 23–6 cm: W1GHZ, VE4MA, WD5AGO, KB2SA, OK1DFC, OM6AA, KA1GT, Otoshi, Ruze, Kildal, Balanis, ANTC (Macaš, Galuščák).
+Il **feed septum** dà la **polarizzazione circolare senza ibrido**: un **setto a gradini** (una lamiera tagliata) divide la guida in due metà, ognuna con la sua sonda e il suo connettore **N o SMA**. Una porta riceve in **RHCP**, l'altra in **LHCP**: con la parabola, una per trasmettere e una per ricevere l'eco EME (che torna con il senso invertito). cm-FeedLab ne propone tre, a **23, 13 e 9 cm** (a 6 e 3 cm non ci sono):
+
+| Feed | Guida | f/D adatto | Note |
+|---|---|---|---|
+| **OK1DFC septum quadrato** | quadrata, lato 0,63 λ | 0,35–0,40 | misure del foglio di calcolo di OK1DFC (1296 MHz) scalate con λ; il più costruito in EME |
+| **OM6AA septum circolare** | tonda, Ø 0,8 λ | 0,35–0,40 (con choke 0,38–0,50) | OM6AA non ha pubblicato i gradini: proporzioni OK1DFC portate in guida tonda e ottimizzate con openEMS; **choke** facoltativo per parabole meno profonde |
+| **Septum quadrato con choke tondo, W1GHZ** | quadrata con choke | 0,33–0,43 | choke tondo a filo della bocca (W1GHZ) |
+
+### 15.1 Come si sceglie
+
+Il septum compare **solo a 23, 13 e 9 cm** in due posti:
+
+- nella **classifica della 🧭 Procedura guidata** (§5.8), con i feed normali: con polarizzazione **Circolare** spesso è in testa, perché non serve l'ibrido;
+- nell'elenco **Tipo di feed** di **📐 Progetto feed**, in fondo, con l'icona 🌀.
+
+![Classifica a 1296 MHz, parabola 190 cm f/D 0,35 a rete, polarizzazione circolare: i tre septum in testa]({IMG}/s63_ranking_septum.jpg)
+
+Scelto un septum, cm-FeedLab apre la scheda **🌀 Feed septum**. Le schede dei feed a simmetria circolare (📐 Progetto feed, 🎛️ Laboratorio, 🧊 Modello 3D, Ingresso coassiale, 📄 Disegno & STEP) **restano bloccate** e mostrano due pulsanti: **🌀 Vai a Feed septum** e **🧭 Ricomincia dalla procedura guidata** (per tornare a un feed normale). **📈 Simulazione & S11** e **🌐 Lobo 3D** mostrano invece i risultati openEMS di riferimento del septum. La frequenza resta bloccata come per gli altri feed (§1.6).
+
+![Con un septum scelto le schede dei feed normali restano bloccate]({IMG}/s72_septum_blocked.jpg)
+
+### 15.2 I dati del feed
+
+![La scheda 🌀 Feed septum: tipo, frequenza, connettore, lamiere, flangia, fori]({IMG}/s64_septum.jpg)
+
+- **Feed septum**: OK1DFC, OM6AA o W1GHZ (puoi cambiarlo qui; il progetto segue la scelta).
+- **Frequenza**: quella della barra laterale, bloccata per il progetto.
+- **Connettore**: **N** o **SMA** (proposto secondo la banda).
+- **Lamiera del setto (mm)**: proposta secondo λ; **Parete della guida (mm)**: 2,5 mm di default, come per gli altri feed.
+- **Choke OM6AA (f/D 0,5)**: solo per l'OM6AA, anello 0,61 λ × 0,47 λ, 0,15 λ dietro la bocca, per parabole meno profonde.
+- **Flangia del connettore**: le flange quadre a 4 fori cambiano tra i costruttori (per esempio 25,4 mm con fori a 18,25 mm); controlla il datasheet del tuo connettore. Con **Altra** usi le misure scritte nella scheda Ingresso coassiale (§10.4).
+- **Fori di fissaggio**: **filettati nella parete** oppure **passanti con dado** all'interno (meglio con pareti sottili, sotto 2,5 mm con M3).
+- **Appoggio della flangia sul tubo** (solo OM6AA, guida tonda): **diretto**, **adattatore a sella** in alluminio (STEP e STL nel pacchetto) o **zona spianata**. Con la guida quadra la flangia appoggia sulla parete piana.
+- **Sonde (taratura)**: lunghezza della sonda e distanza dal fondo, già ottimizzate con openEMS. Si rifila la sonda per il minimo S11.
+
+Sotto i dati, un riquadro spiega **come lavora cm-FeedLab sul septum**: le simulazioni veloci valgono solo per i feed a simmetria di rotazione, quindi il septum non si calcola al volo; le misure proposte sono già verificate con openEMS a 100 celle/λ. Se cambi sonde, lamiera, parete o choke compare un avviso: i risultati di riferimento non valgono più e conviene simulare il tuo feed con openEMS (§15.6). Un riquadro verde o giallo dice se l'**f/D della parabola** è nel campo del feed.
+
+![Il 3D semplice e la tabella: guida, setto, gradini, sonde, taglio della guida, viteria]({IMG}/s65_septum2.jpg)
+
+La tabella accanto al 3D riassume frequenza, guida (lato interno o Ø, parete), lunghezza, lamiera del setto, sonde (Ø, lunghezza, distanza dal fondo), frequenza di taglio della guida, le misure di ogni gradino e la **Viteria** (per esempio 8 viti ISO 4762 M3 × 5 mm a brugola, inox A2).
+
+### 15.3 Il feed completo in 3D
+
+Il 3D mostra il feed **come si costruisce**: guida e piastra di fondo, setto, sonde saldate al centrale, i due connettori con flangia, corpo e PTFE, le viti (e i dadi), il choke e, per l'OM6AA, l'adattatore a sella. **Sezione a quarto** apre la guida per vedere il setto; **Vista esplosa dei connettori** stacca connettori e viti. Sotto: la riga **🔩 Viteria** e, per la guida tonda, le misure della sella (spessore al centro e ai bordi) o della zona spianata.
+
+![Il feed completo OK1DFC con la sezione a quarto]({IMG}/s66_septum_3d.jpg)
+
+![OM6AA in guida tonda con l'adattatore a sella (in blu) e la vista esplosa]({IMG}/s74_om6aa_3d.jpg)
+
+### 15.4 Setto da tagliare e file
+
+Il disegno del **setto da tagliare** è quotato gradino per gradino (lunghezza × altezza), dal fondo verso la bocca. I pulsanti:
+
+- **✂️ Setto DXF (1:1)**: per il laser, il plasma o per stamparlo e tagliarlo a mano;
+- **📐 Sviluppo guida DXF**: la lamiera della guida con i fori dei connettori e le pieghe (guida quadra) o la dima da avvolgere sul tubo (guida tonda);
+- **📄 Disegno PDF**: A3 con il setto quotato, la sezione, la vista frontale, i fori dei connettori e lo sviluppo;
+- **🧊 Prepara STEP, STL e tutto il pacchetto** → **⬇️ Pacchetto completo** (DXF, PDF, STEP, STL; per l'OM6AA anche la sella).
+
+![Setto da tagliare e pulsanti dei file]({IMG}/s68_septum_cut.jpg)
+
+### 15.5 Risultati di riferimento (openEMS)
+
+Sono i risultati openEMS a **100 celle/λ** del feed come lo progetta cm-FeedLab (porta 1; la porta 2 dà l'altra polarizzazione con gli stessi numeri). Le misure scalano con λ, quindi valgono anche a 13 e 9 cm. Si leggono **S11 a f0**, **isolamento** tra le porte, **rapporto assiale**, **polarizzazione della porta 1** ed **efficienza sulla tua parabola**, poi i grafici di S11 e accoppiamento S21, del rapporto assiale in asse e il **diagramma di radiazione** in polarizzazione circolare (copolare e incrociata a φ 0°, 45°, 90°). Per l'OK1DFC: S11 −24 dB, isolamento 29,5 dB, rapporto assiale 2,1 dB, η 72 % su una parabola f/D 0,35.
+
+![Risultati di riferimento OK1DFC a 1296 MHz]({IMG}/s69_septum_ref.jpg)
+
+### 15.6 Simulazione openEMS
+
+Se cambi delle misure, simula il tuo feed. Il modello è 3D completo (il septum non ha simmetria) con **due porte coassiali da 50 Ω**: in ogni run una porta è alimentata e l'altra è chiusa su 50 Ω; due run danno RHCP e LHCP, l'isolamento e il rapporto assiale. Regola di cm-FeedLab: **100 celle per λ nel feed**. Con **Feed + parabola in un solo modello** la simulazione dà anche il lobo dell'antenna intera (molte ore).
+
+Il riquadro azzurro dà la **stima del tempo per questo PC**, calcolata dai core del processore e dalla RAM (per esempio con 4 thread e 16 GB: circa 2 h per porta, 4 h e mezza per le due porte). I pulsanti:
+
+- **📦 File openEMS (2 porte)**: script per porta 1 e porta 2, `run_both.py` e istruzioni, da lanciare su qualsiasi PC con openEMS;
+- **▶️ Avvia qui in background (2 porte)**: se openEMS è installato (§12.1); le simulazioni si seguono in 🖥️ Full-wave openEMS → ③ Simulazioni;
+- **📦 Macro CST**: macro VBA per CST Studio Suite (versioni vecchie e nuove), stesso modello con due porte discrete da 50 Ω.
+
+In **Risultati openEMS** carichi i `results.json` delle due porte (fatti qui, su un altro PC o col workflow di GitHub): cm-FeedLab mostra le stesse grandezze dei risultati di riferimento per il tuo feed. Le simulazioni avviate qui compaiono anche in 🖥️ Full-wave openEMS, con il G/T in funzione dell'elevazione e il campo lontano per CST quando c'è la parabola.
+
+![Simulazione openEMS del septum: stima del tempo e file]({IMG}/s71_septum_oems.jpg)
+
+> **Fonti.** OK1DFC, foglio di calcolo del septum (23 cm) e pagina del feed; R. Galuščák OM6AA e P. Hazdra, *Prime-focus circular waveguide feed with septum polarization transformer*; P. Wade W1GHZ, *Septum Polarizers and Feeds*; verifiche con feed e parabola nello stesso modello come chiesto da Bill KB2SA.
+
+## 16. 🕸️ Costruisci la parabola
+
+Questa scheda aiuta a **costruire da sé una parabola a rete a primo fuoco**: **costole** radiali come i raggi del sole serrate su un **mozzo**, **rete** legata sulle costole, **anelli**, **puntoni** dietro fino a un nodo sull'asse e **gambe del feed**. Il profilo delle costole è **Y = X² / (4F)**, come nel foglio di calcolo classico; in più cm-FeedLab dà il **disegno quotato per tracciare la dima**, l'**errore della rete** tesa dritta tra le costole e **quante costole servono**, gli **spicchi di rete** e il loro **piano di taglio**, il **mozzo**, la **distinta**, i **pesi** e una **stima del vento**.
+
+La scheda si usa anche **senza aver scelto il feed**. Nell'esempio di questo capitolo: parabola da **480 cm, f/D 0,5, a 1296 MHz**.
+
+![La scheda 🕸️ Costruisci la parabola: parabola e costole]({IMG}/s75_db_top.jpg)
+
+### 16.1 La parabola
+
+- **Parabola**: **quella del progetto** (diametro e f/D della procedura guidata, se è a primo fuoco) oppure **altre misure**: scrivi **Diametro (cm)** e **f/D**. Con una parabola offset nel progetto si costruisce comunque una parabola a primo fuoco.
+- **Frequenza**: quella del progetto (bloccata) o, senza progetto, una banda a scelta. Serve per l'errore della rete e per la freccia ammessa delle costole.
+
+### 16.2 Costole
+
+- **Numero automatico**: cm-FeedLab propone il numero più piccolo di costole intere (multiplo di 4) con **perdita della rete tra le costole ≤ 0,1 dB** alla tua frequenza, col feed nel fuoco della rete. Togliendo la spunta scrivi tu il numero (**Costole intere**): se è troppo basso un avviso dice quante ne servono.
+- **Mezze costole**: una costola corta tra due intere, dall'anello verso il bordo, che dimezza il varco della rete dove è più largo, con meno materiale (OK1DFC 8 m: 18 + 36). **Le mezze costole partono a** una percentuale del raggio.
+- **Correggi la focale delle costole**: la rete tesa dritta tra due costole fa una parabola un po' più corta; curvando le costole con una focale un po' più lunga la rete fa proprio la F voluta.
+- **Costola**: **tubo o profilato curvato** (si curva sulla dima) oppure **piastra sagomata** (alluminio o compensato, tagliata col contorno del DXF; scrivi l'altezza al mozzo e al bordo).
+- **Passo della tabella**: 10, 5 o 1 cm.
+- **Materiale**: alluminio (di default), acciaio zincato o inox. **Sezione delle costole**: tubo quadro, rettangolare o tondo, tondo o piatto pieno, profilati a L, U o T (b larghezza, h altezza, t spessore). Con **Misure proposte** cm-FeedLab sceglie il tubo quadro più piccolo la cui punta, col peso suo e della rete, si piega meno di **λ/50 (al massimo 3 mm)** con la parabola rivolta all'orizzonte (nell'esempio □ 20 × 20 × 1,5 mm).
+
+### 16.3 Mozzo, anelli, telaio e rete
+
+![Mozzo, anelli, telaio posteriore e rete]({IMG}/s76_db_hub.jpg)
+
+- **Ø piastre del mozzo (cm)** e **Costola dentro il mozzo (mm)**: il **mozzo a raggiera** stringe le costole tra due piastre, due bulloni per costola. **Foro per il palo** e **Fori dei bulloni**.
+- **Anelli intermedi**: oltre a quello del bordo (e a quello da cui partono le mezze costole).
+- **Gambe del feed**: 3 o 4. Il numero di costole deve essere un multiplo delle gambe, così ogni gamba parte da una costola (altrimenti un avviso).
+- **Puntoni posteriori** (nessuno, una o due file) e **Nodo dei puntoni dietro il vertice (cm)**.
+- **Sormonto della rete per lato (cm)**: quanto lo spicchio sborda sulla costola per legarlo.
+- **Rete**: **passo della maglia** e **Ø del filo** (partono dalla rete della procedura guidata, se c'è), **materiale**, **larghezza del rotolo**, **spicchi** interi o in due metà cucite (o in automatico quello che spreca meno).
+
+### 16.4 Risultati, 3D e schema quotato
+
+In alto: **profondità al centro**, **angolo di bordo dal fuoco**, **sviluppo di una costola**, **superficie della rete**, **varco massimo della rete**. Il riquadro colorato dà l'**errore della rete** tesa dritta tra le costole: errore di percorso rms e di picco e perdita col feed a F. La rete fa una parabola di focale un po' più corta: col centro di fase del feed lì (pochi cm più vicino alla parabola) la perdita scende ancora. Verde fino a 0,1 dB, giallo fino a 0,5 dB, rosso oltre.
+
+![Risultati: 20 costole, errore della rete 6,2 mm rms, perdita 0,06 dB col feed nel fuoco della rete]({IMG}/s77_db_results.jpg)
+
+Seguono la **parabola in 3D** (costole, anelli, puntoni, mozzo e palo, gambe del feed, fuoco) e lo **schema quotato** (vista frontale con le costole e sezione laterale con F, profondità, gambe e puntoni).
+
+![Parabola in 3D]({IMG}/s78_db_3d.jpg)
+
+![Schema quotato: vista frontale e sezione]({IMG}/s79_db_2d.jpg)
+
+Il grafico **Perdita della rete tra le costole** mostra la perdita in funzione del numero di costole (feed a F e feed nel fuoco della rete; la linea tratteggiata rossa è la tua scelta), accanto alla **distinta materiali**.
+
+![Perdita in funzione del numero di costole e distinta]({IMG}/s80_db_loss.jpg)
+
+### 16.5 Profilo delle costole e dima
+
+La tabella **Profilo delle costole** dà, per ogni r: profondità Y, quota sotto il piano del bordo, la distanza **lungo la costola** da segnare sul tubo dritto (dal capo dentro il mozzo) prima di curvarlo, e la pendenza. Ogni segno deve finire alla sua profondità sulla dima.
+
+**Dima da tracciare a grandezza reale.** Una parabola da 5 m non sta su un foglio: la dima si traccia su un pannello (nell'esempio almeno 260 × 80 cm) con un **bordo dritto** di riferimento.
+
+1. Segna sul bordo dritto l'asse e le **stazioni X** (ogni 10 cm), misurate sempre dall'asse lungo il bordo.
+2. A ogni stazione, con la squadra, segna l'altezza **R** (linea della rete, il davanti della costola) e **D** (dorso della costola, dove si taglia la dima).
+3. Pianta un chiodino su ogni punto e appoggia un **listello flessibile**: dà la curva. Taglia lungo D.
+4. Curva ogni costola sulla dima, controllando i segni fatti lungo il tubo.
+
+Il disegno quotato con queste istruzioni è la **seconda pagina dei disegni PDF**. Per parabole fino a **150 cm** c'è anche la **dima 1:1 su fogli A4** (stampare al 100 %, controllare la barra da 100 mm, unire i fogli con le crocette).
+
+![Tabella della dima: X, R, D, lungo la costola]({IMG}/s82_db_template.jpg)
+
+![La pagina della dima nei disegni PDF]({IMG}/s90_db_pdf_template.jpg)
+
+### 16.6 Anelli, puntoni, spicchi e dettagli
+
+**Anelli e puntoni**: raggio, profondità, posizione lungo la costola e lunghezza di ogni anello (anche come N pezzi dritti), di ogni puntone (con l'angolo dall'asse) e delle gambe del feed. **Spicchio di rete**: N spicchi uguali da costola a costola, con lunghezza, larghezza al mozzo e al bordo e il sormonto per lato. La rete si lega **ogni 5–10 cm** e va **tesa bene**: il calcolo dell'errore la considera dritta da costola a costola.
+
+![Anelli, puntoni e spicchio di rete]({IMG}/s83_db_rings.jpg)
+
+**Dettagli costruttivi** (misure in mm): A) il **mozzo a raggiera** visto dall'alto, con le costole tra due piastre e due bulloni ciascuna; A1) la sezione lungo due costole opposte, esplosa; B) l'**anello sotto le costole** con una squadretta e due bulloni; C) la **rete sopra la costola**, i due spicchi sovrapposti e fermati da una piattina avvitata o da legature; D) il **puntone** con i capi schiacciati e un bullone.
+
+![Dettagli costruttivi: mozzo a raggiera, anello, rete sulla costola, puntone]({IMG}/s84_db_details.jpg)
+
+### 16.7 Spesa, pesi e vento
+
+**Peso della parabola** (costole, anelli, puntoni, gambe, mozzo, rete e viteria; senza feed e palo), **peso della rete**, **rete netta e da comprare**, **barre da 6 m** e **freccia della punta di una costola** (peso proprio + rete, parabola all'orizzonte, confrontata con λ/50). Se la freccia è troppa, un avviso consiglia una sezione più robusta o una fila di puntoni in più. La tabella elenca ogni voce con quantità, note e kg (nell'esempio 57,8 kg in tutto, di cui 16,3 kg di rete).
+
+![Spesa e pesi]({IMG}/s86_db_weights.jpg)
+
+**Vento (stima)**: pressione e forza sulla parabola a rete a 50, 80, 100, 130 e 150 km/h, in N e kgf, con la parabola piena per confronto. La rete conta per la sua superficie piena (maglia e filo), più costole e puntoni; parabola di fronte al vento.
+
+> ⚠️ **Il carico del vento è solo una STIMA.** Il carico vero si ricava dalle norme (EN 1991-1-4) o da una simulazione CFD, e il sostegno (telaio, costole, palo e plinto di fondazione) va verificato con un'analisi agli elementi finiti (FEM) o un calcolo strutturale fatto da un esperto di strutture. L'autore di cm-FeedLab non si prende alcuna responsabilità per danni a cose o persone.
+
+![Vento (stima) con l'avviso]({IMG}/s87_db_wind.jpg)
+
+### 16.8 Piano di taglio della rete e file
+
+Il **piano di taglio** dice quanti spicchi tagliare, quanti ne stanno in una striscia del rotolo, quanta rete comprare e lo **scarto**. Il rotolo si taglia in strisce lunghe uno spicchio; in ogni striscia gli spicchi si affiancano uno in su e uno in giù, così la parte larga sta accanto a quella stretta. Se lo spicchio con i sormonti è più largo del rotolo si taglia in due metà lungo la mezzeria e si cuce. Con un rotolo più largo lo scarto cala.
+
+![Piano di taglio della rete]({IMG}/s88_db_cut.jpg)
+
+**File per costruirla**: **📏 Costola / dima DXF (1:1)**, **🕸️ Spicchio di rete DXF (1:1)**, **⚙️ Piastra del mozzo DXF**, **✂️ Piano di taglio della rete DXF**, **📊 Profilo ogni cm (CSV)**. Con **📄 Prepara disegni PDF e pacchetto** arrivano i **📄 Disegni PDF** (schema, dima quotata, mozzo, dettagli, distinta), la **🖨️ Dima 1:1 su fogli A4** (fino a 150 cm) e **📦 Tutto in uno zip**.
+
+![File per costruirla]({IMG}/s89_db_files.jpg)
+
+### 16.9 Passo passo
+
+1. Scegli diametro, f/D e frequenza; lascia il **numero automatico** di costole e le **misure proposte** della sezione.
+2. Guarda la perdita della rete: se vuoi meno costole, prova le **mezze costole**.
+3. Scegli mozzo, anelli, gambe e puntoni; controlla la freccia delle costole e il peso.
+4. Compra il materiale dalla distinta (barre da 6 m, rete da comprare) e taglia la rete col piano di taglio.
+5. Traccia la **dima** (pagina 2 del PDF) e curva le costole; prepara le piastre del mozzo dal DXF.
+6. Monta le costole nel mozzo, poi anelli e puntoni; lega gli spicchi di rete tesi sulle costole.
+7. Monta le gambe e il feed: il centro di fase del feed va nel **fuoco della rete** indicato nei risultati.
+8. Fai verificare il sostegno (palo, plinto, telaio) a chi fa calcoli strutturali.
+
+> **Fonti.** Profilo Y = X²/(4F) come il foglio di calcolo *Dish calculator*; K2RIW, *A 12-Foot Stressed Parabolic Dish* (ARRL Handbook); OK1DFC, *Construction of 8 m offset dish for EME operation*; IK3GHY, *A Portable Foldable 2.5 m Dish* (DUBUS 2/2026); IK1HGI, parabola a rete da 120 cm; J. Ruze, perdita per errore di superficie. L'errore della rete tra le costole lo calcola cm-FeedLab dalla geometria.
+
+## 17. ℹ️ Credits
+
+La scheda riporta versione, autore e contatti, il riquadro **💙 Sostieni cm-FeedLab** (livelli Alluminio 5 €, Ottone 10 €, Rame 20 €, Argento 50 €, Oro 100 €, Platino offerta libera, con **Dona con PayPal**), la **licenza** GNU GPL v3, i **contributori e beta tester** (tra cui **Bill KB2SA** per il modello feed + parabola, il G/T in funzione dell'elevazione, il codice ANTC e le tabelle) e le **fonti tecniche** per 23–6 cm: W1GHZ, VE4MA, WD5AGO, KB2SA, OK1DFC, OM6AA, KA1GT, Otoshi, Ruze, Kildal, Balanis, ANTC (Macaš, Galuščák), e per la parabola a rete autocostruita K2RIW, OK1DFC, IK3GHY, IK1HGI e W1GHZ.
 
 ![Credits: autore, donazioni, licenza]({IMG}/s43_credits.jpg)
 
 ![Fonti tecniche]({IMG}/s44_credits_sources.jpg)
 
-## 16. Esempi completi
+## 18. Esempi completi
 
-### 16.1 23 cm EME: parabola a rete da 190 cm con feed KB2SA
+### 18.1 23 cm EME: parabola a rete da 190 cm con feed KB2SA
 
 1. **Barra laterale**: Banda **1296 MHz (23 cm)**, materiale alluminio.
 2. **🧭 Procedura guidata**: **Primo fuoco**, Diametro **190 cm**, Conosco **f/D**, f/D **0,35**, Superficie **A rete**, rete quadrata saldata **A 12,7 mm, d 1 mm**, RMS 3 mm; Polarizzazione **Circolare**, Obiettivo **Massimo G/T**, Mezzi **Solo lamiera e saldatura**, Illuminazione **Automatica**. Il riquadro Parabola dice angolo di apertura 142°, perdita della rete −0,12 dB.
-3. **🔎 Trova il feed migliore** → VE4MA 66,5 %, KB2SA 65 %, Chaparral 64,8 %. Scegli **KB2SA** (ottimizzato per il G/T proprio su questa parabola) → **➡️ Usa questo feed**.
+3. **🔎 Trova il feed migliore** → con la polarizzazione circolare in testa ci sono i septum, poi VE4MA 66,5 %, KB2SA 65 %, Chaparral 64,8 %. Scegli **KB2SA** (ottimizzato per il G/T proprio su questa parabola) → **➡️ Usa questo feed**.
 4. **📐 Progetto feed**: tromba Ø 200,1 mm, choke Ø 460 mm profondo 110 mm, arretramento 30 mm, lunghezza 472 mm, parete 2,5 mm.
 5. **Ingresso coassiale**: **N**, **2 sonde a 90°** (circolare con ibrido), flangia **25,4 mm**; sonda 1 a 78,6 mm dal fondo, lunga 53,2 mm, Ø 4 mm; fori Ø 7 mm + 4 × M3. Supporti 4 × 20 mm; LNA sul connettore.
 6. **📄 Disegno & STEP**: PDF, STEP, STL.
@@ -865,7 +1084,7 @@ La scheda riporta versione, autore e contatti, il riquadro **💙 Sostieni cm-Fe
 8. **📦 Output di progetto**: genera i documenti, guarda la stima del prezzo (in Europa circa 200 € in officina, 85 € fai da te), prepara il pacchetto per l'officina.
 9. Feed costruito: **🧪 Misure** → S11 (accorcia la sonda), poi **③ Sole e cielo freddo** (posizione del feed a passi di 10 mm, arretramento del choke a passi di 5 mm).
 
-### 16.2 13 cm: parabola piena da 120 cm con W2IMU
+### 18.2 13 cm: parabola piena da 120 cm con W2IMU
 
 1. Banda **2320 MHz (13 cm)**.
 2. Primo fuoco, **120 cm**, f/D **0,6**, **Piena**, polarizzazione **Lineare**.
@@ -874,17 +1093,29 @@ La scheda riporta versione, autore e contatti, il riquadro **💙 Sostieni cm-Fe
 5. **📈 Simulazione & S11**: η 67,5 %, taper 12,4 dB, centro di fase 6,5 mm davanti all'apertura: metti lì il fuoco.
 6. **Ingresso coassiale**: N o SMA, 1 sonda; poi Disegno, Output, openEMS per confermare l'S11 visto dal connettore.
 
-### 16.3 6 cm: parabola offset
+### 18.3 23 cm EME con un septum OK1DFC
+
+1. Banda **1296 MHz**, la stessa parabola a rete da 190 cm f/D 0,35, polarizzazione **Circolare**.
+2. **🔎 Trova il feed migliore** → scegli **OK1DFC septum quadrato** → **➡️ Usa questo feed**: si apre la scheda 🌀 Feed septum.
+3. Connettore **N**, flangia 25,4 mm, fori filettati: guarda il 3D, la riga **🔩 Viteria** e i risultati di riferimento (S11 −24 dB, isolamento 29,5 dB, η 72 %).
+4. Scarica il **✂️ Setto DXF**, lo **📐 sviluppo** della guida e il **📄 disegno PDF**, oppure tutto il pacchetto.
+5. Se cambi sonde o lamiera: **📦 File openEMS (2 porte)** o **▶️ Avvia qui**, e carica i risultati.
+
+### 18.4 6 cm: parabola offset
 
 Banda **5760 MHz**, **Offset**, **Diametro + f/D (come nei datasheet)** con f/D offset 0,6 (o le misure del riflettore). cm-FeedLab calcola l'f/D equivalente vista dal feed (circa 0,69, quindi un feed stretto) e la classifica propone i feed adatti. Connettore **SMA**.
 
-### 16.4 Frequenza libera
+### 18.5 Frequenza libera
 
 Con **Altra frequenza…** e per esempio **8400 MHz** tutto funziona come sulle bande fisse: la parabola parte dai valori tipici dei 6 cm, il feed e il connettore si calcolano per quella frequenza.
 
-## 17. Domande frequenti
+### 18.6 Una parabola a rete da 4,8 m da costruire
 
-**Il Laboratorio dice che non sa calcolare il mio feed.** VE4MA, Chaparral e KB2SA hanno i choke, che il simulatore rapido non modella. Cambia le quote in 📐 Progetto feed e verificale con openEMS (sweep di un parametro).
+**🕸️ Costruisci la parabola**, **altre misure**, **480 cm**, f/D **0,5**, a 1296 MHz: 20 costole intere in tubo quadro di alluminio 20 × 20 × 1,5 mm, perdita 0,06 dB col feed nel fuoco della rete, rete da 6 mm con filo da 0,6 mm, peso della parabola circa 58 kg. Scarica i disegni PDF, traccia la dima dalla pagina 2, taglia la rete col piano di taglio (§16).
+
+## 19. Domande frequenti
+
+**Il Laboratorio dice che non sa calcolare il mio feed.** VE4MA, Chaparral e KB2SA hanno i choke, che il simulatore rapido non modella. Cambia le quote in 📐 Progetto feed e verificale con openEMS (sweep di un parametro). I feed septum si progettano nella loro scheda, con i risultati openEMS di riferimento.
 
 **Perché l'efficienza della classifica è più alta di quella che misuro?** È calcolata su una parabola ideale: sulle parabole reali aspettati 12–15 punti in meno. Le differenze tra feed restano valide.
 
@@ -893,6 +1124,10 @@ Con **Altra frequenza…** e per esempio **8400 MHz** tutto funziona come sulle 
 **La rete è nel modello openEMS?** No: la parabola è simulata piena; la perdita della rete (Otoshi) si aggiunge dopo nel G/T.
 
 **Il connettore che ho comprato non è tra quelli proposti.** Scegli **Altra** e scrivi le quote A–F, oppure carica il datasheet e controlla i valori letti.
+
+**Non riesco a cambiare banda.** Scelto il feed, la frequenza del progetto è bloccata (§1.6): usa **🧭 Ricomincia dalla procedura guidata**.
+
+**cm-FeedLab mi dice se la mia parabola autocostruita regge il vento?** No: dà solo una stima del carico del vento. Telaio, palo e plinto li verifica un esperto di strutture (§16.7).
 
 **Dove trovo i file generati?** Nella cartella output mostrata in 📦 Output di progetto (pulsante **📂 Apri la cartella**).
 

@@ -47,14 +47,15 @@ COVER_TXT = {
                version="Versione", author="Software progettato da Ivan De Cesaris, IZ0JNY",
                license="Software libero GNU GPL v3 · github.com/IZ0JNY/FeedLab-cm",
                toc="Indice", page="pag."),
-    "en": dict(kicker="Microwave feed / illuminator design laboratory",
-               title="User Manual", band="10 – 134 GHz",
-               lead="From the dish to the finished part: feed choice, design, simulation, tolerances, λ/4 matching "
-                    "plate, assembly, PDF drawings, STEP and STL, full-wave check with openEMS and comparison with "
-                    "measurements.",
-               hero="W2IMU dual-mode · 10.368 GHz · quarter section from FeedLab's 3D model",
-               plate="W2IMU λ/4 WR-90 plate: dimensions in mm from FeedLab's PDF drawing",
-               names=["Axial Corrugated", "VE4MA (choke)", "Chaparral", "Skobelev", "Pickett-Potter"],
+    "en": dict(kicker="Feed design for dishes on 23, 13, 9, 6 and 3 cm",
+               title="User Manual", band="1.2 – 10.4 GHz",
+               lead="From the dish to the finished feed: solid or mesh dish, feed choice and design, N or SMA "
+                    "coaxial input, septum feeds, drawings, STEP and STL, feed and dish in openEMS and CST, "
+                    "G/T against elevation, and your own mesh dish.",
+               hero="KB2SA, one deep choke · 1296 MHz · quarter section from cm-FeedLab's 3D model",
+               plate="Holes of the N connector: dimensions from the Coaxial input tab",
+               names=["W2IMU · 13 cm", "VE4MA · 23 cm", "Chaparral · 9 cm", "KB2SA · 6 cm"],
+               thumbs=["w2imu", "lsc_ve4ma", "lsc_chaparral", "kb2sa"], hero_img="hero_kb2sa", plate_img="connector_drawing_en",
                version="Version", author="Software designed by Ivan De Cesaris, IZ0JNY",
                license="Free software GNU GPL v3 · github.com/IZ0JNY/FeedLab-cm",
                toc="Contents", page="p."),
@@ -293,7 +294,7 @@ def build(lang: str, quick: bool = False) -> Path:
     title = f"cm-FeedLab {__version__} — {QUICK['title'] if quick else TITLES[lang]}"
     body, heads = body_html(lang, quick)
     # chapters run on, no forced page break: no half-empty pages before a chapter (Ivan, 5/12/2026)
-    extra = "h2 { page-break-before: auto; margin-top: 18pt; }" if lang == "it" else ""
+    extra = "h2 { page-break-before: auto; margin-top: 18pt; }"
     head = f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><style>{CSS}{extra}</style></head><body>'
     (tmp / "cover.html").write_text(cover_html(lang, quick), encoding="utf-8")
     npm_root = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
