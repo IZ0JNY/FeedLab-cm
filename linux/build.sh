@@ -71,6 +71,8 @@ rm -rf "$SP/bin"
 # 3. the app (the manual's sources and the web site stay in the repository, as on Windows)
 mkdir -p "$DEST/app"
 cp -r "$ROOT/feedlab" "$ROOT/feedlab_x" "$ROOT/.streamlit" "$ROOT/docs" "$DEST/app/"
+test -f "$ROOT/core/feedlab_core/__init__.py" || { echo "FeedLab-core missing: git submodule update --init" >&2; exit 1; }
+cp -r "$ROOT/core/feedlab_core" "$DEST/app/"         # the code shared with mm-FeedLab (submodule core/)
 rm -rf "$DEST/app/docs/manual/img" "$DEST/app/docs/manual/tools" "$DEST/app/docs/web" "$DEST/app/docs/manual/FeedLab_Manuale_IT.pdf"
 cp "$ROOT/feedlab_main.py" "$ROOT/README.md" "$ROOT/LICENSE" "$DEST/app/"
 cp "$ROOT/LICENSE" "$DEST/"

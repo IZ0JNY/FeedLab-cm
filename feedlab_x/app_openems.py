@@ -671,10 +671,10 @@ def _compare_view(results, spec):
 
 # ================================================================== entry point
 def render(S, geo, polar_fig):
-    st.header("Deep analysis full-wave con openEMS (opzionale)")
-    st.caption("cm-FeedLab funziona anche senza openEMS: le altre schede usano il simulatore rapido (secondi). openEMS (FDTD, "
-               "gratuito) serve solo se vuoi un'analisi di riferimento: una simulazione richiede da alcuni minuti a ore, "
-               "per questo la avvii tu, quando serve, e gira in background.")
+    # why openEMS: the shared explanation of FeedLab-core, the same text in cm-FeedLab and mm-FeedLab
+    from feedlab_core import openems_why
+    openems_why.render_header(st, "Deep analysis full-wave con openEMS (opzionale)", lang=i18n.get_lang())
+    openems_why.render(st, lang=i18n.get_lang())
     dish = S.dish or wizard.dish_from_prime(600, 0.6)
     t = st.tabs(["① Installazione openEMS", "② Nuova analisi", "③ Simulazioni", "④ Risultati", "⑤ Space mapping"])
     with t[0]:

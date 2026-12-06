@@ -46,6 +46,9 @@ if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
 New-Item -ItemType Directory -Force "$build\app" | Out-Null
 Copy-Item -Recurse "$root\feedlab" "$build\app\feedlab"
 Copy-Item -Recurse "$root\feedlab_x" "$build\app\feedlab_x"      # 3 cm: FeedLab 1.1.0
+# the code shared with mm-FeedLab (git submodule core/), next to the program package
+if (-not (Test-Path "$root\core\feedlab_core\__init__.py")) { throw "FeedLab-core missing: git submodule update --init" }
+Copy-Item -Recurse "$root\core\feedlab_core" "$build\app\feedlab_core"
 Copy-Item -Recurse "$root\.streamlit" "$build\app\.streamlit"
 Copy-Item -Recurse "$root\docs" "$build\app\docs"
 # the PDFs are enough: the manual sources (screenshots, scripts) stay in the repository
@@ -69,7 +72,7 @@ Progetto: https://github.com/IZ0JNY/FeedLab-cm
 "@
 
 # 5. precompile and self-test with the embedded interpreter
-& "$build\python\python.exe" -m compileall -q "$build\app\feedlab" "$build\app\feedlab_x" | Out-Null
+& "$build\python\python.exe" -m compileall -q "$build\app\feedlab" "$build\app\feedlab_x" "$build\app\feedlab_core" | Out-Null
 & "$build\python\python.exe" -m feedlab.desktop --selftest
 if ($LASTEXITCODE -ne 0) { throw "self-test failed" }
 
