@@ -20,7 +20,7 @@ vuoi ottenere: massimo guadagno, miglior G/T in ricezione o un compromesso. Se u
 quelli tipici della banda. Poi mette in fila i feed adatti (W2IMU, VE4MA e Super-VE4MA, Chaparral, KB2SA, setti OK1DFC, W1GHZ e
 OM6AA) e ti mostra subito lobo, efficienza e perdite della rete.
 
-![La procedura guidata: parabola, obiettivo e classifica dei feed](docs/manual/img/it/s04_wizard.jpg)
+![La procedura guidata: parabola, obiettivo e classifica dei feed](docs/img/readme/wizard.jpg)
 
 ### Il feed prende forma
 
@@ -28,7 +28,7 @@ Scelto il feed, cm-FeedLab calcola ogni quota: guida, choke, cono, setto. A 23�
 programma ti dice dove mettere la sonda, quanto deve essere lunga, che fori fare e quale connettore comprare, e lo disegna
 montato sul tubo. A 3 cm il feed si avvita invece a una guida **WR-90 o WR-75** con la piastrina λ/4, viti comprese.
 
-![Sonda e fori del connettore N, con il connettore montato in 3D](docs/manual/img/it/s14_coax_holes.jpg)
+![Sonda e fori del connettore N, con il connettore montato in 3D](docs/img/readme/connettore.jpg)
 
 ![Feed 10 GHz con piastrina λ/4 e guida WR-90, esploso e spaccato](docs/img/readme/feed_10GHz.jpg)
 
@@ -38,7 +38,7 @@ Un feed va giudicato montato sulla parabola, non da solo. Nel modello 3D vedi l'
 suolo che "scalda" lo spillover: cm-FeedLab calcola temperatura d'antenna e **G/T in funzione dell'elevazione**, con il metodo
 ANTC usato da Bill KB2SA.
 
-![Parabola e feed all'elevazione di lavoro, con T antenna e G/T](docs/manual/img/it/s30_feeddish_3d.jpg)
+![Parabola e feed all'elevazione di lavoro, con T antenna e G/T](docs/img/readme/parabola_feed.jpg)
 
 ### Simulare sul serio, quando serve
 
@@ -46,7 +46,7 @@ Le schede principali rispondono in pochi secondi. Quando vuoi la conferma "full-
 **openEMS** (gratuito) o le macro per **CST**, li lancia e riporta i risultati nel programma. Dalla versione 0.5 puoi anche
 caricare il modello STEP completo di un'antenna fatto in CST e simularlo così com'è, una porta alla volta.
 
-![Risultati full-wave: campo lontano, T antenna e G/T](docs/manual/img/it/s26_results_antc.jpg)
+![Risultati full-wave: si carica il campo lontano e si calcolano T antenna e G/T](docs/img/readme/fullwave.jpg)
 
 ### Dal disegno all'officina
 
@@ -54,7 +54,7 @@ Alla fine hai tutto quello che serve per costruirlo: disegno PDF quotato, STEP e
 pezzi e una **stima del prezzo** (Asia, Europa, USA, oppure "fai da te" con tubo e lamiere già tagliate), con l'elenco delle
 officine online a cui mandare il pacchetto.
 
-![Stima del prezzo e pacchetto per l'officina](docs/manual/img/it/s35_price.jpg)
+![Stima del prezzo e pacchetto per l'officina](docs/img/readme/prezzo.jpg)
 
 ### Scaricalo e provalo
 
