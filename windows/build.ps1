@@ -49,7 +49,7 @@ Copy-Item -Recurse "$root\feedlab_x" "$build\app\feedlab_x"      # 3 cm: FeedLab
 Copy-Item -Recurse "$root\.streamlit" "$build\app\.streamlit"
 Copy-Item -Recurse "$root\docs" "$build\app\docs"
 # the PDFs are enough: the manual sources (screenshots, scripts) stay in the repository
-Remove-Item -Recurse -Force "$build\app\docs\manual\img", "$build\app\docs\manual\tools", "$build\app\docs\web" -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force "$build\app\docs\manual\img", "$build\app\docs\manual\tools", "$build\app\docs\web", "$build\app\docs\manual\FeedLab_Manuale_IT.pdf" -ErrorAction SilentlyContinue
 Copy-Item "$root\feedlab_main.py", "$root\README.md", "$root\LICENSE" "$build\app\"
 Copy-Item "$root\LICENSE" "$build\LICENSE.txt"
 Copy-Item "$root\windows\feedlab.ico" "$build\"
