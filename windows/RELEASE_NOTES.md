@@ -1,14 +1,23 @@
-## cm-FeedLab 0.5 beta per Windows e Linux / for Windows and Linux
+## cm-FeedLab 0.6 beta per Windows e Linux / for Windows and Linux
 
 **Versione di prova per i beta tester / Test version for beta testers.** Segnalate i problemi con il pulsante «Segnala un problema» / Please report problems with the «Report a problem» button.
 
-**Installazione / Installation:** Windows: `cm-FeedLab-Setup-0.5.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-0.5-portable.zip` (cartella / folder `cm-FeedLab`, avvio / start `cm-FeedLab.bat`). Linux: `cm-FeedLab-0.5-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
+**Installazione / Installation:** Windows: `cm-FeedLab-Setup-0.6.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-0.6-portable.zip` (cartella / folder `cm-FeedLab`, avvio / start `cm-FeedLab.bat`). Linux: `cm-FeedLab-0.6-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
 
 ![cm-FeedLab: feed 23 e 13 cm](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_23_13cm.jpg)
 
 ![cm-FeedLab: feed 10 GHz](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_10GHz.jpg)
 
 ### 🇮🇹 Novità
+- **Feed septum nella lista dei feed** (23, 13 e 9 cm): OK1DFC, W1GHZ e OM6AA sono nel «Tipo di feed» e nella procedura guidata (polarizzazione circolare). Scegliendone uno si apre la scheda **🌀 Feed septum** e le schede dei feed a simmetria circolare restano bloccate; la frequenza resta bloccata per il progetto.
+- **Simulazione & S11 e Lobo 3D** mostrano per il septum i risultati openEMS a 100 celle/λ (S11, isolamento, rapporto assiale, diagrammi RHCP/LHCP, efficienza della parabola): la simulazione rapida non modella il septum.
+- **Scheda septum**: spiegazione di come lavora FeedLab sui feed non circolari e **tempo stimato della simulazione openEMS** in base a processore e RAM del PC; **3D completo del feed** (sezione a quarto, setto, connettori, viti e dadi, vista esplosa).
+- **Connettori per tutti i feed**: variante della flangia, fori filettati o passanti con dado, appoggio sul tubo tondo dell'OM6AA con **adattatore a sella** (STEP/STL) o zona spianata. Il connettore compare anche nel **Modello 3D** dei feed normali.
+- **Viteria**: modello delle viti (norma, misura, lunghezza, dadi) accanto al 3D e nel disegno PDF.
+- **Lobo 3D** con uno zoom iniziale meno ravvicinato.
+- Credits: bibliografia di *Septum Polarizers and Feeds* (W1GHZ).
+
+Dalla 0.5 / From 0.5:
 - **⑦ Modello STEP (CST)** (scheda Full-wave openEMS): carichi lo STEP di feed e parabola fatto in CST e openEMS lo simula così com'è, una simulazione per ogni porta coassiale, con banda e criterio di fine regolabili, avanzamento nella scheda e risultati aperti in ④ quando tutte le porte hanno finito. Esempio: l'antenna KB2SA da 1,9 m di Bill KB2SA.
 - Zip portable con la cartella **cm-FeedLab** e l'avvio **cm-FeedLab.bat**; manuale `cm-FeedLab_Manuale_IT.pdf`.
 - `SHA256SUMS.txt` di nuovo completo: installer, portable e AppImage.
@@ -44,6 +53,15 @@ Dalla 0.3.1 / From 0.3.1:
 - **Misure vs simulazione**: S11, diagramma di radiazione, Sole e cielo freddo (flusso RSTN 1415, 2695 e 4995 MHz) e guida alla taratura di feed e choke.
 
 ### 🇬🇧 What's new
+- **Septum feeds in the feed list** (23, 13 and 9 cm): OK1DFC, W1GHZ and OM6AA are in «Feed type» and in the guided procedure (circular polarisation). Choosing one opens the **🌀 Septum feed** tab and the tabs of the rotationally symmetric feeds stay locked; the frequency stays locked for the project.
+- **Simulation & S11 and 3D pattern** show the septum's openEMS results at 100 cells/λ (S11, isolation, axial ratio, RHCP/LHCP patterns, dish efficiency): the fast simulation does not model the septum.
+- **Septum tab**: how FeedLab handles non-circular feeds and the **estimated openEMS run time** from this PC's processor and RAM; **complete 3D of the feed** (quarter cut, septum, connectors, screws and nuts, exploded view).
+- **Connectors for every feed**: flange variant, tapped or through holes with nuts, seat on the round OM6AA tube with a **saddle adapter** (STEP/STL) or a flat spot. The connector is also shown in the **3D model** of the normal feeds.
+- **Screws**: the screw model (standard, size, length, nuts) next to the 3D and in the PDF drawing.
+- **3D pattern** starts less zoomed in.
+- Credits: bibliography of *Septum Polarizers and Feeds* (W1GHZ).
+
+From 0.5:
 - **⑦ STEP model (CST)** (Full-wave openEMS tab): load the feed + dish STEP made in CST and openEMS simulates it as it is, one run per coaxial port, with adjustable band and end criterion, progress shown in the tab and results opened in ④ when every port is done. Example: the 1.9 m KB2SA antenna of Bill KB2SA.
 - Portable zip with the **cm-FeedLab** folder and **cm-FeedLab.bat** to start it; manual `cm-FeedLab_Manuale_IT.pdf`.
 - `SHA256SUMS.txt` complete again: installer, portable and AppImage.
