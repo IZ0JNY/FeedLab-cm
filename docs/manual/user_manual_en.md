@@ -51,7 +51,7 @@ The program brings together the published design rules (W1GHZ, VE4MA, WD5AGO, KB
 | 9 | 📦 Project outputs | create the documents, estimate the price, prepare the package for the workshop, save the project |
 | 10 | 🧪 Measurements vs simulation | with the feed built, compare the measurements and tune it with the sun |
 
-With a **septum feed**, steps 3–7 are all done in the **🌀 Septum feed** tab (§15). If you build the dish yourself, the **🕸️ Build the dish** tab (§16) can be used at any time, even before choosing the feed.
+With a **septum feed**, steps 3–7 are all done in the **🌀 Septum feed** tab (§15). If you build the dish yourself, the **🕸️ Build the dish** tab (§16) can be used at any time, even before choosing the feed. To get started, follow one of the **step-by-step tutorials** in chapter 18.
 
 ### 1.4 cm-FeedLab versions
 
@@ -223,7 +223,7 @@ Python 3.10 or newer is needed. Alternatively `streamlit run feedlab_main.py` op
 
 ### 3.4 New versions
 
-At every start cm-FeedLab asks GitHub for the latest release; if there is a new version a window shows the news and the button to download it. At any time you can press **🔄 Check for updates** in the sidebar. No personal data is sent.
+At every start cm-FeedLab asks GitHub for the latest release; if there is a new version a window shows the news and the button to download it. At any time you can press **🔄 Check for updates** in the sidebar: it checks cm-FeedLab and also the other program of the family, mm-FeedLab. No personal data is sent.
 
 ### 3.5 Where cm-FeedLab keeps its data
 
@@ -502,6 +502,8 @@ Fast simulation of the feed (mode matching), for smooth feeds. For feeds with ri
 
 ![Fast simulation: controls and S11 of the W2IMU at 2320 MHz]({IMG}/s54_sim.jpg)
 
+At the top of the tab: a short box reminding you to check the final design with openEMS and the **📖 Glossary: what the terms on this page mean** (S11, modes, taper, spillover, phase centre, HPBW and the others), with figures next to the entries.
+
 ### 8.1 Controls
 
 **Analysis band ± %**, **Frequency points**, **Modes (accuracy)**: more modes = more accurate and slower.
@@ -669,7 +671,7 @@ The table shows how much noise and how much G/T every loss between the probe and
 
 ## 12. 🖥️ Full-wave openEMS
 
-cm-FeedLab works without openEMS too: the other tabs use the fast simulator. **openEMS** (FDTD, free) is used for a reference analysis and for choke feeds. A simulation takes from minutes to many hours: you start it and it runs in the background, even if you close cm-FeedLab.
+cm-FeedLab works without openEMS too: the other tabs use the fast simulator. At the top of the tab the **🔬 openEMS is optional, but recommended** box explains why the final feed should be checked with a full-wave simulator (the same text in cm-FeedLab and mm-FeedLab). **openEMS** (FDTD, free) is used for a reference analysis and for choke feeds. A simulation takes from minutes to many hours: you start it and it runs in the background, even if you close cm-FeedLab.
 
 | Sub-tab | What it does |
 |---|---|
@@ -1068,21 +1070,70 @@ The tab shows version, author and contacts, the **💙 Support cm-FeedLab** box 
 
 ![Technical sources]({IMG}/s44_credits_sources.jpg)
 
-## 18. Complete examples
+## 18. Step-by-step tutorials
 
-### 18.1 23 cm EME: 190 cm mesh dish with KB2SA feed
+Three complete paths, from starting the program to the files to build. Every step tells **where** to click, **what** to enter and **what to check** before moving on.
 
-1. **Sidebar**: Band **1296 MHz (23 cm)**, aluminium.
-2. **🧭 Guided procedure**: **Prime focus**, Diameter **190 cm**, I know **f/D**, f/D **0.35**, Surface **Mesh**, welded square mesh **A 12.7 mm, d 1 mm**, RMS 3 mm; Polarisation **Circular**, Goal **Maximum G/T**, Tools **Only sheet metal and welding**, Illumination **Automatic**. The Dish box gives opening angle 142°, mesh loss −0.12 dB.
-3. **🔎 Find the best feed** → with circular polarisation the septum feeds lead, then VE4MA, KB2SA and Chaparral. Choose **KB2SA** (optimised for G/T on exactly this dish) → **➡️ Use this feed**.
-4. **📐 Feed design**: horn Ø 200.1 mm, choke Ø 460 mm, 110 mm deep, setback 30 mm, length 472 mm, wall 2.5 mm.
-5. **Coaxial input**: **N**, **2 probes at 90°** (circular with hybrid), **25.4 mm** flange; probe 1 at 78.6 mm from the back, 53.2 mm long, Ø 4 mm; holes Ø 7 mm + 4 × M3. Struts 4 × 20 mm; LNA on the connector.
-6. **📄 Drawing & STEP**: PDF, STEP, STL.
-7. **🖥️ Full-wave openEMS → ⑥**: feed position −65 mm (focus inside the feed), both probes, working elevation **30°**; download the openEMS scripts or the CST macro. After the simulation: ④ Results → G/T vs elevation.
-8. **📦 Project outputs**: create the documents, look at the price estimate (in Europe about 200 € in a workshop, 85 € DIY), prepare the package for the workshop.
-9. Feed built: **🧪 Measurements** → S11 (shorten the probe), then **③ Sun and cold sky** (feed position in 10 mm steps, choke setback in 5 mm steps).
+### 18.1 Tutorial 1: KB2SA feed on 23 cm with N connector, for EME
 
-### 18.2 13 cm: 120 cm solid dish with W2IMU
+**Goal**: a feed for a 190 cm mesh dish, f/D 0.35, circular polarisation with two N probes and a hybrid, maximum G/T.
+
+1. **Start cm-FeedLab** (§3). At start no band is chosen.
+2. **Sidebar → Band**: **1296 MHz (23 cm)**. **Feed material**: keep aluminium 6082/6061 T6. The program jumps to the 🧭 Guided procedure.
+3. **🧭 Guided procedure, Dish column**: **Prime focus**; **Diameter (cm)** 190; **I know** f/D; **f/D** 0.35. If the dish is home-made or second-hand, better measure the **points** (§5.2): the real f/D is often different from the declared one.
+4. **Surface**: **Mesh** → **Welded square mesh**, **A** 12.7 mm, **d** 1 mm. Check under the small 3D: mesh loss about −0.12 dB. **RMS accuracy** 3 mm, **central blockage** empty.
+5. **Middle column**: **Polarisation** Circular; **Goal** Maximum G/T; **Tools** Only sheet metal and welding; **Illumination** Automatic.
+6. **Check the Dish box** on the right: opening angle 142°, diameter in λ, estimated gain. In the ☀️ Dish illumination box the taper should be in the 12–16 dB zone (G/T).
+7. **🔎 Find the best feed**. At the top are the septum feeds (no hybrid), then VE4MA, KB2SA, Chaparral. In **Feed to design** choose **KB2SA, one deep choke** → **➡️ Use this feed**. From now on the frequency is locked (§1.6).
+8. **📐 Feed design**: read the dimensions (horn Ø 200.1 mm, choke Ø 460 mm 110 mm deep, setback 30 mm, length 472 mm) and the designer's notes. **Wall thickness** 2.5 mm; if your tube has another wall, enter it here. Do not change the inner dimensions without checking them with openEMS.
+9. **🎛️ Laboratory** and **📈 Simulation & S11**: with chokes the fast simulator does not compute; read the expected efficiency and move on.
+10. **🧊 3D model**: look at the part with the **quarter cut**.
+11. **Coaxial input**: **Connector** N; **Probes** 2 probes at 90°; **Flange** 25.4 mm (or **Other** with your connector's dimensions or its datasheet). Write down: probe 1 at 78.6 mm from the back, 53.2 mm long, Ø 4 mm; second probe at 3λg/4, rotated by 90°. **Fixing holes**: threaded M3 (or through with nut). **Flange seat**: look at the gap at the corners and choose by hand, saddle or flat spot. Read the **🔩 Screws** line. **Struts**: 4 × 20 mm (fibreglass if you can), **isolation** 25 dB. In the cable table: put the LNA on the connector.
+12. **📄 Drawing & STEP**: **📄 Create PDF** (two sheets: dimensioned section and connector holes), **🧊 Create STEP**, **🖨️ Create STL**.
+13. **🖥️ Full-wave openEMS** (optional): ① install openEMS; ② **Single simulation**, 150 cells/λ, **▶️ Run in the background** for the S11 seen from the connector; ⑥ **Feed + dish**, feed position −65 mm, both probes, working elevation 30°: download the openEMS scripts or the CST macro and run them on a powerful PC. ④ Results → G/T from 0° to 90°.
+14. **📦 Project outputs**: **✅ Select all** → **⚙️ Generate** → **⬇️ Download all**. Look at the **price estimate** and, if you want it made, **📦 Prepare the package** and upload it to a workshop from the list. Save the **project file**.
+15. **Building**: cut the tube, drill the connector centre at the PTFE Ø, mark and tap the 4 holes, solder the rod to the pin a little longer, close the back (§10.3).
+16. **🧪 Measurements vs simulation**: ① load the measured S11 and shorten the probe in small steps; ③ with the sun and the cold sky move the feed in 10 mm steps and the choke setback in 5 mm steps, keeping the maximum sun/cold sky ratio.
+
+### 18.2 Tutorial 2: OK1DFC septum feed on 23 cm
+
+**Goal**: a circularly polarised feed without hybrid (port 1 and port 2 for the two senses) for the same 190 cm dish, f/D 0.35.
+
+1. **Sidebar → Band** 1296 MHz. In the 🧭 Guided procedure enter the dish as in tutorial 1, with **Polarisation Circular** (the septum exists only on 23, 13 and 9 cm).
+2. **🔎 Find the best feed** → choose **OK1DFC square septum (0.63λ)** → **➡️ Use this feed**. The **🌀 Septum feed** tab opens; the tabs of the normal feeds stay locked (alternatively: 📐 Feed design → Feed type → 🌀 OK1DFC).
+3. **Check the f/D**: the green box says 0.35 is within the feed's range (0.35–0.40). If it is yellow, consider W1GHZ or the OM6AA with choke.
+4. **Connector** N; **Septum sheet** as proposed; **Wall** 2.5 mm. **Flange** 25.4 mm (holes at 18.25 mm) or your connector's. **Fixing holes** threaded, or through with nut if the wall is thin.
+5. **Probes (tuning)**: keep the optimised values. If you change them, a warning says the reference results no longer apply.
+6. **Look at the complete 3D** (quarter cut, then exploded view) and the **🔩 Screws** line (8 M3 × 5 screws for the two connectors).
+7. **Reference results**: S11 −24 dB, isolation 29.5 dB, axial ratio 2.1 dB, η 72 % on the dish. Port 1 gives one sense, port 2 the other.
+8. **Files**: **✂️ Septum DXF (1:1)** to cut the septum; **📐 Waveguide flat pattern DXF** for the guide sheet, with the connector holes and the bends; **📄 PDF drawing**; **🧊 Prepare STEP, STL and the whole package** → **⬇️ Complete package**.
+9. **If you changed dimensions**: **📦 openEMS files (2 ports)** (or **▶️ Run here**), look at the estimated time for your PC, then load the two `results.json` in **openEMS results**.
+10. **Building**: bend the guide from the flat pattern, solder or rivet the septum in the middle of the guide, mount the two connectors with the screws, close the back; trim the probes for minimum S11 on each port and measure the isolation between the ports.
+
+### 18.3 Tutorial 3: a 3 m mesh dish for 23 cm
+
+**Goal**: build a 300 cm prime-focus dish, f/D 0.40, for 1296 MHz, with 12.7 mm square mesh, 1 mm wire.
+
+1. Open **🕸️ Build the dish**. If the project already has a prime-focus dish choose **the one of the project**, otherwise **other dimensions**: **Diameter** 300 cm, **f/D** 0.40. Frequency 1296 MHz.
+2. **Ribs**: keep **Automatic number** (16 full ribs: mesh loss between the ribs ≤ 0.1 dB with the feed at the focus of the mesh). **Rib**: bent tube; **Material** aluminium; **Suggested size** (□ 10 × 10 × 1 mm square tube: the tip bends about 2.4 mm, below the 3 mm allowed).
+3. **Hub, rings and frame**: proposed hub plate Ø, rib inside the hub 120 mm, mast hole for your mast, M6 bolts (6.5 mm hole); 1 intermediate ring; **4 feed legs** (16 is a multiple of 4); one row of struts.
+4. **Mesh**: pitch 12.7 mm, wire 1 mm, galvanised steel, roll width from your supplier (for example 100 cm).
+5. **Read the results**: depth at the centre 46.9 cm, rim angle ±64°, mesh error 6.9 mm rms, loss −0.15 dB with the feed at F, −0.08 dB with the feed's phase centre 3 cm closer to the dish (focus of the mesh). For the exact F, tick **Correct the focal length of the ribs**.
+6. **Check 3D, dimensioned sketch and bill of materials**: 16 ribs about 151 cm long developed, rings, struts, 4 legs about 167 cm.
+7. **Shopping and weights**: dish about 20 kg (mesh about 9 kg), 15 bars of 6 m, about 24 m² of mesh to buy. Read the **wind estimate** and the warning: mast and foundation must be checked by a structural engineer.
+8. **📄 Prepare PDF drawings and package** → **📄 PDF drawings** and **📦 Everything in one zip**. For 300 cm there is no A4 template (only up to 150 cm).
+9. **Draw the template** from page 2 of the PDF: a board of at least 170 × 60 cm with a straight edge, 4 cm below the vertex; stations every 10 cm from the axis; at each station mark R and D with a square, small nails, flexible batten, cut along D.
+10. **Ribs**: mark on the straight tube the distances «along the rib», bend each rib on the template until every mark falls on its station.
+11. **Hub**: cut the two plates from the **hub DXF**, clamp the ribs between the plates with two bolts each, check that all the tips lie in the same plane (300 cm diameter).
+12. **Rings and struts**: mount the intermediate ring (r ≈ 79 cm) and the rim ring under the ribs with the angle brackets; the struts from the node behind the vertex.
+13. **Mesh**: cut the 16 gores with the **cutting plan** (DXF), overlap them on the ribs and tie them every 5–10 cm, well stretched.
+14. **Feed**: mount the 4 legs and the feed with its phase centre at the **focus of the mesh** given in the results; then refine with the sun (§14.3).
+
+## 19. More examples
+
+The complete paths for a 23 cm feed with N, an OK1DFC septum and a 3 m mesh dish are the tutorials of chapter 18. Here are a few cases in short.
+
+### 19.1 13 cm: 120 cm solid dish with W2IMU
 
 1. Band **2320 MHz (13 cm)**.
 2. Prime focus, **120 cm**, f/D **0.6**, **Solid**, polarisation **Linear**.
@@ -1091,27 +1142,19 @@ The tab shows version, author and contacts, the **💙 Support cm-FeedLab** box 
 5. **📈 Simulation & S11**: η 67.5 %, taper 12.4 dB, phase centre 6.5 mm in front of the aperture: put the focus there.
 6. **Coaxial input**: N or SMA, 1 probe; then Drawing, Outputs, openEMS to confirm the S11 seen from the connector.
 
-### 18.3 23 cm EME with an OK1DFC septum
-
-1. Band **1296 MHz**, the same 190 cm f/D 0.35 mesh dish, polarisation **Circular**.
-2. **🔎 Find the best feed** → choose **OK1DFC square septum** → **➡️ Use this feed**: the 🌀 Septum feed tab opens.
-3. Connector **N**, flange 25.4 mm, threaded holes: look at the 3D, the **🔩 Screws** line and the reference results (S11 −24 dB, isolation 29.5 dB, η 72 %).
-4. Download the **✂️ Septum DXF**, the **📐 flat pattern** of the guide and the **📄 PDF drawing**, or the whole package.
-5. If you change probes or sheet: **📦 openEMS files (2 ports)** or **▶️ Run here**, and load the results.
-
-### 18.4 6 cm: offset dish
+### 19.2 6 cm: offset dish
 
 Band **5760 MHz**, **Offset**, **Diameter + f/D (as in datasheets)** with offset f/D 0.6 (or the reflector dimensions). cm-FeedLab computes the equivalent f/D seen by the feed (about 0.69, so a narrow feed) and the ranking proposes the suitable feeds. **SMA** connector.
 
-### 18.5 Free frequency
+### 19.3 Free frequency
 
 With **Other frequency…** and for example **8400 MHz** everything works as on the fixed bands: the dish starts from the typical 6 cm values, feed and connector are computed for that frequency.
 
-### 18.6 A 4.8 m mesh dish to build
+### 19.4 A 4.8 m mesh dish to build
 
 **🕸️ Build the dish**, **other dimensions**, **480 cm**, f/D **0.5**, at 1296 MHz: 20 full ribs in 20 × 20 × 1.5 mm square aluminium tube, loss 0.06 dB with the feed at the focus of the mesh, 6 mm mesh with 0.6 mm wire, dish weight about 58 kg. Download the PDF drawings, draw the template from page 2, cut the mesh with the cutting plan (§16).
 
-## 19. Frequently asked questions
+## 20. Frequently asked questions
 
 **The Laboratory says it cannot compute my feed.** VE4MA, Chaparral and KB2SA have chokes, which the fast simulator does not model. Change the dimensions in 📐 Feed design and check them with openEMS (parameter sweep). The septum feeds are designed in their own tab, with reference openEMS results.
 
