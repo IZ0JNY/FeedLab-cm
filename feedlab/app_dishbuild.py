@@ -115,12 +115,13 @@ def _dish_inputs(S):
 IK3GHY = {"db_src": "altre misure", "db_D": 250.0, "db_fD": 0.45, "db_auto": False, "db_n": 24, "db_half": False,
           "db_kind": "tubo o profilato curvato", "db_mat": "alluminio", "db_secauto": False, "db_sec": "tubo quadro",
           "db_b": 10.0, "db_t": 1.0, "db_hub_2500": 25.0, "db_clamp": 60.0, "db_mast": 40.0, "db_rings": 0,
-          "db_struts": "nessun puntone", "db_mg": 1.5, "db_md": 0.25, "db_mm": "alluminio"}
+          "db_struts": "nessun puntone", "db_mg": 1.5, "db_md": 0.25, "db_mm": "alluminio",
+          "db_stock": "zanzariera in alluminio o fibra"}
 
 
 @st.cache_data(show_spinner=False, max_entries=64)
-def _cut_options(js: str):
-    return db.cut_options(_rd(js))
+def _cut_options(js: str, stock: str):
+    return db.cut_options(_rd(js), stock)
 
 
 @st.cache_data(show_spinner=False, max_entries=256)
@@ -224,8 +225,13 @@ def render(S):
                            help="da centro a centro del filo (rete quadrata o quadrata equivalente)")
     md = c[1].number_input("Filo Ø (mm)", 0.1, 5.0, d0, 0.05, key="db_md")
     mm_ = c[2].selectbox("Materiale della rete", list(db.MATERIALS), index=1, key="db_mm")
-    roll = c[3].number_input("Larghezza del rotolo di rete (cm)", 30.0, 400.0, 100.0, 5.0, key="db_roll",
-                             help="la si confronta con le larghezze più comuni nelle opzioni del piano di taglio")
+    stock = c[3].selectbox("Rete in commercio", list(db.MESH_STOCK), key="db_stock",
+                           help="larghezze dei rotoli (o fogli) che si trovano nei negozi: "
+                                + "; ".join(f"{k}: {', '.join(str(w) for w in v['w'])} cm"
+                                            for k, v in db.MESH_STOCK.items())
+                                + ". Le opzioni del piano di taglio le provano tutte.")
+    roll = c[3].number_input("Altra larghezza del rotolo (cm)", 30.0, 400.0, 140.0, 5.0, key="db_roll",
+                             help="una larghezza tua, provata insieme a quelle in commercio")
     split = "auto"
 
     d = replace(base, n_ribs=n, correct_ribs=corr, hub_mm=hub * 10, clamp_mm=clamp, mast_mm=mast, bolt_mm=bolt,
@@ -235,7 +241,7 @@ def render(S):
     if d.r_in >= d.R * 0.5:
         st.error("Il mozzo è troppo grande per questa parabola.")
         return
-    opts = _cut_options(json.dumps(asdict(d)))
+    opts = _cut_options(json.dumps(asdict(d)), stock)
     ids = [f"{o['w_cm']}|{o['split']}" for o in opts]
     if S.get("db_cutopt") not in ids:
         S["db_cutopt"] = ids[0]
@@ -380,7 +386,7 @@ def render(S):
     st.subheader("Piano di taglio della rete")
     st.markdown("**Scegli come tagliare la rete**: ogni opzione è una disposizione diversa degli spicchi sulla "
                 "striscia di rotolo (in verde), dalla più conveniente.")
-    shown = opts[:8]
+    shown = opts[:12]
     for r0 in range(0, len(shown), 4):
         cols = st.columns(4)
         for j, o in enumerate(shown[r0:r0 + 4]):
@@ -389,7 +395,8 @@ def render(S):
                 st.markdown(f"**Opzione {k + 1}**" + (" ⭐" if k == 0 else ""))
                 st.image(_strip_png(json.dumps(asdict(replace(d, roll_w_mm=o["w_cm"] * 10.0, gore_split=o["split"]))),
                                     max(x["w_cm"] for x in shown)), width="stretch")
-                st.caption(f"rotolo {o['w_cm']} cm, spicchi "
+                st.caption(("foglio" if "fogli" in stock and not o.get("typed") else "rotolo")
+                           + f" {o['w_cm']} cm" + (" (la tua larghezza)" if o.get("typed") else "") + ", spicchi "
                            f"{'interi' if o['split'] == 'interi' else 'in due metà (cucite)'}: "
                            f"{o['m2']:.1f} m² ({o['roll_m']:.1f} m), scarto {100 * o['waste']:.0f} %")
     st.radio("Opzione scelta", ids, key="db_cutopt", horizontal=True,

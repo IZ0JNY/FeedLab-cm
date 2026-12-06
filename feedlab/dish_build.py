@@ -480,20 +480,31 @@ def cutting_plan(d: RibDish, cut_gap_mm: float = 20.0) -> dict:
 
 
 ROLL_WIDTHS = (100, 120, 150, 200)               # cm, common widths of mesh rolls
+# widths (cm) found in Italian shops (Dec 2026) for each kind of mesh; sheets also have a length limit (cm)
+MESH_STOCK = {
+    "rete elettrosaldata zincata": {"w": (50, 100, 120, 150, 180, 200), "max_len": None},
+    "rete esagonale (tripla torsione)": {"w": (50, 100, 150), "max_len": None},
+    "zanzariera in alluminio o fibra": {"w": (100, 120, 150), "max_len": None},
+    "lamiera stirata o forata (fogli)": {"w": (100, 125), "max_len": {100: 200, 125: 250}},
+}
 
 
-def roll_options(d: RibDish) -> list[dict]:
-    """Mesh to buy and waste for the common roll widths (and the one typed), whole gores and halves."""
+def roll_options(d: RibDish, widths=None, max_len=None) -> list[dict]:
+    """Mesh to buy and waste for the given roll widths (default: the common ones) plus the one typed, whole gores
+    and halves. `max_len` {width: cm}: sheets, a strip longer than the sheet is left out."""
     out = []
-    for w in sorted(set(ROLL_WIDTHS) | {round(d.roll_w_mm / 10)}):
+    for w in sorted(set(widths or ROLL_WIDTHS) | {round(d.roll_w_mm / 10)}):
         for split in ("interi", "metà"):
             dd = replace(d, roll_w_mm=w * 10.0, gore_split=split)
             whole = _cutting_plan(dd, 20.0, False)
             if split == "interi" and not whole["fits"]:
                 continue
             cp = whole if split == "interi" else _cutting_plan(dd, 20.0, True)
-            out.append({"w_cm": w, "split": split, "roll_m": cp["roll_len"] / 1000,
-                        "m2": cp["roll_len"] * cp["roll_w"] / 1e6, "waste": cp["waste"], "per_strip": cp["per_strip"]})
+            if max_len and w in max_len and cp["strip_len"] > 10 * max_len[w]:
+                continue
+            out.append({"w_cm": w, "split": split, "roll_m": cp["roll_len"] / 1000, "strip_cm": cp["strip_len"] / 10,
+                        "m2": cp["roll_len"] * cp["roll_w"] / 1e6, "waste": cp["waste"], "per_strip": cp["per_strip"],
+                        "typed": w == round(d.roll_w_mm / 10) and w not in (widths or ROLL_WIDTHS)})
     return out
 
 
@@ -581,9 +592,11 @@ def cutting_dxf(d: RibDish) -> str:
     return x.out()
 
 
-def cut_options(d: RibDish) -> list[dict]:
-    """The cutting options offered to the user, least mesh to buy first (whole gores first on a tie)."""
-    return sorted(roll_options(d), key=lambda o: (round(o["m2"], 1), o["split"] != "interi", o["w_cm"]))
+def cut_options(d: RibDish, stock: str | None = None) -> list[dict]:
+    """The cutting options offered to the user, least mesh to buy first (whole gores first on a tie). `stock`: a
+    key of MESH_STOCK, whose widths are tried (with the width typed)."""
+    st_ = MESH_STOCK.get(stock or "", {})
+    return sorted(roll_options(d, st_.get("w"), st_.get("max_len")), key=lambda o: (round(o["m2"], 1), o["split"] != "interi", o["w_cm"]))
 
 
 def fig_strip(d: RibDish, height: int = 0):
