@@ -8,6 +8,8 @@ Ogni voce dice cosa cambia, perché e come è stata provata.
 |---|---|---|
 | 1 | Scheda «🌀 Feed septum» tolta a 6 cm | ✅ in `main`, da pubblicare |
 | 2 | Avviso nella scheda septum a 6 cm (PR 23) | ✅ in `main`, sostituito dalla voce 1 |
+| 3 | Nome e nominativo al primo avvio, «Progettato da» in PDF, DXF e progetti | 🔧 PR in corso |
+| 4 | «📘 Apri esempio»: un feed per banda dal repository pubblico (`esempi/`) | 🔧 PR in corso |
 
 ---
 
@@ -41,6 +43,40 @@ feed septum c'è solo a 23, 13 e 9 cm» al posto del progetto e dei file.
 
 **Perché è cambiata.** Ivan non vuole la scheda a 6 cm, nemmeno con l'avviso: la voce 1 la toglie del tutto. Il
 testo dell'avviso è stato tolto anche dal catalogo IT/EN. Resta solo la tendina delle bande senza i 6 cm.
+
+---
+
+## 3. Nome e nominativo al primo avvio («Progettato da»)
+
+**Cosa cambia.** Al primo avvio si apre la finestra **👤 Nome e nominativo**, che spiega a cosa servono: nome e
+nominativo compaiono nel cartiglio di ogni disegno PDF (riga «Progettato da»; in basso a destra nelle tavole di setto
+e parabola a rete), in ogni DXF (riga «Progettato da: …», solo ASCII) e nel campo `designer` dei file di progetto.
+Aprendo un progetto la barra laterale scrive «Progetto di …». Si cambiano con il pulsante **👤 Nome e nominativo**
+della barra laterale. Testi IT/EN. Salvati in `author.json` nella cartella delle impostazioni.
+
+**Perché.** Ivan (6/12/2026): chi riceve un disegno o un progetto condiviso deve sapere chi l'ha fatto.
+
+**Come è fatto.** Codice comune in FeedLab-core (`feedlab_core/author.py`, stesso comportamento in mm-FeedLab);
+in cm-FeedLab: cartigli di `feedlab/drawing.py` e `feedlab_x/drawing.py`, DXF di setto, parabola a rete e lamiere,
+`project.build`. Le cache dei PDF di setto e parabola a rete hanno il nome nella chiave (un nome nuovo si vede subito).
+
+**Come è provata.** `tests/test_author_examples.py`, `core/tests/test_author.py`; nel browser: finestra al primo
+avvio, salvataggio, PDF del feed, report completo, disegni della parabola a rete, setto DXF/PDF, DXF costola, mozzo,
+taglio rete, file di progetto scaricati e controllati (nome presente, DXF letti con ezdxf).
+
+---
+
+## 4. «📘 Apri esempio» dal repository pubblico
+
+**Cosa cambia.** Pulsante **📘 Apri esempio** in alto nella barra laterale: elenco scaricato da
+`esempi/index.json` (raw.githubusercontent), un feed per banda (1296, 2320, 3400, 5760, 10368 MHz, autore Ivan
+IZ0JNY), con efficienza, guadagno e G/T; «📂 Apri» lo apre. Gli esempi non sono nell'installer: si aggiornano
+cambiando la cartella `esempi/` (rigenerabile con `python tools/build_examples.py`). Senza rete: messaggio con
+l'indirizzo della cartella e «🔄 Riprova». L'esempio a 3 cm aperto dall'interfaccia 23-6 cm (e viceversa) passa
+da solo all'altra interfaccia.
+
+**Come è provata.** `tests/test_author_examples.py` (indice, file, URL raw, passaggio tra interfacce); nel browser
+tutti e cinque gli esempi aperti, nessun errore.
 
 ---
 

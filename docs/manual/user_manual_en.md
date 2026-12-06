@@ -233,6 +233,17 @@ At every start cm-FeedLab asks GitHub for the latest release; if there is a new 
 | openEMS simulations | *Documents\cm-FeedLab\openEMS* |
 | openEMS installed by the guided installation | `%LOCALAPPDATA%\Programs\openEMS` (proposed, can be changed) |
 | Files created in 📦 Project outputs | `output\<file name>` inside the program folder (on Linux next to the AppImage); if not writable, *Documents\cm-FeedLab\output* |
+| Name and callsign («Designed by», §3.6) | `author.json` in the settings folder |
+
+### 3.6 Name and callsign at the first start
+
+At the first start cm-FeedLab opens the **👤 Name and callsign** window: enter your name and your amateur radio callsign. They appear in the title block of every PDF drawing (row **Designed by**, or in the bottom right corner of the septum and mesh dish sheets) and in every DXF (a «Designed by: …» text line below the drawing), and they are saved in the project files: whoever receives one of your drawings or a shared project knows who made it. When you open a project made by someone else, the sidebar says «Project by …».
+
+With **Later** the drawings come out without a name and the window opens again at the next start. The data stay on the computer and are never sent anywhere; change them at any time with the **👤 Name and callsign** button in the sidebar (§4.4).
+
+### 3.7 Example projects
+
+The **📘 Open example** button, at the top of the sidebar, opens an example feed for every band (1296, 2320, 3400, 5760 and 10368 MHz), with its dish, efficiency, gain and G/T. The examples are not in the installer: cm-FeedLab downloads them at that moment from the `esempi` folder of the GitHub repository, so they are updated without installing a new version. An Internet connection is needed; without one, cm-FeedLab says so and gives the address of the folder. Every example carries its author's callsign. The example replaces the open project; the 10368 MHz one switches by itself to the 3 cm interface (§1.5).
 
 ## 4. The screen and the sidebar
 
@@ -267,6 +278,7 @@ The window has the **sidebar** on the left and the **tabs** at the top, to be us
 | Field | What it is | Notes |
 |---|---|---|
 | **📡 cm-FeedLab {VERSION}** | name and version | quote it when you report a problem |
+| **📘 Open example** | an example feed for every band, downloaded from the GitHub repository | §3.7 |
 | **Band** | working frequency | **1296 MHz (23 cm)**, **2320 MHz (13 cm)**, **2304 MHz (13 cm, USA)**, **3400 MHz (9 cm)**, **5760 MHz (6 cm)**, **10368 MHz (3 cm**, mm-FeedLab 1.1.0, §1.5), or **Other frequency…**. Once the feed is chosen, the frequency is locked (§1.6) |
 | **Frequency (MHz)** | appears with «Other frequency…» | **1200–9500 MHz**, for example 8400 MHz |
 | **λ** | free-space wavelength, in cm | all values «in λ» refer to it |
@@ -288,6 +300,7 @@ The window shows for each material conductivity, roughness, density and **losses
 | Button | What it does |
 |---|---|
 | **ℹ️ Credits** | author, version and sources (like the Credits tab) |
+| **👤 Name and callsign** | your name and callsign, written under «Designed by» in drawings, DXF and project files (§3.6); below it, the current value |
 | **🔄 Check for updates** | asks GitHub whether there is a new version |
 | **📖 Manual** | opens this manual in PDF |
 | **🐞 Report a problem** | opens the GitHub issue page with version, feed and band already filled in |

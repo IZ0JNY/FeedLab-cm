@@ -12,7 +12,8 @@ def test_no_import_of_feedlab_engine():
     for p in (ROOT / "feedlab_x").glob("*.py"):
         for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
             if re.match(r"\s*(from|import) feedlab(\.|\s)", line) and "_sys" not in p.read_text(encoding="utf-8")[:400]:
-                if "import APP_DIR" not in line and "BAND_LABELS" not in line and "import freqlock" not in line:
+                if "import APP_DIR" not in line and "BAND_LABELS" not in line and "import freqlock" not in line \
+                        and "import author_examples" not in line:          # shared UI of both interfaces
                     bad.append(f"{p.name}:{n}: {line.strip()}")
     assert not bad, bad
 
