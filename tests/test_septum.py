@@ -164,5 +164,6 @@ def test_septum_tab_only_on_23_13_9_cm():
     from feedlab import app_septum
     assert all(septum.available(f) for f in app_septum.BANDS.values())
     assert not septum.available(5.76) and not septum.available(10.368)
-    src = (Path(__file__).resolve().parent.parent / "feedlab" / "app_septum.py").read_text(encoding="utf-8")
-    assert "not septum.available(S.get(\"f_ghz\"))" in src
+    app = (Path(__file__).resolve().parent.parent / "feedlab" / "app.py").read_text(encoding="utf-8")
+    assert "_SEPTUM_HERE = not S.f_ghz or _sep_tab.available(S.f_ghz)" in app       # tab hidden at 6 cm
+    assert "nth-of-type({SEPTUM_TAB + 1})" in app
