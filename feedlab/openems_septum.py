@@ -78,8 +78,8 @@ def template() -> str:
     """openems_sim's script with the septum build in place of the rotational one."""
     a = _TEMPLATE.index("def build(sim_path):")
     b = _TEMPLATE.index("def preview():")
-    head = _TEMPLATE[:a].replace('"""FeedLab - openEMS full-wave "deep analysis" of a dish feed. Auto-generated.',
-                                 '"""FeedLab LSC - openEMS model of a septum feed (two coaxial ports, RHCP/LHCP). '
+    head = _TEMPLATE[:a].replace('"""cm-FeedLab - openEMS full-wave "deep analysis" of a dish feed. Auto-generated.',
+                                 '"""cm-FeedLab - openEMS model of a septum feed (two coaxial ports, RHCP/LHCP). '
                                  'Auto-generated.')
     return head + _BUILD + "\n\n" + _TEMPLATE[b:]
 
@@ -283,7 +283,7 @@ def dish_payload(feed: SeptumFeed, D_mm: float, fD: float, focus_mm: float = 0.0
 
 
 def create_jobs(feed: SeptumFeed, cfg: DeepConfig, label: str = "", ports=(1, 2), project: dict | None = None) -> list:
-    """One job per port in FeedLab's openEMS work folder (same job.json as the other feeds: the tab «Full-wave
+    """One job per port in cm-FeedLab's openEMS work folder (same job.json as the other feeds: the tab «Full-wave
     openEMS» follows and opens them)."""
     import dataclasses
     import time
@@ -333,10 +333,10 @@ here = os.path.dirname(os.path.abspath(__file__))
 for d in ("porta1", "porta2"):
     print("==", d, flush=True)
     subprocess.run([sys.executable, "-u", "@@NAME@@"], cwd=os.path.join(here, d), check=True)
-print("done: porta1/results.json and porta2/results.json -> FeedLab LSC, tab Feed septum", flush=True)
+print("done: porta1/results.json and porta2/results.json -> cm-FeedLab, tab Feed septum", flush=True)
 '''
 
-_README = """FeedLab LSC - feed septum {kind}, {f:.1f} MHz, openEMS
+_README = """cm-FeedLab - feed septum {kind}, {f:.1f} MHz, openEMS
 Mesh: {cells} celle/lambda nel feed. Parabola nel modello: {dish}.
 
 porta1/  porta 1 alimentata, porta 2 chiusa su 50 ohm (una polarizzazione circolare)
@@ -344,7 +344,7 @@ porta2/  porta 2 alimentata, porta 1 chiusa su 50 ohm (l'altra polarizzazione)
 
 Avvio:      python -u run_both.py        (oppure python -u sim_septum_{kind}.py in ogni cartella)
 Anteprima:  python sim_septum_{kind}.py --preview   (modello in AppCSXCAD, senza simulare)
-Risultati:  results.json in ogni cartella: caricali in FeedLab LSC, scheda «Feed septum» (S11, isolamento,
+Risultati:  results.json in ogni cartella: caricali in cm-FeedLab, scheda «Feed septum» (S11, isolamento,
             rapporto assiale, diagrammi RHCP/LHCP) o «Full-wave openEMS» (feed + parabola, G/T).
 Serve openEMS >= 0.0.36 con i binding Python (numpy, h5py).
 """

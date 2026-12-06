@@ -1,7 +1,7 @@
-"""FeedLab as a desktop program (Windows): starts the app server locally and shows it in its own window.
+"""cm-FeedLab as a desktop program (Windows): starts the app server locally and shows it in its own window.
 
 The window is a native WebView2 window (pywebview). If that is not available, the default browser opens
-the app instead and the server stays up until "Chiudi FeedLab" is pressed in the sidebar.
+the app instead and the server stays up until "Chiudi cm-FeedLab" is pressed in the sidebar.
 
     python -m feedlab.desktop                 # normal start
     python -m feedlab.desktop --browser       # use the default browser
@@ -27,7 +27,7 @@ NO_WINDOW = 0x08000000 if IS_WIN else 0
 
 def config_dir() -> Path:
     base = os.environ.get("APPDATA") or str(Path.home() / ".config")
-    p = Path(base) / "FeedLab-LSC"
+    p = Path(base) / "cm-FeedLab"
     p.mkdir(parents=True, exist_ok=True)
     return p
 
@@ -44,8 +44,8 @@ def python_exe() -> str:
 # the program: entry script, window title, AppUserModelID (same as the installer's shortcuts: the taskbar
 # shows their icon), icon file and name used in messages
 APPS = {
-    "feedlab": dict(main="feedlab_main.py", title="FeedLab LSC — feed per parabole a 23, 13, 9 e 6 cm",
-                    app_id="IZ0JNY.FeedLabLSC", ico="feedlab.ico", name="FeedLab LSC", emoji="📡"),
+    "feedlab": dict(main="feedlab_main.py", title="cm-FeedLab — feed per parabole a 23, 13, 9, 6 e 3 cm",
+                    app_id="IZ0JNY.FeedLabCm", ico="feedlab.ico", name="cm-FeedLab", emoji="📡"),
 }
 APP = APPS["feedlab"]
 APP_ID = APP["app_id"]
@@ -59,7 +59,7 @@ def icon_path() -> Path | None:
 
 
 def win_identity() -> None:
-    """Windows: group the window under FeedLab's shortcut (icon, pinning) rather than under Python."""
+    """Windows: group the window under cm-FeedLab's shortcut (icon, pinning) rather than under Python."""
     if not IS_WIN:
         return
     try:
@@ -70,7 +70,7 @@ def win_identity() -> None:
 
 
 def win_set_icon(title: str) -> None:
-    """Windows: FeedLab's icon on the window (title bar, Alt+Tab); the interpreter is python.org's own."""
+    """Windows: cm-FeedLab's icon on the window (title bar, Alt+Tab); the interpreter is python.org's own."""
     ico = icon_path()
     if not IS_WIN or ico is None:
         return
@@ -193,7 +193,8 @@ justify-content:center;height:95vh;margin:0"><div style="text-align:center"><div
 def selftest() -> int:
     import importlib
     mods = ["numpy", "scipy", "matplotlib", "plotly", "streamlit", "feedlab", "feedlab.app_openems",
-            "feedlab.deep_analysis", "feedlab.openems_local", "feedlab.geometry", "feedlab.modematch"]
+            "feedlab.deep_analysis", "feedlab.openems_local", "feedlab.geometry", "feedlab.modematch",
+            "feedlab_x", "feedlab_x.app_openems", "feedlab_x.geometry", "feedlab_x.mounting", "feedlab_x.plate"]
     opt = ["cadquery", "webview", "h5py"]
     bad = 0
     for m in mods + opt:

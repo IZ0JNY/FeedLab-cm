@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
-"""Feed patterns exported by other simulators, read into a FeedLab `Pattern` (E- and H-plane, complex co-pol).
+"""Feed patterns exported by other simulators, read into a cm-FeedLab `Pattern` (E- and H-plane, complex co-pol).
 
 Supported files (the format is recognised from the content, not from the extension):
 

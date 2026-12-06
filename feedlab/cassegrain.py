@@ -49,7 +49,7 @@ class Cassegrain:
 
     def gcode(self, n: int = 101, feed_mm_min: float = 50) -> str:
         """Simple lathe G-code (X = radius*2 diameter mode off, Z = sag)."""
-        lines = ["G21 G90 (FeedLab Cassegrain sub)", f"F{feed_mm_min}"]
+        lines = ["G21 G90 (cm-FeedLab Cassegrain sub)", f"F{feed_mm_min}"]
         for r, z in self.profile(n):
             lines.append(f"G01 X{r:.4f} Z{-z:.4f}")
         lines.append("M30")

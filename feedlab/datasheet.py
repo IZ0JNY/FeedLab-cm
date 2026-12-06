@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
 """Dimensions of a panel connector (N or SMA, square 4-hole flange) read from its datasheet or mechanical drawing.
 
-Ivan, 5/12/2026: in the «Ingresso coassiale» tab the user loads the PDF or a picture of the drawing and FeedLab
+Ivan, 5/12/2026: in the «Ingresso coassiale» tab the user loads the PDF or a picture of the drawing and cm-FeedLab
 fills in the dimensions; the user checks them and can change every field. Everything works offline:
 
 1. PDF with text (most makers' datasheets): the text layer is read with pypdf;

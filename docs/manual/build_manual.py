@@ -32,20 +32,20 @@ from feedlab.i18n import MANUALS  # noqa: E402
 SOURCES = {"it": "manuale_it.md", "en": "user_manual_en.md"}
 TITLES = {"it": "Manuale d’uso", "en": "User Manual"}
 # the short guide (Italian): python docs/manual/build_manual.py rapida
-QUICK = {"src": "guida_rapida_it.md", "title": "Guida rapida", "pdf": "FeedLab-LSC_Guida_rapida_IT.pdf"}
+QUICK = {"src": "guida_rapida_it.md", "title": "Guida rapida", "pdf": "cm-FeedLab_Guida_rapida_IT.pdf"}
 
 COVER_TXT = {
-    "it": dict(kicker="Progettazione di feed per parabole a 23, 13, 9 e 6 cm",
-               title="Manuale d’uso", band="1,2 – 9,5 GHz",
+    "it": dict(kicker="Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm",
+               title="Manuale d’uso", band="1,2 – 10,4 GHz",
                lead="Dalla parabola al feed finito: parabola piena o a rete, scelta e progetto del feed, ingresso "
                     "coassiale N o SMA, disegni PDF, STEP e STL, prezzo e officine, feed e parabola insieme in "
                     "openEMS e CST, G/T in funzione dell’elevazione col metodo ANTC.",
-               hero="KB2SA, un choke profondo · 1296 MHz · sezione a quarto dal modello 3D di FeedLab LSC",
+               hero="KB2SA, un choke profondo · 1296 MHz · sezione a quarto dal modello 3D di cm-FeedLab",
                plate="Fori del connettore N: quote dalla scheda Ingresso coassiale",
                names=["W2IMU · 13 cm", "VE4MA · 23 cm", "Chaparral · 9 cm", "KB2SA · 6 cm"],
                thumbs=["w2imu", "lsc_ve4ma", "lsc_chaparral", "kb2sa"], hero_img="hero_kb2sa", plate_img="connector_drawing",
                version="Versione", author="Software progettato da Ivan De Cesaris, IZ0JNY",
-               license="Software libero GNU GPL v3 · github.com/IZ0JNY/FeedLab-LSC",
+               license="Software libero GNU GPL v3 · github.com/IZ0JNY/FeedLab-cm",
                toc="Indice", page="pag."),
     "en": dict(kicker="Microwave feed / illuminator design laboratory",
                title="User Manual", band="10 – 134 GHz",
@@ -56,7 +56,7 @@ COVER_TXT = {
                plate="W2IMU λ/4 WR-90 plate: dimensions in mm from FeedLab's PDF drawing",
                names=["Axial Corrugated", "VE4MA (choke)", "Chaparral", "Skobelev", "Pickett-Potter"],
                version="Version", author="Software designed by Ivan De Cesaris, IZ0JNY",
-               license="Free software GNU GPL v3 · github.com/IZ0JNY/FeedLab-LSC",
+               license="Free software GNU GPL v3 · github.com/IZ0JNY/FeedLab-cm",
                toc="Contents", page="p."),
 }
 
@@ -143,7 +143,7 @@ body {{ width: 210mm; height: 297mm; overflow: hidden; font-family: "Segoe UI", 
 </style></head><body>
 {_polar_bg()}
 <div class="top"><div class="logo">{LOGO_SVG}</div>
-<div><div class="brand">Feed<span>Lab</span> LSC</div><div class="kicker">{t['kicker']}</div></div></div>
+<div><div class="brand"><span>cm-</span>Feed<span>Lab</span></div><div class="kicker">{t['kicker']}</div></div></div>
 <div class="rule"></div>
 <div class="title"><h1>{t['title']}</h1><div class="band">{t['band']}</div><p>{t['lead']}</p></div>
 <div class="ver"><span class="pill">{t['version']} {__version__}</span></div>
@@ -153,7 +153,7 @@ body {{ width: 210mm; height: 297mm; overflow: hidden; font-family: "Segoe UI", 
 <div class="platecap">{t['plate']}</div>
 <div class="strip">{thumbs}</div>
 <div class="foot"><div><div class="a">{t['author']}</div><div class="b">{t['license']}</div></div>
-<div class="r"><div class="a">FeedLab LSC {__version__}</div><div class="b">© 2026 IZ0JNY</div></div></div>
+<div class="r"><div class="a">cm-FeedLab {__version__}</div><div class="b">© 2026 IZ0JNY</div></div></div>
 </body></html>"""
 
 
@@ -290,7 +290,7 @@ def _page_of_headings(pdf: Path, heads: list, skip: int) -> dict:
 
 def build(lang: str, quick: bool = False) -> Path:
     tmp = Path(tempfile.mkdtemp(prefix="feedlab_manual_"))
-    title = f"FeedLab LSC {__version__} — {QUICK['title'] if quick else TITLES[lang]}"
+    title = f"cm-FeedLab {__version__} — {QUICK['title'] if quick else TITLES[lang]}"
     body, heads = body_html(lang, quick)
     # chapters run on, no forced page break: no half-empty pages before a chapter (Ivan, 5/12/2026)
     extra = "h2 { page-break-before: auto; margin-top: 18pt; }" if lang == "it" else ""
@@ -324,7 +324,7 @@ def build(lang: str, quick: bool = False) -> Path:
     for f in ("cover.pdf", "body.pdf"):
         for pg in PdfReader(str(tmp / f)).pages:
             w.add_page(pg)
-    w.add_metadata({"/Title": title, "/Author": "Ivan De Cesaris IZ0JNY", "/Subject": "FeedLab LSC"})
+    w.add_metadata({"/Title": title, "/Author": "Ivan De Cesaris IZ0JNY", "/Subject": "cm-FeedLab"})
     out = HERE / (QUICK["pdf"] if quick else MANUALS[lang])
     with open(out, "wb") as fh:
         w.write(fh)

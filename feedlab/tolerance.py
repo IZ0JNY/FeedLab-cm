@@ -1,7 +1,7 @@
 """Fabrication tolerances: Monte Carlo yield, critical dimensions and robust optimisation.
 
 A design that is optimal only at its exact nominal dimensions is worthless if the workshop cannot hold
-them. This module answers three questions with FeedLab's fast solver (mode matching, ~0.5 s per variant):
+them. This module answers three questions with cm-FeedLab's fast solver (mode matching, ~0.5 s per variant):
 
   1. How much do efficiency, gain, G/T and S11 spread when every machined dimension varies within its
      tolerance? (Monte Carlo on a quadratic surrogate fitted to 1 + 2N + N(N-1)/2 solver runs, checked

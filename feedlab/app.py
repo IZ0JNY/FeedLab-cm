@@ -1,4 +1,4 @@
-"""FeedLab GUI — run with:  feedlab-gui   (or: streamlit run feedlab/app.py)"""
+"""cm-FeedLab GUI — run with:  feedlab-gui   (or: streamlit run feedlab/app.py)"""
 from __future__ import annotations
 
 import html
@@ -40,7 +40,7 @@ st = i18n.wrap(_st)
 
 from feedlab import (app_openems, cad, dishes, drawing, efficiency, explore, materials, plate, geometry, modematch, noise, openems_local, openems_sim, patterns, tolerance,
                      reflector, wizard)
-from feedlab.waveguide import F_MAX_GHZ, F_MIN_GHZ, HAM_BANDS_GHZ, wavelength_mm
+from feedlab.waveguide import BAND_LABELS, F_MAX_GHZ, F_MIN_GHZ, HAM_BANDS_GHZ, OTHER_FREQ, wavelength_mm
 
 S = st.session_state
 
@@ -53,12 +53,12 @@ def _fragment(fn):
 if "lang" not in S:
     S.lang = i18n.default_lang()
 i18n.set_lang(S.lang)
-st.set_page_config(page_title="FeedLab LSC — feed per parabole a 23, 13, 9 e 6 cm", page_icon="📡", layout="wide")
+st.set_page_config(page_title="cm-FeedLab — feed per parabole a 23, 13, 9, 6 e 3 cm", page_icon="📡", layout="wide")
 from feedlab import beta as _beta
 _bst = _beta.status()
 if _bst["expiry"]:                                 # 30-day test builds only (off since 0.4.15)
     if _bst["expired"]:
-        st.error(f"⛔ FeedLab {feedlab.__version__} BETA TEST: la versione di prova è scaduta "
+        st.error(f"⛔ cm-FeedLab {feedlab.__version__} BETA TEST: la versione di prova è scaduta "
                  f"(valida {_beta.VALID_DAYS} giorni dall'installazione). Scarica la versione aggiornata.")
         st.link_button("⬇️ Scarica l'ultima versione", _beta.RELEASES_URL)
         st.stop()
@@ -67,7 +67,7 @@ if _bst["expiry"]:                                 # 30-day test builds only (of
 
         @_st.dialog("🧪 BETA TEST")
         def _beta_popup():
-            st.markdown(f"**FeedLab {feedlab.__version__} BETA TEST**")
+            st.markdown(f"**cm-FeedLab {feedlab.__version__} BETA TEST**")
             st.write(_T("Versione di prova valida {n} giorni dall'installazione.", n=_beta.VALID_DAYS))
             _c1, _c2 = st.columns(2)
             _c1.metric("Giorni rimasti", _bst["days_left"])
@@ -86,7 +86,7 @@ if "update_info" not in S:                         # new version on GitHub: chec
 
         @_st.dialog(i18n.tr("🆕 Nuova versione disponibile"), width="large")
         def _update_popup():
-            st.markdown(_T("**FeedLab {new}** è disponibile (stai usando la {cur}).", new=_upd["version"],
+            st.markdown(_T("**cm-FeedLab {new}** è disponibile (stai usando la {cur}).", new=_upd["version"],
                            cur=feedlab.__version__))
             st.markdown(f"**{i18n.tr('Cosa c’è di nuovo')}**")
             _st.markdown(_upd["notes"] or i18n.tr("Vedi le note di rilascio su GitHub."))   # already in the right language
@@ -398,7 +398,7 @@ def _grid_mesh(X, Y, Z, C, **kw):
 
     Ivan, 2026-12-04 (1.0.3 on Windows): the 3D lobe and the illuminated dish were empty (only the colour bar and
     the legend), the meshes of the feed were fine. go.Surface goes through a different WebGL renderer than Mesh3d;
-    in FeedLab's window (WebView2) it drew nothing, and the whole scene with it. Same grid, two triangles per cell,
+    in cm-FeedLab's window (WebView2) it drew nothing, and the whole scene with it. Same grid, two triangles per cell,
     colour from `C` (intensity); the 3D views that always worked use only Mesh3d and lines."""
     X, Y, Z, C = (np.asarray(a, dtype=float) for a in (X, Y, Z, C))
     nr, nc = X.shape
@@ -854,10 +854,10 @@ def _diag_dialog():
                "dish_fD": round(S.dish.fD, 3) if S.get("dish") else None, "dish_D_mm": getattr(S.get("dish"), "D_mm", None)}
     txt = _diag.report(_design)
     st.markdown("Copia questo testo (icona 📋 in alto a destra nel riquadro) e incollalo nella segnalazione su GitHub "
-                "o in una e-mail: aiuta a capire subito il problema. FeedLab non invia nulla da solo.")
+                "o in una e-mail: aiuta a capire subito il problema. cm-FeedLab non invia nulla da solo.")
     _st.code(txt, language=None, height=360)
     c1, c2, c3 = st.columns(3)
-    c1.download_button("💾 Salva come file", txt.encode("utf-8"), file_name=f"FeedLab_{feedlab.__version__}_{'diagnostics' if i18n.get_lang() == 'en' else 'diagnostica'}.txt",
+    c1.download_button("💾 Salva come file", txt.encode("utf-8"), file_name=f"cm-FeedLab_{feedlab.__version__}_{'diagnostics' if i18n.get_lang() == 'en' else 'diagnostica'}.txt",
                        mime="text/plain", width="stretch")
     if c2.button("📂 Apri la cartella dei log", width="stretch"):
         try:
@@ -868,22 +868,35 @@ def _diag_dialog():
     st.caption(_T("File di log: {p}", p=_diag.log_path()))
 
 
+from feedlab import freqlock as _freqlock  # noqa: E402
+_SMA_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+            '<rect x="1" y="1" width="22" height="22" rx="2.5" fill="#c9ccd1" stroke="#5f646c" stroke-width="1"/>'
+            + "".join(f'<circle cx="{x}" cy="{y}" r="1.5" fill="#fff" stroke="#5f646c" stroke-width=".6"/>'
+                      for x in (4.6, 19.4) for y in (4.6, 19.4))
+            + '<circle cx="12" cy="12" r="7.3" fill="#e0aa22" stroke="#8a6510" stroke-width=".8"/>'
+              '<circle cx="12" cy="12" r="6.1" fill="none" stroke="#b5860f" stroke-width=".7"/>'
+              '<circle cx="12" cy="12" r="4.3" fill="#fbfbfb" stroke="#9a9a9a" stroke-width=".5"/>'
+              '<circle cx="12" cy="12" r="1.4" fill="#e0aa22" stroke="#8a6510" stroke-width=".5"/></svg>')
+SMA_ICON = "data:image/svg+xml;base64," + __import__("base64").b64encode(_SMA_SVG.encode()).decode()
+
 with st.sidebar:
-    st.title(f"📡 FeedLab LSC {feedlab.__version__}")
-    st.subheader("Progettazione di feed per parabole a 23, 13, 9 e 6 cm")
-    st.caption("1,2–9,5 GHz · Software progettato da Ivan IZ0JNY")
+    st.title(f"📡 cm-FeedLab {feedlab.__version__}")
+    st.subheader("Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm")
+    st.caption("Bande L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY")
     _bands = list(BANDS) + ["Altra frequenza…"]
-    band = st.selectbox("Banda", _bands, index=None, placeholder="Seleziona frequenza", key="band_sel")
+    band = st.selectbox("Banda", _bands, index=None, placeholder="Seleziona frequenza", key="band_sel",
+                        on_change=_freqlock.changed)
     if band is None:
         S.f_ghz = None
     elif band == "Altra frequenza…":
         # any frequency 1200-9500 MHz, also a non-standard one (Ivan: «tipo 8400 MHz»)
         S.f_ghz = st.number_input("Frequenza (MHz)", F_MIN_GHZ * 1000, F_MAX_GHZ * 1000,
-                                  float(S.get("f_other_mhz") or 1296.0), 1.0, format="%.1f", key="f_other_mhz",
+                                  float(S.get("f_other_mhz") or 1296.0), 1.0, format="%.1f", key="f_other_mhz", on_change=_freqlock.changed,
                                   help="qualsiasi frequenza da 1200 a 9500 MHz, anche fuori dalle bande "
-                                       "(es. 8400 MHz)") / 1000.0
+                                       "(es. 8400 MHz). La banda 3 cm è nell'elenco") / 1000.0
     else:
         S.f_ghz = BANDS[band]
+    _freqlock.sidebar(band, _T)       # the project's frequency is locked once the feed is chosen (Ivan 5/12/2026)
     _of = S.get("overrides_f")
     if S.f_ghz and _of and abs(S.f_ghz - _of) > 0.005 * _of:
         # another band: the dimensions of the old one (an opened project, the user's edits) never stay with the new
@@ -942,7 +955,7 @@ with st.sidebar:
     geometry.MOUNT.clear()                           # nothing of a previous design's drilling may survive
     geometry.MOUNT.update({"wg": None, "system": "metric", "pol": "V", "plate_screw": None, "plate_t": None},
                           **(S.get("mount_cfg") or {}))
-    # FeedLab LSC: coaxial probe input, chosen in the «Ingresso coassiale» tab (connector N/SMA, 1 or 2 probes)
+    # cm-FeedLab: coaxial probe input, chosen in the «Ingresso coassiale» tab (connector N/SMA, 1 or 2 probes)
     if S.get("coax_flange") == "custom":
         from feedlab.probe import CUSTOM_KEYS as _ck
         S["coax_custom"] = {k: S[f"coax_cu_{k}"] for k in _ck
@@ -961,8 +974,8 @@ with st.sidebar:
     # rectangular waveguide the feed is screwed to (through the λ/4 plate): the usual ones for the band
     # (10 GHz WR-90 or WR-75, 24 GHz WR-42, 47 GHz WR-22 or WR-19 …). It drives the matching plate, the flange
     # drilling and the square base.
-    # FeedLab LSC: coaxial output only (Ivan), also on the free frequencies up to 9.5 GHz where WR-90/WR-112 exist
-    _wgs = _sug(S.f_ghz) if S.f_ghz and S.f_ghz > F_MAX_GHZ + 1e-9 else []
+    # cm-FeedLab: coaxial output only on 23-6 cm (Ivan), also where WR-90/WR-112 exist (3 cm is FeedLab 1.1.0)
+    _wgs = []
     _round = bool(_wgs) and all(_fl.FLANGES.get(w) is not None and _fl.FLANGES[w].shape == "round" for w in _wgs)
     if _round:                                    # from 47 GHz: round MIL flanges (UG-383/385/387)
         _wr_label = "Guida d'onda, flangia rotonda"
@@ -1004,7 +1017,7 @@ with st.sidebar:
             st.caption(_T("Flangia {wg} rotonda ({name}): base del feed circolare", wg=_wr, name=_fl_wr.name))
     _bt = S.get("base_t")                            # set in the Feed design tab (spessore della base)
     geometry.BASE.update({"shape": _shape, "wg": _bwg, "thickness": _bt})
-    S["outer_mode"], S["outer_fillet"] = "wall", 0.0     # FeedLab LSC: no CNC outer profile (sheet and tubes)
+    S["outer_mode"], S["outer_fillet"] = "wall", 0.0     # cm-FeedLab: no CNC outer profile (sheet and tubes)
     geometry.OUTER_PROFILE.update(mode="wall", fillet=0.0)
     _outer = (S.get("outer_mode", "wall"), S.get("outer_fillet"))
     if S.get("base_prev") != (_shape, _bwg, _bt, _outer):                      # stale drawings/models
@@ -1013,8 +1026,8 @@ with st.sidebar:
             S.pop(k, None)
     st.divider()
     if os.environ.get("FEEDLAB_DESKTOP") == "browser":
-        if st.button("⏻ Chiudi FeedLab", help="ferma il programma (le simulazioni openEMS in corso continuano)"):
-            st.write("FeedLab chiuso: puoi chiudere questa scheda del browser.")
+        if st.button("⏻ Chiudi cm-FeedLab", help="ferma il programma (le simulazioni openEMS in corso continuano)"):
+            st.write("cm-FeedLab chiuso: puoi chiudere questa scheda del browser.")
             os._exit(0)
     st.caption(f"Versione {feedlab.__version__}{' BETA TEST' if _bst['beta'] else ''} · © Ivan De Cesaris IZ0JNY")
     st.selectbox("Lingua / Language", list(i18n.LANGS), key="lang", format_func=lambda k: i18n.LANGS[k],
@@ -1025,7 +1038,7 @@ with st.sidebar:
         from feedlab import updates as _updates
         _u = _updates.check(feedlab.__version__, i18n.get_lang())
         if _u:
-            st.markdown(_T("**FeedLab {new}** è disponibile (stai usando la {cur}).", new=_u["version"],
+            st.markdown(_T("**cm-FeedLab {new}** è disponibile (stai usando la {cur}).", new=_u["version"],
                            cur=feedlab.__version__))
             st.link_button("⬇️ Scarica la nuova versione", _u["url"])
         elif _updates.LAST_ERROR:
@@ -1080,9 +1093,18 @@ with st.sidebar:
     _wheel_js()
 
 tabs = st.tabs(["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🌐 Lobo 3D",
-                "🧊 Modello 3D", "🔌 Ingresso coassiale", "📄 Disegno & STEP",
+                "🧊 Modello 3D", "Ingresso coassiale", "📄 Disegno & STEP",
                 "🖥️ Full-wave openEMS", "📦 Output di progetto", "🧪 Misure vs simulazione", "🌀 Feed septum",
-                "ℹ️ Credits"])
+                "ℹ️ Credits"], key="main_tabs")
+_freqlock.wizard_js()
+# the icon of the coaxial input tab (7th): an SMA panel jack seen from the front, in place of the 🔌 plug
+# (Ivan 5/12/2026: «cambia l'icona del connettore coassiale, mettici un connettore SMA»)
+st.markdown(f"""<style>
+.st-key-main_tabs [role="tablist"]:not(.st-key-main_tabs [role="tabpanel"] [role="tablist"]) > [role="tab"]:nth-of-type(7) p::before {{
+  content: ""; display: inline-block; width: 1.15em; height: 1.15em; margin-right: .4em; vertical-align: -0.22em;
+  background: url("{SMA_ICON}") no-repeat center / contain;
+}}
+</style>""", unsafe_allow_html=True)
 
 
 def _project_snapshot():
@@ -1184,7 +1206,7 @@ def _apply_project(p: dict):
 def _dish_from_points(D, _dd, _bt):
     """Prime-focus dish from depths measured at several radii (least-squares parabola, wizard.fit_parabola)."""
     st.caption("Appoggia un'asta dritta sul bordo, attraverso il centro, e misura la profondità della superficie a "
-               "varie distanze dal centro (anche su due o tre diametri diversi). FeedLab trova la parabola che passa "
+               "varie distanze dal centro (anche su due o tre diametri diversi). cm-FeedLab trova la parabola che passa "
                "meglio per i punti: focale, f/D e quanto la superficie si scosta.")
     key = f"dish_ptscm_{_bt}"                   # radius and depth in cm (Ivan, 2026-12-05), the fit works in mm
     if key not in S:                             # an example from the typical dish of the band, to overwrite
@@ -1289,7 +1311,7 @@ with tabs[0]:
     st.header("Scegli il feed migliore per la tua parabola")
     c1, c2, c3 = st.columns(3)
     with c1:
-        # FeedLab LSC (Ivan): no catalogue, the user describes the dish; values not given start from typical ones
+        # cm-FeedLab (Ivan): no catalogue, the user describes the dish; values not given start from typical ones
         _dd = wizard.dish_defaults(S.f_ghz)
         _bt = f"{S.f_ghz:g}" if S.f_ghz else "0"   # dish fields are per band: a band change starts from that band's typical dish
 
@@ -1361,7 +1383,7 @@ with tabs[0]:
         _blk = st.number_input("Ø ostacolo centrale (mm)", min_value=0.0, max_value=5000.0, value=None, step=1.0,
                                key=f"dish_blk_{_bt}", placeholder=i18n.tr("vuoto = ingombro del feed"),
                                help="feed, supporto o sottoriflettore davanti alla parabola; vuoto = l'ingombro del "
-                                    "feed calcolato da FeedLab LSC")
+                                    "feed calcolato da cm-FeedLab")
         if dish is not None:
             dish.surface, dish.rms_mm, dish.block_mm = _surf, float(_rms), _blk
             if _surf == "mesh":
@@ -1518,12 +1540,12 @@ with tabs[1], contextlib.suppress(_Skip):
         S.feed_kind = _kind
         st.rerun()
     _need()
-    # FeedLab LSC: no CNC outer-profile options (sheet metal and tubes: constant wall)
+    # cm-FeedLab: no CNC outer-profile options (sheet metal and tubes: constant wall)
     S["outer_mode"], S["outer_fillet"] = "wall", 0.0
     geometry.OUTER_PROFILE.update(mode=S.get("outer_mode", "wall"), fillet=float(S.get("outer_fillet") or 0.0))
     geo = current_geometry()
     if getattr(geo, "coax", None) is not None:
-        st.caption(i18n.tr("Connettore, sonde e fori dell'ingresso coassiale si scelgono nella scheda 🔌 Ingresso coassiale."))
+        st.caption(i18n.tr("Connettore, sonde e fori dell'ingresso coassiale si scelgono nella scheda Ingresso coassiale."))
     c1, c2 = st.columns([1, 2])
     with c1:
         st.subheader("Quote (modificabili)")
@@ -1575,7 +1597,7 @@ with tabs[1], contextlib.suppress(_Skip):
             if f"in_{S.feed_kind}_{k}" not in S:   # set through the state (not value=): the browser shows the new
                 S[f"in_{S.feed_kind}_{k}"] = float(round(v, 4))   # value after a band change or «Ripristina»
             nv = st.number_input(lab, format="%.4f", key=f"in_{S.feed_kind}_{k}",
-                                 help="angolo del cono: cambiandolo FeedLab ricalcola la lunghezza del cono "
+                                 help="angolo del cono: cambiandolo cm-FeedLab ricalcola la lunghezza del cono "
                                       "(i diametri restano)" if k.endswith("_deg") else
                                  ("lunghezza della guida circolare d'ingresso: allungala se vuoi un feed più lungo; "
                                   "nella guida circolare viaggia solo il TE11, le prestazioni non cambiano"
@@ -1805,7 +1827,7 @@ def _sim_export_section(geo, fname):
     cells = c[1].select_slider("Celle per λ", openems_sim.CELL_PRESETS, openems_sim.suggested_cells(S.f_ghz),
                                key=f"simx_cells_{S.f_ghz:g}", help=app_openems._cells_help(S.f_ghz))
     nff = c[2].select_slider("Frequenze del lobo", [1, 3, 5, 7], 3, key="simx_nff")
-    pl_cfg = {}       # FeedLab LSC: coaxial output only, no λ/4 plate nor WR guide (Ivan, 2026-12-05)
+    pl_cfg = {}       # cm-FeedLab: coaxial output only, no λ/4 plate nor WR guide (Ivan, 2026-12-05)
     dish_pay = app_openems.dish_option(S, geo, S.dish, key="simx_dish", default=True)[0] if getattr(geo, "coax", None) is not None else {}
     _est = openems_sim.mesh_estimate(geo, openems_sim.DeepConfig(f_lo=S.f_ghz * (1 - bw / 100), f_hi=S.f_ghz * (1 + bw / 100),
                                                               cells_per_lambda=int(cells), plate=dict(pl_cfg),
@@ -1814,7 +1836,7 @@ def _sim_export_section(geo, fname):
                   "(feed a {c} celle/λ, aria graduata a 20 celle/λ).", m=_est["cells"] / 1e6, r=_est["ram_mb"] / 1024,
                   t=app_openems._fmt_time(_est["time_min"] * 60), c=int(cells)))
     _antc, _sfx = {}, ""
-    if dish_pay:          # FeedLab LSC: the scripts give T antenna and G/T at the working elevation (ANTC, Bill KB2SA)
+    if dish_pay:          # cm-FeedLab: the scripts give T antenna and G/T at the working elevation (ANTC, Bill KB2SA)
         from feedlab import elevation as _elev
         _sc = app_openems.elevation_scenario(S, S.dish)
         _antc = openems_sim.antc_payload(_elev.get(S), _sc["nf_db"], _sc["line_loss_db"], _sc["rms_mm"])
@@ -1827,7 +1849,7 @@ def _sim_export_section(geo, fname):
     c[0].download_button(_T("⬇️ Script openEMS a {el} (.zip)", el=f"{_antc['elev_deg']:g}°") if _antc else "⬇️ Script openEMS (.zip)",
                          _sim_export.openems_zip(geo, bw, cells, nff, plate=pl_cfg, dish=dish_pay, antc=_antc),
                          file_name=f"{fname}_openems{_sfx}.zip", mime="application/zip", key="simx_oems",
-                         help="script Python autonomo (non serve FeedLab): python -u sim_<feed>.py, poi carica "
+                         help="script Python autonomo (non serve cm-FeedLab): python -u sim_<feed>.py, poi carica "
                               "results.json nella scheda 🖥️ Full-wave openEMS")
     c[1].download_button(_T("⬇️ Macro CST a {el} (.zip)", el=f"{_antc['elev_deg']:g}°") if _antc else "⬇️ Macro CST (.zip)",
                          _sim_export.cst_zip(geo, bw, cells, nff, name=fname, dish=dish_pay, antc=_antc),
@@ -1863,7 +1885,7 @@ with tabs[7], contextlib.suppress(_Skip):
     elif getattr(geo, "coax_holes", None):
         _c = geo.coax
         st.success(_T("Fori del connettore {c} nella guida d'ingresso ({n} × foro centrale + 4 di fissaggio): nel PDF "
-                      "(foglio dei fori), nello STEP e nell'STL. Si scelgono nella scheda 🔌 Ingresso coassiale.",
+                      "(foglio dei fori), nello STEP e nell'STL. Si scelgono nella scheda Ingresso coassiale.",
                       c=_c.connector, n=len(geo.coax_holes)))
     fname = _filenames.pick(st, base.name, "feed")
     c1, c2, c3, c4 = st.columns(4, vertical_alignment="bottom")
@@ -1985,7 +2007,7 @@ def _lab_tools(kind, sc, lab_over, objective, _fdd, base, base_vals):
     if kind not in tolerance.TOL_KEYS:
         st.info("L'analisi di tolleranza usa il simulatore rapido a guida circolare: non disponibile per le trombe rettangolari e diagonali.")
     else:
-        st.caption("Ogni quota lavorata varia dentro la sua tolleranza: FeedLab stima come si distribuiscono efficienza, "
+        st.caption("Ogni quota lavorata varia dentro la sua tolleranza: cm-FeedLab stima come si distribuiscono efficienza, "
                    "guadagno, G/T e S11 dei pezzi prodotti (Monte Carlo), quali quote sono critiche e quale tolleranza "
                    "serve davvero a ciascuna. Si analizza il progetto con le quote attuali del laboratorio.")
         c = st.columns(4, vertical_alignment="bottom")
@@ -2168,7 +2190,7 @@ with tabs[2], contextlib.suppress(_Skip):
             if _ts.get("iso"):
                 _extra.append(_T("rumore della seconda sonda attraverso l'isolamento: +{k:.1f} K", k=_ts["iso"]))
             if _extra:
-                st.caption(" · ".join(_extra) + " · " + i18n.tr("(si impostano nelle schede Parabola e 🔌 Ingresso coassiale)"))
+                st.caption(" · ".join(_extra) + " · " + i18n.tr("(si impostano nelle schede Parabola e Ingresso coassiale)"))
         m[0].metric("Δ S/N", f"{snr:+.2f} dB", help="TX: ΔG · RX: Δ(G/T) · EME: ΔG+Δ(G/T)")
         met(m[1], "Efficienza", 100 * cur.eta, 100 * base.eta, "{:.1f}", "%")
         met(m[2], "Guadagno", cur.gain_dbi, base.gain_dbi, "{:.2f}", "dBi")
@@ -2384,18 +2406,18 @@ def _production_check(plv, gfeed, system):
 
 
 def _quote_section(geo):
-    """FeedLab LSC: indicative cost of the feed (tube + laser-cut sheet + rolling + joints, from the geometry), the
+    """cm-FeedLab: indicative cost of the feed (tube + laser-cut sheet + rolling + joints, from the geometry), the
     package for a real quote (STEP, DXF of the sheet blanks, parts list) and the online workshops to send it to.
-    Nothing is uploaded by FeedLab (Ivan, 2026-12-05: «una lista di officine come su FeedLab e stima dei prezzi»;
+    Nothing is uploaded by cm-FeedLab (Ivan, 2026-12-05: «una lista di officine come su cm-FeedLab e stima dei prezzi»;
     «molte sono lamiere tagliate come i setti»)."""
     from feedlab import cnc_services, costing
     from feedlab import report as _rep
     with st.container(border=True):
         st.subheader("💶 Quanto costa farlo? STIMA del prezzo e preventivo")
-        st.caption("Stima calcolata da FeedLab sulle quote del feed: tubo tagliato e sfacciato al tornio, lamiera "
+        st.caption("Stima calcolata da cm-FeedLab sulle quote del feed: tubo tagliato e sfacciato al tornio, lamiera "
                    "tagliata al laser (fondo, anelli, cono), lamiera calandrata dove il tubo commerciale non basta, "
                    "giunzioni e fori del connettore. Per il prezzo vero carica il pacchetto qui sotto sul sito di "
-                   "un'officina: FeedLab non invia nessun file.")
+                   "un'officina: cm-FeedLab non invia nessun file.")
         try:
             est = {q: costing.estimate(geo, q, S.material) for q in (1, 10)}
         except Exception as ex_:
@@ -2452,7 +2474,7 @@ def _quote_section(geo):
             with st.spinner("OpenCascade…"):
                 wdir = WORK / "outputs"
                 wdir.mkdir(exist_ok=True)
-                base = f"FeedLab_{S.feed_kind}_{S.f_ghz:.3f}GHz"
+                base = f"cm-FeedLab_{S.feed_kind}_{S.f_ghz:.3f}GHz"
                 _en = i18n.get_lang() == "en"
                 files = {f"{base}.stp": cad.export_step(geo, wdir / "feed_quote.step").read_bytes(),
                          f"{base}_{'sheet_blanks' if _en else 'lamiere'}.dxf": costing.blanks_dxf(geo, i18n.tr),
@@ -2460,12 +2482,12 @@ def _quote_section(geo):
                 S["quote_zip"] = (_sig, _rep.zip_all(files))
         if S.get("quote_zip") and S["quote_zip"][0] == _sig:
             k2.download_button("⬇️ Scarica il pacchetto (ZIP)", S["quote_zip"][1],
-                               file_name=f"FeedLab_{'quote' if i18n.get_lang() == 'en' else 'preventivo'}_{S.f_ghz:g}GHz.zip",
+                               file_name=f"cm-FeedLab_{'quote' if i18n.get_lang() == 'en' else 'preventivo'}_{S.f_ghz:g}GHz.zip",
                                mime="application/zip", key="quote_zip_dl")
         with st.expander("🌍 Officine online: carica il pacchetto e ricevi il preventivo", expanded=False):
             lang = i18n.get_lang()
             st.caption("Solo servizi online, controllati il 5/12/2026. Per le lamiere carica il DXF, per i tubi e la "
-                       "tornitura lo STEP. Nessun accordo commerciale con FeedLab.")
+                       "tornitura lo STEP. Nessun accordo commerciale con cm-FeedLab.")
             for proc, p_it, p_en in cnc_services.PROCESSES:
                 _st.markdown(f"#### {p_en if lang == 'en' else p_it}")
                 cols = st.columns(len(cnc_services.REGIONS))
@@ -2525,7 +2547,7 @@ def _rx_chain_section(geo, lau):
     st.subheader("Supporti del feed e isolamento delle sonde (per il G/T)")
     st.caption("I supporti del feed fanno ombra sulla parabola e riflettono un po' di rumore del terreno; con due "
                "sonde, il carico (o la linea TX) dell'altra porta entra in ricezione attenuato dall'isolamento. "
-               "FeedLab li mette nel G/T del Laboratorio, dell'analisi openEMS e del file di progetto.")
+               "cm-FeedLab li mette nel G/T del Laboratorio, dell'analisi openEMS e del file di progetto.")
     _d = {**_rxc.default_chain(dish.kind), **(S.get("rx_chain") or {})}
     for k_ in ("struts_n", "strut_w_mm", "strut_mat", "iso_db"):
         S.setdefault(f"rxc_{k_}", _d[k_])
@@ -2623,7 +2645,7 @@ def _coax_custom_section(lau):
         S["coax_cu_for"] = lau.connector
     st.markdown("**" + i18n.tr("Quote del tuo connettore") + "**")
     up = st.file_uploader("Carica il datasheet o il disegno meccanico del connettore (PDF o immagine)", type=_DS_TYPES,
-                          key="coax_ds", help="FeedLab legge le quote dal testo del PDF; per un disegno scansionato o una "
+                          key="coax_ds", help="cm-FeedLab legge le quote dal testo del PDF; per un disegno scansionato o una "
                                                "foto usa il riconoscimento del testo (OCR), senza internet. Controlla "
                                                "sempre i valori ricavati: i campi restano modificabili.")
     if up is not None:
@@ -2769,12 +2791,13 @@ def _coax_3d_section(geo, lau):
 
 with tabs[6], contextlib.suppress(_Skip):
     _need()
-    st.header("🔌 Ingresso coassiale")
+    st.markdown(f'<h2><img src="{SMA_ICON}" alt="" style="height:1em;vertical-align:-0.12em;margin-right:.35em">'
+                f'{i18n.tr("Ingresso coassiale")}</h2>', unsafe_allow_html=True)
     from feedlab import probe as _probe
     geo = current_geometry()
     st.caption("Il feed si alimenta con una sonda coassiale: un connettore N o SMA avvitato sulla parete della guida "
                "d'ingresso, con il pin (o un tondino saldato al pin) che entra nella guida. Il fondo della guida è "
-               "chiuso da una piastra piana (backshort). FeedLab LSC calcola dove fare i fori e li mette nel modello "
+               "chiuso da una piastra piana (backshort). cm-FeedLab calcola dove fare i fori e li mette nel modello "
                "3D, nello STEP/STL e nel disegno PDF.")
     k1, k2 = st.columns(2)
     _cons = list(_probe.CONNECTORS)
@@ -2880,7 +2903,7 @@ def _compare_section():
     from feedlab import compare as _cmp
     st.subheader("📊 Confronta progetti")
     st.caption("Metti a confronto due o più file di progetto (.json), anche fatti con f/D, frequenze o parabole diverse: "
-               "FeedLab usa i risultati salvati nei file, senza ricalcolare.")
+               "cm-FeedLab usa i risultati salvati nei file, senza ricalcolare.")
     ups = st.file_uploader("File di progetto da confrontare", type=["json"], accept_multiple_files=True, key="cmp_up")
     use_cur = st.checkbox("Includi il progetto aperto", value=True, key="cmp_cur", disabled=bool(_missing()))
     entries, errs = [], []
@@ -2965,7 +2988,7 @@ def _compare_section():
                            yaxis_title="S11 (dB)", margin=dict(t=40, b=10))
         st.plotly_chart(fig3, width="stretch")
     st.download_button("⬇️ Tabella del confronto (CSV)", _cmp.csv_text(entries).encode("utf-8"),
-                       file_name=f"FeedLab_{'comparison' if i18n.get_lang() == 'en' else 'confronto'}.csv", mime="text/csv", key="cmp_csv")
+                       file_name=f"cm-FeedLab_{'comparison' if i18n.get_lang() == 'en' else 'confronto'}.csv", mime="text/csv", key="cmp_csv")
 
 
 def _out_save(files: dict, name: str) -> None:
@@ -2982,7 +3005,7 @@ with tabs[9]:
     st.header("📦 Output di progetto")
     st.caption("Scegli quali documenti generare: PDF delle simulazioni e dei disegni, tabella di tutte le quote e i dati, "
                "risultati openEMS, report completo e il file di progetto (.json), che si può scambiare e riaprire in "
-               "FeedLab.")
+               "cm-FeedLab.")
     if _missing():
         st.info(_T("Per iniziare seleziona: {m}.", m=", ".join(i18n.tr(x) for x in _missing())))
     else:
@@ -3022,7 +3045,7 @@ with tabs[9]:
         if S.get("coax_seat") == "saddle":
             st.caption(i18n.tr("Con il modello 3D del feed ci sono anche lo STEP e l'STL dell'adattatore a sella del "
                                "connettore (alluminio CNC)."))
-        base_name = f"FeedLab_{S.feed_kind}_{S.f_ghz:.3f}GHz"
+        base_name = f"cm-FeedLab_{S.feed_kind}_{S.f_ghz:.3f}GHz"
         out_name = _filenames.pick(st, base_name, "outputs")
         try:
             _odir, _ofb = _outdir.default_dir()
@@ -3135,7 +3158,7 @@ with tabs[9]:
     _oc = st.columns(3, gap="large")
     with _oc[0]:
         st.subheader("📂 Apri un file di progetto")
-        up = st.file_uploader("File di progetto FeedLab (.json)", type=["json"], key="proj_up")
+        up = st.file_uploader("File di progetto cm-FeedLab (.json)", type=["json"], key="proj_up")
 
         def _open_cb():
             """Runs before the widgets are drawn: only here their values (band, material…) may be set."""
@@ -3158,7 +3181,7 @@ with tabs[9]:
             st.error(i18n.tr("File non valido") + f": {_pm[1]}")
     with _oc[1]:
         st.subheader("📁 Apri dai miei feed")
-        st.caption("Progetti salvati da FeedLab nella cartella output, i più recenti in cima.")
+        st.caption("Progetti salvati da cm-FeedLab nella cartella output, i più recenti in cima.")
         try:
             _recent = _outdir.project_files()
         except Exception:
@@ -3186,7 +3209,7 @@ with tabs[9]:
                 except Exception as e:
                     _diag.log_exc("opening a project file from the output folder")
                     S["proj_msg_mine"] = ("err", str(e))
-            st.button("📂 Apri in FeedLab", key="proj_open_recent", on_click=_open_recent_cb)
+            st.button("📂 Apri in cm-FeedLab", key="proj_open_recent", on_click=_open_recent_cb)
             _pm = S.pop("proj_msg_mine", None)
             if _pm and _pm[0] == "ok":
                 st.success("Progetto aperto.")
@@ -3200,7 +3223,7 @@ with tabs[9]:
         st.subheader("🌐 Progetti dal repository pubblico")
         from feedlab import public_projects as _pub
         st.caption(_T("Progetti pronti (file di progetto, disegno PDF e modello STEP) nella cartella [projects]({url}) "
-                      "del repository GitHub di FeedLab: nuovi progetti compaiono lì senza aggiornare FeedLab.",
+                      "del repository GitHub di cm-FeedLab: nuovi progetti compaiono lì senza aggiornare cm-FeedLab.",
                       url=_pub.PAGE))
         if st.button("🌐 Mostra i progetti", key="pub_list_btn"):
             try:
@@ -3226,7 +3249,7 @@ with tabs[9]:
                 except Exception as e:
                     _diag.log_exc("opening a public project")
                     S["proj_msg_pub"] = ("err", str(e))
-            st.button("📂 Apri in FeedLab", key="pub_open", on_click=_pub_open_cb, type="primary")
+            st.button("📂 Apri in cm-FeedLab", key="pub_open", on_click=_pub_open_cb, type="primary")
             _pm = S.pop("proj_msg_pub", None)
             if _pm and _pm[0] == "ok":
                 st.success("Progetto aperto.")
@@ -3259,7 +3282,7 @@ def _measure_sim_s11(f_lo, f_hi):
         a, b = max(f_lo, 0.85 * S.f_ghz), min(f_hi, 1.15 * S.f_ghz)
         if b > a:
             mm = run_modematch(tuple(geo.staircase()), tuple(np.linspace(a, b, 31)), 16)
-            out.append(("FeedLab rapido", mm.f_ghz, mm.s11_db))
+            out.append(("cm-FeedLab rapido", mm.f_ghz, mm.s11_db))
     fw = S.get("fullwave")
     if fw is not None and fw.get("s11") is not None:
         out.append(("openEMS", fw["freq_ghz"], 20 * np.log10(np.abs(fw["s11"]) + 1e-15)))
@@ -3277,7 +3300,7 @@ def _measure_sim_pattern():
     pat, _ = quick_pattern(geo.kind, tuple(geo.staircase()) if not is_rect else (), S.f_ghz,
                            (geo.params["a"], geo.params["b"], geo.params["aperture_H"], geo.params["aperture_E"],
                             geo.params["axial_length"]) if is_rect else None)
-    return pat, "FeedLab rapido"
+    return pat, "cm-FeedLab rapido"
 
 
 @_fragment
@@ -3291,7 +3314,7 @@ with tabs[10], contextlib.suppress(_Skip):
     _need()
     _measure_tab(current_geometry(), S.dish or wizard.dish_from_prime(600, 0.6), S.f_ghz)
 
-# ---------------------------------------------------------------- septum feeds (FeedLab LSC, phase 2)
+# ---------------------------------------------------------------- septum feeds (cm-FeedLab, phase 2)
 with tabs[11]:
     from feedlab import app_septum
     app_septum.render(S)

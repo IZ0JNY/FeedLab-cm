@@ -1,8 +1,8 @@
 <#
   Builds FeedLab for Windows:
     build\FeedLab\            portable folder (embedded Python + packages + app)
-    dist\FeedLab-LSC-<ver>-portable.zip
-    dist\FeedLab-LSC-Setup-<ver>.exe   (if Inno Setup is installed)
+    dist\cm-FeedLab-<ver>-portable.zip
+    dist\cm-FeedLab-Setup-<ver>.exe   (if Inno Setup is installed)
 
   Requirements: Windows 10/11 x64, a regular Python 3.x x64 on PATH (same minor version as -PyVersion),
   internet access. Usage (PowerShell):  .\windows\build.ps1 [-Version 0.3.0] [-PyVersion 3.13.9]
@@ -45,6 +45,7 @@ if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
 # 3. the app
 New-Item -ItemType Directory -Force "$build\app" | Out-Null
 Copy-Item -Recurse "$root\feedlab" "$build\app\feedlab"
+Copy-Item -Recurse "$root\feedlab_x" "$build\app\feedlab_x"      # 3 cm: FeedLab 1.1.0
 Copy-Item -Recurse "$root\.streamlit" "$build\app\.streamlit"
 Copy-Item -Recurse "$root\docs" "$build\app\docs"
 # the PDFs are enough: the manual sources (screenshots, scripts) stay in the repository
@@ -61,19 +62,19 @@ Get-ChildItem -Recurse -Directory -Filter "__pycache__" "$build\app" | Remove-It
 Set-Content -Encoding ascii "$build\FeedLab.bat" "@start `"`" `"%~dp0python\pythonw.exe`" -m feedlab.desktop %*`r`n"
 Set-Content -Encoding ascii "$build\FeedLab (browser).bat" "@start `"`" `"%~dp0python\pythonw.exe`" -m feedlab.desktop --browser`r`n"
 Set-Content -Encoding utf8 "$build\LEGGIMI.txt" @"
-FeedLab LSC $Version - Progettazione di feed per parabole a 23, 13, 9 e 6 cm
+cm-FeedLab $Version - Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm
 Avvio: doppio clic su FeedLab.bat (finestra propria) oppure "FeedLab (browser).bat".
 openEMS (opzionale, per la deep analysis full-wave): scheda "Full-wave openEMS" > Installazione.
-Progetto: https://github.com/IZ0JNY/FeedLab-LSC
+Progetto: https://github.com/IZ0JNY/FeedLab-cm
 "@
 
 # 5. precompile and self-test with the embedded interpreter
-& "$build\python\python.exe" -m compileall -q "$build\app\feedlab" | Out-Null
+& "$build\python\python.exe" -m compileall -q "$build\app\feedlab" "$build\app\feedlab_x" | Out-Null
 & "$build\python\python.exe" -m feedlab.desktop --selftest
 if ($LASTEXITCODE -ne 0) { throw "self-test failed" }
 
 # 6. portable zip
-$portable = Join-Path $dist "FeedLab-LSC-$Version-portable.zip"
+$portable = Join-Path $dist "cm-FeedLab-$Version-portable.zip"
 if (Test-Path $portable) { Remove-Item $portable }
 Compress-Archive -Path $build -DestinationPath $portable -CompressionLevel Optimal
 

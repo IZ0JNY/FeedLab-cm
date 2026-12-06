@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
-"""Diagnostics: a log file of FeedLab's errors and a text with everything a bug report needs.
+"""Diagnostics: a log file of cm-FeedLab's errors and a text with everything a bug report needs.
 
 `setup()` writes the errors to ``<config>/FeedLab/logs/feedlab.log`` (APPDATA on Windows, ~/.config on Linux;
 rotated at 1 MB, three old copies kept). Uncaught errors of the app, of background threads and the errors that
-FeedLab catches on purpose (`log_exc`) all go there, so an error that the interface only shows as a short
+cm-FeedLab catches on purpose (`log_exc`) all go there, so an error that the interface only shows as a short
 message, or not at all, can still be found.
 
-`report()` is the text of the «🩺 Info diagnostica» button: FeedLab version, system, Python and packages,
+`report()` is the text of the «🩺 Info diagnostica» button: cm-FeedLab version, system, Python and packages,
 openEMS, the current design and the last lines of the log. Nothing is sent anywhere: the user copies it into
 a GitHub issue or an e-mail.
 """
@@ -65,7 +65,7 @@ def setup() -> Path | None:
             _install_hooks()
             _ready = True
             from . import __version__
-            log.info("FeedLab %s started · %s · Python %s", __version__, _system(), platform.python_version())
+            log.info("cm-FeedLab %s started · %s · Python %s", __version__, _system(), platform.python_version())
             return path
         except Exception:
             return None
@@ -158,7 +158,7 @@ def report(design: dict | None = None, lines: int = 60) -> str:
     except Exception:
         lang = "?"
     mode = os.environ.get("FEEDLAB_DESKTOP") or ("AppImage" if os.environ.get("APPIMAGE") else "source")
-    out = [f"FeedLab {__version__}{beta}",
+    out = [f"cm-FeedLab {__version__}{beta}",
            f"System: {_system()}",
            f"Python: {platform.python_version()} ({sys.executable})",
            f"Mode: {mode} · language: {lang}",

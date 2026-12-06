@@ -11,7 +11,7 @@ with a small ridge, so that two close runs cannot produce wild slopes). Correcte
 than `tol_db` between two iterations and the dimensions change by less than the fabrication tolerance, or
 after `max_iter` full-wave runs.
 
-A study is a JSON file in FeedLab's openEMS work folder: it survives closing FeedLab (the openEMS jobs run
+A study is a JSON file in cm-FeedLab's openEMS work folder: it survives closing cm-FeedLab (the openEMS jobs run
 detached) and is advanced when the app sees that the last job has finished.
 """
 from __future__ import annotations

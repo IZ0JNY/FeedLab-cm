@@ -1,11 +1,11 @@
 """openEMS on this PC: guided installation, detection, Python bindings and background simulations.
 
-Everything here is optional: FeedLab works without openEMS. This module lets the user
+Everything here is optional: cm-FeedLab works without openEMS. This module lets the user
 
   * install openEMS with a guided procedure (latest official Windows build from GitHub, unpacked in a
     user folder — no administrator rights — plus OPENEMS_INSTALL_PATH and the Python bindings);
   * find an existing installation and a Python interpreter whose openEMS bindings import;
-  * run full-wave jobs in the background, one after the other, detached from the app: closing FeedLab
+  * run full-wave jobs in the background, one after the other, detached from the app: closing cm-FeedLab
     does not stop a simulation; on reopening, the jobs and their progress are found again.
 
 Command line (used by the Windows installer and handy for debugging):
@@ -39,7 +39,7 @@ DETACHED = 0x00000008 | 0x00000200 if IS_WIN else 0   # DETACHED_PROCESS | CREAT
 # ------------------------------------------------------------------ settings & folders
 def config_dir() -> Path:
     base = os.environ.get("APPDATA") if IS_WIN else os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))
-    p = Path(os.environ.get("FEEDLAB_CONFIG", Path(base or Path.home()) / "FeedLab-LSC"))
+    p = Path(os.environ.get("FEEDLAB_CONFIG", Path(base or Path.home()) / "cm-FeedLab"))
     p.mkdir(parents=True, exist_ok=True)
     return p
 
@@ -59,12 +59,12 @@ def save_settings(**kw) -> dict:
 
 
 def work_dir() -> Path:
-    """Where simulations are stored: Documents/FeedLab-LSC/openEMS (or FEEDLAB_HOME/openEMS)."""
+    """Where simulations are stored: Documents/cm-FeedLab/openEMS (or FEEDLAB_HOME/openEMS)."""
     s = load_settings()
     if s.get("work_dir"):
         p = Path(s["work_dir"])
     else:
-        home = Path(os.environ.get("FEEDLAB_HOME", Path.home() / "Documents" / "FeedLab-LSC"))
+        home = Path(os.environ.get("FEEDLAB_HOME", Path.home() / "Documents" / "cm-FeedLab"))
         p = home / "openEMS"
     p.mkdir(parents=True, exist_ok=True)
     return p
@@ -141,7 +141,7 @@ def find_install(root: str | Path | None = None) -> OpenEMSInstall:
         cands.append((Path(root), "scelta utente"))
     s = load_settings()
     if s.get("openems_root"):
-        cands.append((Path(s["openems_root"]), "impostazioni FeedLab"))
+        cands.append((Path(s["openems_root"]), "impostazioni cm-FeedLab"))
     if os.environ.get("OPENEMS_INSTALL_PATH"):
         cands.append((Path(os.environ["OPENEMS_INSTALL_PATH"]), "OPENEMS_INSTALL_PATH"))
     cands.append((default_install_dir(), "cartella predefinita"))
@@ -191,7 +191,7 @@ def prepare_dll_path(inst: OpenEMSInstall) -> None:
 
 # ------------------------------------------------------------------ Python interpreters
 def own_python() -> str | None:
-    """The interpreter running FeedLab (the bundled one in the Windows app), if it is a real python."""
+    """The interpreter running cm-FeedLab (the bundled one in the Windows app), if it is a real python."""
     if getattr(sys, "frozen", False):
         return None
     exe = Path(sys.executable)
@@ -297,14 +297,14 @@ SUPPORT_TEXTS = {
     "ok": "Python {py} compatibile con le wheel di {oe}.",
     "no_wheels": "Python {py}: {oe} non include wheel Python, la compatibilità si vede solo dall'importazione.",
     "unknown": "Questo Python non si avvia: impossibile leggerne la versione.",
-    "feedlab_old": "Python {py} è troppo vecchio: FeedLab richiede Python 3.10 o più recente. "
+    "feedlab_old": "Python {py} è troppo vecchio: cm-FeedLab richiede Python 3.10 o più recente. "
                    "Installa Python {need} (64 bit) da python.org.",
     "too_old": "Python {py} è troppo vecchio per le wheel di {oe} (disponibili per Python {av}). "
-               "Installa Python {need} (64 bit) da python.org: FeedLab lo trova da solo e ci installa i binding.",
+               "Installa Python {need} (64 bit) da python.org: cm-FeedLab lo trova da solo e ci installa i binding.",
     "too_new": "Python {py} è troppo recente per le wheel di {oe} (disponibili fino a Python {need}). "
                "Aggiorna openEMS all'ultima versione; se non basta, installa Python {need} (64 bit) da python.org.",
     "missing": "Per Python {py} non c'è una wheel di {oe} (disponibili per Python {av}). "
-               "Installa Python {need} (64 bit) da python.org: FeedLab lo trova da solo e ci installa i binding.",
+               "Installa Python {need} (64 bit) da python.org: cm-FeedLab lo trova da solo e ci installa i binding.",
     "bits32": "Python {py} è a 32 bit: le wheel di {oe} sono solo a 64 bit. Installa Python {need} a 64 bit da python.org.",
 }
 
@@ -389,7 +389,7 @@ def install_bindings(python: str, inst: OpenEMSInstall, log=print) -> bool:
 # ------------------------------------------------------------------ download & guided install
 def _http_json(url: str, timeout: float = 30):
     import urllib.request
-    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "FeedLab"})
+    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "cm-FeedLab"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode())
 
@@ -425,7 +425,7 @@ def version_tuple(v: str) -> tuple:
 
 def newer_release(installed: str, max_age_h: float = 24.0, fetch=None) -> dict | None:
     """The latest openEMS release if it is newer than `installed`, else None. Asked to GitHub at most once a day
-    (cached in the FeedLab settings); offline or rate-limited -> None, silently."""
+    (cached in the cm-FeedLab settings); offline or rate-limited -> None, silently."""
     if fetch is None and os.environ.get("FEEDLAB_NO_UPDATE_CHECK"):
         return None
     s = load_settings()
@@ -444,7 +444,7 @@ def newer_release(installed: str, max_age_h: float = 24.0, fetch=None) -> dict |
 
 def download(url: str, dest: Path, progress=None, chunk: int = 1 << 16) -> Path:
     import urllib.request
-    req = urllib.request.Request(url, headers={"User-Agent": "FeedLab"})
+    req = urllib.request.Request(url, headers={"User-Agent": "cm-FeedLab"})
     with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as fh:
         total = int(r.headers.get("Content-Length") or 0)
         done = 0
@@ -633,7 +633,7 @@ def read_status(path: str | Path) -> dict | None:
 
 
 # ------------------------------------------------------------------ background jobs
-_RUNNER = r'''# FeedLab queue runner (auto-generated, stdlib only): runs openEMS jobs one after the other.
+_RUNNER = r'''# cm-FeedLab queue runner (auto-generated, stdlib only): runs openEMS jobs one after the other.
 import json, os, subprocess, sys, time
 q = json.load(open(sys.argv[1]))
 env = os.environ.copy(); env.update(q.get("env", {}))
@@ -710,7 +710,7 @@ def create_job(geo, cfg, label: str = "", study: str = "", project: dict | None 
 
 
 def start_batch(job_dirs: list[Path], python: str, inst: OpenEMSInstall | None = None) -> str:
-    """Run the jobs one after the other in a detached process (they survive closing FeedLab)."""
+    """Run the jobs one after the other in a detached process (they survive closing cm-FeedLab)."""
     inst = inst or find_install()
     wd = work_dir()
     runner = wd / "_queue_runner.py"
@@ -911,7 +911,7 @@ def preview_geometry(script: str | Path, python: str, inst: OpenEMSInstall | Non
                      wait_s: float = 45.0) -> dict:
     """Open the model in AppCSXCAD (no simulation). The script builds the model, starts AppCSXCAD and exits:
     wait for it and return {"ok", "rc", "log", "error"} so that a failure (old openEMS, missing API, wrong
-    Python) is shown in FeedLab instead of nothing happening. The full output is kept in preview.log."""
+    Python) is shown in cm-FeedLab instead of nothing happening. The full output is kept in preview.log."""
     script = Path(script)
     logf = script.parent / "preview.log"
     with open(logf, "w", encoding="utf-8", errors="replace") as out:
