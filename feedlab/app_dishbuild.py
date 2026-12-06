@@ -369,13 +369,8 @@ def render(S):
     m[1].metric("Spicchi per striscia", f"{cp['per_strip']}")
     m[2].metric("Rete da comprare", f"{cp['roll_len'] / 1000:.1f} m × {cp['roll_w'] / 10:g} cm")
     m[3].metric("Scarto", f"{100 * cp['waste']:.0f} %")
-    st.caption(f"Il rotolo si taglia in {cp['strips']} strisce lunghe {cp['strip_len'] / 10:.1f} cm (uno spicchio); "
-               f"in ogni striscia gli spicchi si affiancano uno in su e uno in giù, così la parte larga sta accanto a "
-               f"quella stretta."
-               + (" Lo spicchio, con i sormonti, è più largo del rotolo: si taglia in due metà lungo la mezzeria e "
-                  "si cuciono sovrapponendole di un sormonto." if cp["halves"] else "")
-               + " Con un rotolo più largo lo scarto cala.")
     st.plotly_chart(db.fig_cutting(d), width="stretch", key="db_cut")
+    st.markdown("**Come si taglia**\n\n" + "\n".join(f"{i}. {t}" for i, t in enumerate(db.cutting_steps(d), 1)))
 
     st.subheader("File per costruirla")
     js = json.dumps(asdict(d))

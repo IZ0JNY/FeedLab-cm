@@ -559,32 +559,125 @@ def cutting_dxf(d: RibDish) -> str:
     return x.out()
 
 
-def fig_cutting(d: RibDish, height: int = 0):
-    import plotly.graph_objects as go
+def cutting_steps(d: RibDish) -> list[str]:
+    """The cutting plan in a few steps, for the app and the PDF."""
     cp = cutting_plan(d)
-    fig = go.Figure()
+    g = gore(d)
+    m = d.gore_overlap_mm
+    st = [f"Stendi il rotolo (largo {cp['roll_w'] / 10:g} cm) e segna un taglio dritto ogni {cp['strip_len'] / 10:.1f} cm: "
+          f"ottieni {cp['strips']} strisce.",
+          ("Su ogni striscia disegna uno spicchio" if cp["per_strip"] == 1 else
+           f"Su ogni striscia disegna {cp['per_strip']} spicchi")
+          + f" con le misure dello spicchio: lungo {g['len'] / 10:.1f} cm, largo {g['w_in'] / 10 + 2 * m / 10:.1f} cm "
+          f"dal lato del mozzo e {g['w_rim'] / 10 + 2 * m / 10:.1f} cm dal lato del bordo."
+          + (" Gli spicchi si alternano: uno con la parte larga in alto e il successivo in basso." if cp["per_strip"] > 1 else ""),
+          f"Taglia lungo il contorno verde: comprende già {m / 10:g} cm di sormonto per lato, che si appoggia "
+          f"sulla costola."]
+    if cp["halves"]:
+        st.append("Lo spicchio intero è più largo del rotolo: tagli due metà e le cuci lungo la mezzeria, "
+                  "sovrapponendole di un sormonto.")
+    st.append(f"Servono {cp['pieces']} {'metà di spicchio' if cp['halves'] else 'spicchi'}, uno per ogni spazio tra due "
+              f"costole. Il DXF 1:1 del piano di taglio e quello dello spicchio sono nel pacchetto.")
+    return st
+
+
+def fig_cutting(d: RibDish, height: int = 470):
+    """① one gore, large and dimensioned; ② how the gores lie on the roll (first strips), with the cuts."""
+    import plotly.graph_objects as go
+    from plotly.subplots import make_subplots
+    cp = cutting_plan(d)
+    g = gore(d)
+    m = d.gore_overlap_mm
     W, sl = cp["roll_w"], cp["strip_len"]
-    # strips side by side, as if the roll were cut in pieces of one gore length
-    for sidx in range(cp["strips"]):
-        ox = sidx * (W + 0.08 * W)
-        fig.add_trace(go.Scatter(x=[ox / 10, (ox + W) / 10, (ox + W) / 10, ox / 10, ox / 10],
-                                 y=[0, 0, sl / 10, sl / 10, 0], mode="lines", line=dict(color="#95a5a6", width=1),
-                                 hoverinfo="skip", showlegend=False))
-        for k, o in enumerate(cp["outlines"]):
-            if o["strip"] != sidx:
-                continue
-            xs = [(p[0] + ox) / 10 for p in o["pts"]] + [(o["pts"][0][0] + ox) / 10]
-            ys = [(p[1] - sidx * sl) / 10 for p in o["pts"]] + [(o["pts"][0][1] - sidx * sl) / 10]
-            fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", fill="toself", fillcolor="rgba(39,174,96,0.25)",
-                                     line=dict(color="#27ae60", width=1), hoverinfo="skip", showlegend=False))
-        fig.add_annotation(x=(ox + W / 2) / 10, y=sl / 10, text=f"{sidx + 1}", showarrow=False, yshift=12)
-    xs = (-0.02 * W / 10, cp["strips"] * 1.08 * W / 10)
-    ys = (-0.04 * sl / 10, 1.12 * sl / 10)
-    if height <= 0:                              # as tall as the strips need at ~1300 px of width
-        height = int(min(700, max(220, 1300 * (ys[1] - ys[0]) / (xs[1] - xs[0]) + 40)))
-    fig.update_layout(height=height, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="white",
-                      xaxis=dict(visible=False, range=list(xs)),
-                      yaxis=dict(title="cm", scaleanchor="x", scaleratio=1, range=list(ys), constrain="domain"))
+    fig = make_subplots(rows=1, cols=2, column_widths=[0.32, 0.68], horizontal_spacing=0.06,
+                        subplot_titles=("① Uno spicchio (misure in cm)",
+                                        f"② Sul rotolo largo {W / 10:g} cm: {cp['strips']} strisce da "
+                                        f"{sl / 10:.1f} cm"))
+    green, red, grey = "#27ae60", "#c0392b", "#7f8c8d"
+    y, hw = g["y"] / 10, g["half"] / 10
+    mo = m / 10
+    xo = list(hw + mo) + list(-(hw + mo))[::-1] + [hw[0] + mo]
+    yo = list(y) + list(y)[::-1] + [y[0]]
+    fig.add_trace(go.Scatter(x=xo, y=yo, mode="lines", fill="toself", fillcolor="rgba(39,174,96,0.22)",
+                             line=dict(color=green, width=2), name="rete da tagliare (con il sormonto)",
+                             hoverinfo="skip", legendgroup="a"), row=1, col=1)
+    for sg in (1, -1):
+        fig.add_trace(go.Scatter(x=list(sg * hw), y=list(y), mode="lines", line=dict(color=red, width=1.5, dash="dash"),
+                                 name="linea della costola", showlegend=sg == 1, hoverinfo="skip", legendgroup="b"),
+                      row=1, col=1)
+    if cp["halves"]:
+        fig.add_trace(go.Scatter(x=[0, 0], y=[y[0], y[-1]], mode="lines", line=dict(color="#2c3e50", width=1.5, dash="dot"),
+                                 name="cucitura delle due metà", hoverinfo="skip"), row=1, col=1)
+    L = float(y[-1])
+
+    def dim(x0, y0, x1, y1, text, col, xshift=0, yshift=0):
+        fig.add_annotation(x=x1, y=y1, ax=x0, ay=y0, xref=f"x{col}", yref=f"y{col}", axref=f"x{col}", ayref=f"y{col}",
+                           showarrow=True, arrowhead=2, arrowside="end+start", arrowwidth=1.2, text="")
+        fig.add_annotation(x=(x0 + x1) / 2, y=(y0 + y1) / 2, xref=f"x{col}", yref=f"y{col}", text=text,
+                           showarrow=False, xshift=xshift, yshift=yshift, font=dict(size=12),
+                           bgcolor="rgba(255,255,255,0.85)")
+
+    wr = hw[-1] + mo
+    dim(-wr, L + 0.06 * L, wr, L + 0.06 * L, f"{2 * wr:.1f}", 1, yshift=10)
+    dim(-(hw[0] + mo) - 0.02 * L, -0.05 * L, hw[0] + mo + 0.02 * L, -0.05 * L, f"{2 * (hw[0] + mo):.1f}", 1, yshift=-12)
+    dim(wr + 0.12 * L, 0, wr + 0.12 * L, L, f"{L:.1f}", 1, xshift=24)
+    for f in (0.25, 0.5, 0.75):                  # widths along the gore, to draw it on the mesh
+        yy = f * L
+        w = float(np.interp(yy, y, hw)) + mo
+        fig.add_trace(go.Scatter(x=[-w, w], y=[yy, yy], mode="lines", line=dict(color=grey, width=0.8, dash="dot"),
+                                 showlegend=False, hoverinfo="skip"), row=1, col=1)
+        fig.add_annotation(x=-w, y=yy, xref="x1", yref="y1", text=f"{yy:.0f} → {2 * w:.1f}", showarrow=False,
+                           xanchor="right", xshift=-4, font=dict(size=11, color=grey))
+    fig.add_annotation(x=0, y=L, xref="x1", yref="y1", text="verso il bordo", showarrow=False, yshift=34,
+                       font=dict(size=11))
+    fig.add_annotation(x=0, y=0, xref="x1", yref="y1", text="verso il mozzo", showarrow=False, yshift=-34,
+                       font=dict(size=11))
+    wm = float(np.interp(0.62 * L, y, hw)) + mo
+    fig.add_annotation(x=wm - 0.5 * mo, y=0.62 * L, xref="x1", yref="y1", ax=wr + 0.12 * L, ay=0.8 * L, axref="x1",
+                       ayref="y1", text=f"{mo:g} cm di sormonto<br>per lato, sopra la costola", showarrow=True,
+                       arrowhead=2, arrowwidth=1, arrowcolor=green, xanchor="left", font=dict(size=11, color=green),
+                       bgcolor="rgba(255,255,255,0.85)")
+    fig.update_xaxes(visible=False, row=1, col=1, range=[-1.9 * wr - 0.2 * L, 1.6 * wr + 0.6 * L])
+    fig.update_yaxes(visible=False, row=1, col=1, scaleanchor="x", scaleratio=1, range=[-0.18 * L, 1.22 * L])
+
+    # ② the roll lying horizontally: x = along the roll, y = across. First strips only.
+    ns = min(cp["strips"], 3)
+    Ls = ns * sl / 10
+    Wc = W / 10
+    fig.add_trace(go.Scatter(x=[0, Ls, Ls, 0, 0], y=[0, 0, Wc, Wc, 0], mode="lines", fill="toself",
+                             fillcolor="rgba(149,165,166,0.15)", line=dict(color=grey, width=1.5),
+                             name="rotolo (il grigio è lo scarto)", hoverinfo="skip"), row=1, col=2)
+    s0 = [o for o in cp["outlines"] if o["strip"] == 0]
+    lo = min(min(p[0] for p in o["pts"]) for o in s0)
+    hi = max(max(p[0] for p in o["pts"]) for o in s0)
+    sh = max(0.0, (W - (hi - lo)) / 2 - lo)      # centre the gores across the roll
+    for k, o in enumerate(cp["outlines"]):
+        if o["strip"] >= ns:
+            break
+        px = [p[1] / 10 for p in o["pts"]] + [o["pts"][0][1] / 10]
+        py = [(p[0] + sh) / 10 for p in o["pts"]] + [(o["pts"][0][0] + sh) / 10]
+        fig.add_trace(go.Scatter(x=px, y=py, mode="lines", fill="toself", fillcolor="rgba(39,174,96,0.22)",
+                                 line=dict(color=green, width=1.5), showlegend=False, hoverinfo="skip"), row=1, col=2)
+        fig.add_annotation(x=(o["y0"] + 0.5 * cp["L"]) / 10, y=(o["x"] + sh) / 10, xref="x2", yref="y2", text=f"<b>{k + 1}</b>",
+                           showarrow=False, font=dict(size=14))
+    for i in range(1, ns + 1):
+        xc = i * sl / 10
+        fig.add_trace(go.Scatter(x=[xc, xc], y=[-0.08 * Wc, 1.08 * Wc], mode="lines",
+                                 line=dict(color=red, width=2, dash="dash"), name="taglio della striscia ✂",
+                                 showlegend=i == 1, hoverinfo="skip"), row=1, col=2)
+        fig.add_annotation(x=xc, y=1.08 * Wc, xref="x2", yref="y2", text=f"✂ {i}", showarrow=False, yshift=10,
+                           font=dict(color=red, size=12))
+    dim(0, -0.22 * Wc, sl / 10, -0.22 * Wc, f"striscia {sl / 10:.1f}", 2, yshift=-10)
+    dim(-0.04 * Ls, 0, -0.04 * Ls, Wc, f"{Wc:g}", 2, xshift=-20)
+    more = cp["strips"] - ns
+    if more > 0:
+        fig.add_annotation(x=Ls, y=0.5 * Wc, xref="x2", yref="y2", xanchor="left", xshift=12, showarrow=False,
+                           text=f"… altre {more} strisce uguali<br>rotolo in tutto {cp['roll_len'] / 1000:.1f} m",
+                           font=dict(size=12))
+    fig.update_xaxes(visible=False, row=1, col=2, range=[-0.1 * Ls, Ls * (1.38 if more > 0 else 1.05)])
+    fig.update_yaxes(visible=False, row=1, col=2, scaleanchor="x2", scaleratio=1, range=[-0.45 * Wc, 1.3 * Wc])
+    fig.update_layout(height=height, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="white",
+                      legend=dict(orientation="h", y=-0.02, x=0.5, xanchor="center"))
     return fig
 
 
@@ -1301,7 +1394,8 @@ def drawing_pdf(d: RibDish, title: str | None = None) -> bytes:
                               f"{100 * cp['waste']:.0f} %."
                  + (" Spicchi in due metà lungo la mezzeria (più larghi del rotolo), da cucire con un sormonto."
                     if cp["halves"] else "") + " Il DXF 1:1 è nel pacchetto.", fontsize=9.5)
-        ax = fig.add_axes([0.04, 0.06, 0.92, 0.83])
+        fig.text(0.04, 0.895, "\n".join(f"{i}. {t}" for i, t in enumerate(cutting_steps(d), 1)), fontsize=9, va="top")
+        ax = fig.add_axes([0.04, 0.06, 0.92, 0.7])
         W, sl = cp["roll_w"], cp["strip_len"]
         for sidx in range(cp["strips"]):
             ox = sidx * 1.08 * W
