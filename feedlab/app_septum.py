@@ -22,7 +22,7 @@ from feedlab.probe import CONNECTORS, default_connector
 st = i18n.wrap(_st)
 
 BANDS = {"23 cm (1296 MHz)": 1.296, "13 cm (2320 MHz)": 2.320, "13 cm (2304 MHz)": 2.304,
-         "9 cm (3400 MHz)": 3.400, "6 cm (5760 MHz)": 5.760}
+         "9 cm (3400 MHz)": 3.400}          # septum only at 23, 13 and 9 cm (septum.available)
 
 SOURCES = ("Fonti: OK1DFC, foglio di calcolo del septum (23 cm) e pagina del feed; R. Galuščák OM6AA e P. Hazdra, "
            "*Prime-focus circular waveguide feed with septum polarization transformer*; P. Wade W1GHZ, *Septum "
@@ -418,6 +418,10 @@ def render(S):
     st.caption("Un setto a gradini divide la guida in due metà, ognuna con la sua sonda N o SMA: una porta riceve in "
                "RHCP, l'altra in LHCP, senza ibrido. Il setto è una lamiera tagliata: c'è il disegno di taglio e il DXF.")
     st.caption(SOURCES)
+    if S.get("f_ghz") and not septum.available(S.get("f_ghz")):    # 6 and 3 cm: no septum (Ivan, 6/12/2026)
+        st.info(i18n.tr("Il feed septum c'è solo a 23, 13 e 9 cm. Per un septum scegli una di queste bande dalla "
+                        "procedura guidata."))
+        return
     feed = _inputs(S)
     _explain(S)
     for w in feed.warnings:
