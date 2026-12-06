@@ -9,6 +9,8 @@
 ![cm-FeedLab: feed 10 GHz](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_10GHz.jpg)
 
 ### 🇮🇹 Novità
+- **📖 Glossario** in 📈 Simulazione & S11, lo stesso di mm-FeedLab (dB, λ, modi, S11, lobo, taper, spillover, centro di fase, G/T, openEMS…) con le figure, più i termini del **feed septum** (setto, RHCP/LHCP, isolamento, rapporto assiale, sonda, choke, sella) e della **parabola a rete** (costole, mozzo, anelli e puntoni, spicchi e sormonto, errore della rete, dima, freccia, fuoco della rete). È anche il capitolo 21 dei manuali.
+- **💙 Sostieni cm-FeedLab** nei Credits: il riquadro donazioni PayPal è quello comune a mm-FeedLab (FeedLab-core), con i livelli Alluminio 5 € … Oro 100 € e Platino offerta libera.
 - **Taglio della rete ottimizzato**: si sceglie tra varie opzioni (Opzione 1, 2…) con il disegno della striscia, i m² e lo scarto. Le larghezze dei rotoli sono quelle dei centri del fai-da-te (Italia, Europa, USA), più una larghezza libera. Con i mezzi spicchi testa-coda e a specchio lo scarto scende, per esempio, dal 64 % al 17 % su un rotolo da 1 m.
 - **Fissaggio della rete a scelta**: piattina di spinta avvitata (consigliata, misure proposte), viti con rondella larga, autoforanti con testa a rondella o filo inox. Niente fascette, perché col sole si rompono. **Distinta materiali** scaricabile in CSV e PDF, con pesi, barre e viteria. Sezione e materiale delle costole a scelta, stima del vento con avviso (FEM o calcolo strutturale per telaio, palo e plinto).
 - **Manuale nuovo in italiano e in inglese** (`cm-FeedLab_Manuale_IT.pdf`, `cm-FeedLab_User_Manual_EN.pdf`), con tutorial passo passo: feed da 23 cm con N, septum OK1DFC e parabola a rete da 3 m.
@@ -57,6 +59,8 @@ Dalla 0.3.1 / From 0.3.1:
 - **Misure vs simulazione**: S11, diagramma di radiazione, Sole e cielo freddo (flusso RSTN 1415, 2695 e 4995 MHz) e guida alla taratura di feed e choke.
 
 ### 🇬🇧 What's new
+- **📖 Glossary** in 📈 Simulation & S11, the same as mm-FeedLab's (dB, λ, modes, S11, pattern, taper, spillover, phase centre, G/T, openEMS…) with its figures, plus the terms of the **septum feed** (septum, RHCP/LHCP, isolation, axial ratio, probe, choke, saddle) and of the **mesh dish** (ribs, hub, rings and struts, gores and overlap, mesh error, template, deflection, mesh focus). It is also chapter 21 of the manuals.
+- **💙 Support cm-FeedLab** in the Credits: the PayPal donation box is the one shared with mm-FeedLab (FeedLab-core), with the levels Aluminium €5 … Gold €100 and Platinum any amount.
 - **Optimised mesh cutting**: choose among several options (Option 1, 2…) with a drawing of the strip, the m² and the waste. The roll widths are those of the DIY stores (Italy, Europe, USA), plus a width of your own. With half gores laid head to tail and mirrored the waste drops, for example, from 64 % to 17 % on a 1 m roll.
 - **Choice of mesh fixing**: screwed pressure strip (recommended, with suggested size), screws with a wide washer, self-drilling screws with a washer head, or stainless wire. No cable ties, because the sun breaks them. **Bill of materials** downloadable as CSV and PDF, with weights, bars and hardware. Rib section and material to choose, wind estimate with a warning (FEM or structural calculation for the frame, mast and plinth).
 - **New manual in Italian and English** (`cm-FeedLab_Manuale_IT.pdf`, `cm-FeedLab_User_Manual_EN.pdf`), with step-by-step tutorials: 23 cm feed with N connector, OK1DFC septum and 3 m mesh dish.

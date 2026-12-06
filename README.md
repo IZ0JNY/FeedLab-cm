@@ -2,7 +2,7 @@
 
 *(repository: [IZ0JNY/FeedLab-cm](https://github.com/IZ0JNY/FeedLab-cm))*
 
-<p align="center"><a href="https://github.com/IZ0JNY/FeedLab-cm/releases/latest"><b>⬇️ Download cm-FeedLab 0.5</b></a> · Windows (installer or portable) and Linux (AppImage) · free, GPLv3 licence · 📖 User manual (PDF): <a href="https://github.com/IZ0JNY/FeedLab-cm/raw/main/docs/manual/cm-FeedLab_User_Manual_EN.pdf">English</a> · <a href="https://github.com/IZ0JNY/FeedLab-cm/raw/main/docs/manual/cm-FeedLab_Manuale_IT.pdf">Italiano</a></p>
+<p align="center"><a href="https://github.com/IZ0JNY/FeedLab-cm/releases/latest"><b>⬇️ Download cm-FeedLab 0.6</b></a> · Windows (installer or portable) and Linux (AppImage) · free, GPLv3 licence · 📖 User manual (PDF): <a href="https://github.com/IZ0JNY/FeedLab-cm/raw/main/docs/manual/cm-FeedLab_User_Manual_EN.pdf">English</a> · <a href="https://github.com/IZ0JNY/FeedLab-cm/raw/main/docs/manual/cm-FeedLab_Manuale_IT.pdf">Italiano</a></p>
 
 ![Feeds for 23 and 13 cm: VE4MA with choke, W2IMU dual-mode, OK1DFC and OM6AA septum feeds](docs/img/readme/feed_23_13cm_en.jpg)
 
@@ -66,7 +66,7 @@ inside the program. The interface is available in English and Italian. Windows: 
 or portable version. Linux: AppImage. Bands from 24 GHz upwards are in the sister program
 [mm-FeedLab](https://github.com/IZ0JNY/FeedLab).
 
-<p align="center"><a href="https://github.com/IZ0JNY/FeedLab-cm/releases/latest"><b>⬇️ Download cm-FeedLab 0.5</b></a> · 📖 <a href="https://github.com/IZ0JNY/FeedLab-cm/raw/main/docs/manual/cm-FeedLab_User_Manual_EN.pdf">User manual (English)</a> · <a href="https://github.com/IZ0JNY/FeedLab-cm/raw/main/docs/manual/cm-FeedLab_Manuale_IT.pdf">Manuale (italiano)</a></p>
+<p align="center"><a href="https://github.com/IZ0JNY/FeedLab-cm/releases/latest"><b>⬇️ Download cm-FeedLab 0.6</b></a> · 📖 <a href="https://github.com/IZ0JNY/FeedLab-cm/raw/main/docs/manual/cm-FeedLab_User_Manual_EN.pdf">User manual (English)</a> · <a href="https://github.com/IZ0JNY/FeedLab-cm/raw/main/docs/manual/cm-FeedLab_Manuale_IT.pdf">Manuale (italiano)</a></p>
 
 ---
 
