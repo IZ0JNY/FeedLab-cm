@@ -133,6 +133,7 @@ class Candidate:
     reasons: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
     geometry: object = None
+    out_of_range: bool = False   # offered anyway, outside the f/D range of its rules
 
 
 def _quick_eta(geo, fD_dish, block_ratio):
@@ -162,6 +163,12 @@ DESIGN_GUIDE_ETA = {   # typical calculated efficiencies from W1GHZ/OE2IGL simul
     "large_w2imu": 0.78, "w2imu": 0.76, "open_circular": 0.65, "conical": 0.62, "rect_horn": 0.70,
     "diagonal_horn": 0.70,
 }
+
+
+# f/D ranges where the rules of recommend() put each cm-FeedLab feed (prime focus; offset: f/D seen by the feed);
+# lo None = no lower limit. Outside them the feed is still offered, last and with a warning
+FD_RANGE = {"ve4ma": (None, 0.50), "chaparral": (None, 0.50), "kb2sa": (0.30, 0.42), "w2imu": (0.50, 0.95)}
+CHOKE_PRIME_ONLY = {"ve4ma", "chaparral", "kb2sa"}
 
 
 def recommend(dish: Dish, f_ghz: float, polarization: str = "linear", priority: str = "gain",
@@ -234,6 +241,28 @@ def recommend(dish: Dish, f_ghz: float, polarization: str = "linear", priority: 
                                  "facile al tornio fino a 47 GHz; da 76 GHz si usano Pickett-Potter o cavity feed"],
             ["simulazione rapida non disponibile (scalini assiali): verifica con openEMS"]
             + (["sopra 47 GHz gli scalini diventano molto stretti"] if f_ghz > 47 else []))
+    # cm-FeedLab (Ivan, 7/12/2026): «proponili sempre e poi ognuno sceglie il suo». Every feed of the list is
+    # offered whatever the f/D, on every band, as in mm-FeedLab; the ones outside the range where the rules above put
+    # them come last, with a warning
+    have = {c.kind for c in cands}
+    for kind, (lo, hi) in FD_RANGE.items():
+        if kind in have or kind not in geometry.FEED_TYPES:
+            continue
+        n = len(cands)
+        add(kind, [], variant=("best" if fD >= 0.3 else "deep_dish") if kind == "chaparral" else "super") \
+            if kind in ("chaparral", "ve4ma") else add(kind, [])
+        if len(cands) == n:
+            continue
+        c = cands[-1]
+        rng = f"f/D {lo:.2f}–{hi:.2f}" if lo else f"f/D sotto {hi:.2f}"
+        where = "offset" if dish.kind == "offset" and kind in CHOKE_PRIME_ONLY else f"f/D {fD:.2f}"
+        c.warnings.insert(0, f"fuori campo: fatto per parabole a primo fuoco con {rng} (la tua: {where})"
+                          if kind in CHOKE_PRIME_ONLY else f"fuori campo: fatto per {rng} (la tua: {where})")
+        if c.kind in geometry.CHOKE_KINDS or not quick_sim:   # η of a design guide does not hold out of its range
+            c.eta_est = None
+            c.warnings.append("η non stimata fuori campo: verifica con openEMS")
+        c.score = -1.0 + (c.eta_est or 0.0)    # after the feeds in range
+        c.out_of_range = True
     # ---------- adjustments ----------
     for c in cands:
         if polarization == "circular":

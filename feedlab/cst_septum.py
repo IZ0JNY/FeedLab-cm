@@ -26,6 +26,13 @@ def _cyl_z(name, comp, r_out, z, mat="PEC"):
     return _cylinder_block(name, comp, mat, r_out, "z", z, 0.0, 0.0)
 
 
+def _cone_z(name, comp, r_bottom, r_top, z, mat="PEC"):
+    return ["With Cone", "     .Reset", f"     .Name \"{name}\"", f"     .Component \"{comp}\"", f"     .Material \"{mat}\"",
+            f"     .BottomRadius \"{_n(r_bottom)}\"", f"     .TopRadius \"{_n(r_top)}\"", "     .Axis \"z\"",
+            f"     .Zrange \"{_n(z[0])}\", \"{_n(z[1])}\"", "     .Xcenter \"0\"", "     .Ycenter \"0\"",
+            "     .Segments \"0\"", "     .Create", "End With"]
+
+
 def macro(feed: SeptumFeed, dish: dict | None = None, cells_per_lambda: int = 100, band_pct: float = 8.0,
           end_db: float = 40.0) -> str:
     f0 = feed.f_ghz
@@ -56,6 +63,15 @@ def macro(feed: SeptumFeed, dish: dict | None = None, cells_per_lambda: int = 10
     # guide body (with the back plate), choke cup, then the inside removed
     if feed.shape == "square":
         Lh += _history_block("define brick: feed:body", _brick("body", "feed", (-H - t, H + t), (-H - t, H + t), (-tb, L)))
+    elif feed.horn is not None:          # N2UO: guide, cone and straight aperture section
+        hn = feed.horn
+        Lg, Rh = feed.guide_len, 0.5 * hn.diam
+        z1 = Lg + hn.flare
+        Lh += _history_block("define cylinder: feed:body", _cyl_z("body", "feed", H + t, (-tb, Lg)))
+        Lh += _history_block("define cone: feed:cone", _cone_z("cone", "feed", H + t, Rh + t, (Lg, z1)))
+        Lh += _history_block("define cylinder: feed:mouth", _cyl_z("mouth", "feed", Rh + t, (z1, L)))
+        Lh += _history_block("boolean add shapes: feed:body, feed:cone", ["Solid.Add \"feed:body\", \"feed:cone\""])
+        Lh += _history_block("boolean add shapes: feed:body, feed:mouth", ["Solid.Add \"feed:body\", \"feed:mouth\""])
     else:
         Lh += _history_block("define cylinder: feed:body", _cyl_z("body", "feed", H + t, (-tb, L)))
     if feed.choke is not None:
@@ -69,6 +85,14 @@ def macro(feed: SeptumFeed, dish: dict | None = None, cells_per_lambda: int = 10
         Lh += _history_block("boolean add shapes: feed:body, feed:cup", ["Solid.Add \"feed:body\", \"feed:cup\""])
     if feed.shape == "square":
         Lh += _history_block("define brick: feed:inside", _brick("inside", "feed", (-H, H), (-H, H), (0.0, L + 1.0)))
+    elif feed.horn is not None:
+        Lh += _history_block("define cylinder: feed:inside", _cyl_z("inside", "feed", H, (0.0, Lg + 0.01)))
+        Lh += _history_block("define cone: feed:inside_cone", _cone_z("inside_cone", "feed", H, Rh, (Lg, z1)))
+        Lh += _history_block("define cylinder: feed:inside_mouth", _cyl_z("inside_mouth", "feed", Rh, (z1 - 0.01, L + 1.0)))
+        Lh += _history_block("boolean add shapes: feed:inside, feed:inside_cone",
+                             ["Solid.Add \"feed:inside\", \"feed:inside_cone\""])
+        Lh += _history_block("boolean add shapes: feed:inside, feed:inside_mouth",
+                             ["Solid.Add \"feed:inside\", \"feed:inside_mouth\""])
     else:
         Lh += _history_block("define cylinder: feed:inside", _cyl_z("inside", "feed", H, (0.0, L + 1.0)))
     Lh += _history_block("boolean subtract shapes: feed:body, feed:inside", ["Solid.Subtract \"feed:body\", \"feed:inside\""])

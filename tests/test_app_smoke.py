@@ -222,14 +222,14 @@ def test_measurements_tab_overlays_simulation(isolated):
 @pytest.mark.parametrize("lang", ["it", "en"])
 def test_only_lsc_feeds_in_feed_list(isolated, monkeypatch, lang):
     """cm-FeedLab on 23-6 cm: W2IMU, VE4MA, Chaparral and KB2SA only (no horns, no FeedLab feeds); at 23, 13 and
-    9 cm also the three septum feeds (Ivan, 6/12/2026), not at 6 cm."""
+    9 cm also the four septum feeds (Ivan, 6/12/2026; N2UO 7/12/2026), not at 6 cm."""
     monkeypatch.setenv("FEEDLAB_LANG", lang)
     at = AppTest.from_file(str(ROOT / "feedlab_main.py"), default_timeout=600)
     at.run()
     at.selectbox(key="band_sel").select("1296 MHz (23 cm)").run()
     k = next(s for s in at.selectbox if s.label in ("Tipo di feed", "Feed type"))
     sep = [o for o in k.options if o.startswith("🌀")]
-    assert len(sep) == 3 and any("OK1DFC" in o for o in sep), k.options
+    assert len(sep) == 4 and any("OK1DFC" in o for o in sep) and any("N2UO" in o for o in sep), k.options
     k = [o for o in k.options if not o.startswith("🌀")]
     assert len(k) == 4, k
     assert [n for n in ("W2IMU", "VE4MA", "Chaparral", "KB2SA") if any(o.startswith(n) for o in k)] == \

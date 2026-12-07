@@ -38,7 +38,7 @@ def _run(feed, cfg, tag):
            "feed": {k: v for k, v in feed.to_dict().items() if k not in ("notes", "warnings")},
            "wall_s": time.time() - t0}
     if not cfg.dish:                     # dish efficiency from the feed pattern (best focus), f/D 0.30-0.55
-        out["eta"] = [SR.dish_efficiency(res, fD) for fD in (0.30, 0.33, 0.35, 0.38, 0.40, 0.43, 0.45, 0.50, 0.55)]
+        out["eta"] = [SR.dish_efficiency(res, fD) for fD in (0.30, 0.33, 0.35, 0.38, 0.40, 0.43, 0.45, 0.50, 0.55, 0.60)]
     if cfg.dish:
         from feedlab import deep_analysis, dish_fullwave
         r = deep_analysis.load(d / "results.json")

@@ -5,7 +5,9 @@ from feedlab import cad, flanges, geometry, wizard
 def test_rx_objective_prefers_low_noise_feeds():
     d = wizard.dish_from_prime(3000, 0.4)
     rx = wizard.recommend(d, 1.296, priority="rx", quick_sim=False)
-    assert rx and all(c.kind in ("ve4ma", "chaparral", "kb2sa") for c in rx)
+    # every feed is offered (Ivan, 7/12/2026): the ones in range are the choke feeds, the W2IMU comes last, out of range
+    assert rx and all(c.kind in ("ve4ma", "chaparral", "kb2sa") for c in rx if not c.out_of_range)
+    assert [c.kind for c in rx if c.out_of_range] == ["w2imu"] and rx[-1].kind == "w2imu"
     assert all(c.kind != "open_circular" for c in rx)
 
 
