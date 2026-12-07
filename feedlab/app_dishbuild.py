@@ -38,6 +38,7 @@ _STRUTS = {"una fila a 60 % del raggio": (0.6,), "due file (45 % e 85 %)": (0.45
 def _rd(js: str) -> db.RibDish:
     d = json.loads(js)
     d["strut_fracs"] = tuple(d["strut_fracs"])
+    d["press_r"] = tuple(d.get("press_r", ()))
     return db.RibDish(**d)
 
 
@@ -85,6 +86,14 @@ def _suggest(js: str, half: bool) -> int:
 
 
 @st.cache_data(show_spinner=False, max_entries=60)
+def _press(js: str, n: int | None):
+    """(rings, radii): the suggested number when n is None, and where they go."""
+    d = _rd(js)
+    n = db.suggest_press_n(d) if n is None else n
+    return n, db.press_rings(d, n)
+
+
+@st.cache_data(show_spinner=False, max_entries=60)
 def _curve(js: str):
     return db.loss_vs_ribs(_rd(js))
 
@@ -122,7 +131,7 @@ IK3GHY = {"db_src": "altre misure", "db_D": 250.0, "db_fD": 0.45, "db_auto": Fal
           "db_kind": "tubo o profilato curvato", "db_mat": "alluminio", "db_secauto": False, "db_sec": "tubo quadro",
           "db_b": 10.0, "db_t": 1.0, "db_hub_2500": 25.0, "db_clamp": 60.0, "db_mast": 40.0, "db_rings": 0,
           "db_struts": "nessun puntone", "db_mg": 1.5, "db_md": 0.25, "db_mm": "alluminio",
-          "db_stock": "zanzariera in alluminio o fibra (Europa)"}
+          "db_stock": "zanzariera in alluminio o fibra (Europa)", "db_press": 0}
 
 
 @st.cache_data(show_spinner=False, max_entries=64)
@@ -244,6 +253,15 @@ def render(S):
     roll = c[3].number_input("Altra larghezza del rotolo (cm)", 30.0, 400.0, 140.0, 5.0, key="db_roll",
                              help="una larghezza tua, provata insieme a quelle in commercio")
     split = "auto"
+    c2 = st.columns(4)
+    pr_opts = ["consigliati", 0, 1, 2, 3, 4]
+    pr = c2[0].selectbox("Anelli pressori davanti alla rete", pr_opts, key="db_press",
+                         format_func=lambda v: v if isinstance(v, str) else str(v),
+                         help="cerchi di tondino piegati alla parabola, davanti alla rete e fissati a ogni costola: "
+                              "spingono la rete tra le costole sul cerchio della parabola e le tolgono la parte piatta. "
+                              "«consigliati»: i meno anelli che dimezzano l'errore della rete (di solito 2 o 3)")
+    rod = c2[1].number_input("Ø tondino degli anelli (mm)", 0.0, 30.0, 0.0, 1.0, key="db_prod",
+                             help="0 = proposto: tondo pieno di alluminio da 6 a 12 mm secondo il varco tra le costole")
     fix = c[0].selectbox("Fissaggio della rete sulle costole", list(db.MESH_FIX), format_func=lambda k: db.MESH_FIX[k],
                          key="db_fix", help="niente fascette di plastica: col sole si rompono")
 
@@ -254,6 +272,11 @@ def render(S):
     if d.r_in >= d.R * 0.5:
         st.error("Il mozzo è troppo grande per questa parabola.")
         return
+    d0 = d
+    n_pr, pr_r = _press(json.dumps(asdict(d)), None if isinstance(pr, str) else int(pr))
+    d = replace(d, press_r=pr_r, press_rod_mm=rod)
+    if isinstance(pr, str):
+        c2[0].caption(f"consigliati: {n_pr}")
     opts = _cut_options(json.dumps(asdict(d)), stock)
     ids = [f"{o['w_cm']}|{o['split']}" for o in opts]
     if S.get("db_cutopt") not in ids:
@@ -278,13 +301,49 @@ def render(S):
         msg += (f"La rete fa una parabola di focale {s['F_mesh'] / 10:.2f} cm: col centro di fase del feed lì "
                 f"({abs(s['focus_shift_mm']) / 10:.1f} cm più vicino alla parabola) la perdita scende a "
                 f"{s['loss_fit_db']:.2f} dB.")
+    if d.press_r:
+        msg += f" Anelli pressori: {len(d.press_r)}."
     (st.success if -s["loss_fit_db"] <= 0.1 else st.warning if -s["loss_fit_db"] <= 0.5 else st.error)(msg)
+    if d.press_r:
+        s0 = db.summary(replace(d0, correct_ribs=corr))
+        st.info(f"Anelli pressori: {len(d.press_r)}. Errore rms della rete {s0['rms_path_fit_mm']:.1f} → "
+                f"{s['rms_path_fit_mm']:.1f} mm, picco {s0['peak_path_fit_mm']:.1f} → {s['peak_path_fit_mm']:.1f} mm, "
+                f"col feed nel fuoco della rete.")
     if not auto and n < sug:
         st.info(f"Per stare entro 0,1 dB a questa frequenza servono almeno {sug} costole intere.")
     lg = db.feed_legs(d)
     if not lg["on_ribs"]:
         st.warning(f"{d.n_ribs} costole non si dividono per {lg['n']} gambe: scegli un numero di costole multiplo di "
                    f"{lg['n']}, così le gambe partono da una costola.")
+
+    st.markdown("**Anelli pressori**")
+    if d.press_r:
+        st.caption(f"Tondo pieno di alluminio Ø {db.press_rod(d):g} mm, piegato a cerchio (calandra o a mano su "
+                   f"una dima) e chiuso con un manicotto; si posa davanti alla rete e si lega a ogni costola con "
+                   f"un cavallotto a U o una vite con rondella: tra le costole spinge la rete sul cerchio della "
+                   f"parabola. Posizioni calcolate per l'errore più piccolo: dove l'anello tocca, la rete è giusta, e "
+                   f"l'effetto arriva a circa un varco per parte.")
+        st.dataframe([{"anello": i, "Ø (cm)": round(t["D"] / 10, 1), "r (cm)": round(t["r"] / 10, 1),
+                       "lungo la costola (cm)": round(t["s"] / 10, 1),
+                       "sotto il piano del bordo (cm)": round(t["below_rim"] / 10, 2),
+                       "tondino da tagliare (cm)": round(t["cut"] / 10, 1),
+                       "fissaggi": t["ribs"]} for i, t in enumerate(db.press_table(d), 1)],
+                     hide_index=True, width="stretch")
+    else:
+        st.caption("Nessun anello pressore: la rete resta dritta da costola a costola.")
+    mb = db.mesh_bands(d)
+    st.markdown("**Fino a che frequenza va questa rete**")
+    st.caption(f"Rete con maglia {d.mesh_g_mm:g} mm e filo {d.mesh_d_mm:g} mm: buona fino a {mb['f_good']:.0f} MHz "
+               f"(passa ≤ 1 % della potenza), usabile fino a {mb['f_ok']:.0f} MHz (≤ 3 %). In generale una "
+               f"parabola a rete su costole va fino a 6 cm; a 3 cm no (serve una parabola piena).")
+    st.dataframe([{"banda": q["band"], "attraverso la rete (dB)": round(q["T_db"], 1),
+                   "potenza che passa (%)": round(q["leak_pct"], 2), "perdita della forma (dB)": round(q["ruze_db"], 2),
+                   "maglia massima (mm)": "—" if q["g_max_mm"] is None else f"{q['g_max_mm']:.1f}",
+                   "": {"sì": "✅ sì", "al limite": "⚠️ al limite", "no": "❌ no"}[q["verdict"]]}
+                  for q in mb["rows"]], hide_index=True, width="stretch")
+    st.caption("«Maglia massima»: l'apertura più grande che, con questo filo, lascia passare al più l'1 % "
+               "(Otoshi, come KB2SA). «Perdita della forma»: Ruze sull'errore della rete tra le costole"
+               + (", con gli anelli pressori." if d.press_r else "."))
 
     st.markdown("**Parabola in 3D** (trascina per ruotarla, rotella per lo zoom)")
     st.plotly_chart(db.fig_3d(d), width="stretch", key="db_3d")

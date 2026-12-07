@@ -15,6 +15,7 @@ Ogni voce dice cosa cambia, perché e come è stata provata.
 | 7 | Credits come mm-FeedLab: tabella delle bande IEEE, titolo, pulsante donazioni tradotto | ✅ in `main`, da pubblicare |
 | 8 | Campi numerici presi senza Enter; limiti spiegati anche negli altri campi | ✅ in `main`, da pubblicare |
 | 9 | Rotella sui grafici 3D: scorre la pagina anche dopo aver cambiato banda (23–6 cm) | ✅ in `main`, da pubblicare |
+| 10 | Parabola a rete: anelli pressori davanti alla rete e fino a che frequenza va la rete | ✅ in `main`, da pubblicare |
 
 ---
 
@@ -192,6 +193,43 @@ guidata, Feed septum e Costruisci la parabola, rotella sopra ogni grafico 3D →
 cambia; Ctrl + rotella → la vista si ingrandisce. I grafici 2D (profilo, perdita, spicchi, taglio) scorrevano già e
 continuano a scorrere. Prima della correzione, stessa prova: sopra il 3D la pagina restava ferma e la vista si
 ingrandiva.
+
+---
+
+## 10. Parabola a rete: anelli pressori e fino a che frequenza va la rete
+
+**Cosa cambia.** Nella scheda **🕸️ Costruisci la parabola**, sezione Rete:
+- **Anelli pressori davanti alla rete** («consigliati», 0–4) e **Ø tondino** (0 = proposto). Sono cerchi di tondo
+  pieno di alluminio piegati al cerchio della parabola, posati davanti alla rete e fissati a ogni costola (cavallotto a U
+  o vite con rondella). Tra le costole spingono la rete sul cerchio della parabola e tolgono la parte piatta degli
+  spicchi. cm-FeedLab calcola dove metterli (l'errore rms più piccolo col feed nel fuoco della rete) e quanti
+  consigliarne (i meno che dimezzano l'errore: di solito 2 o 3). Il tondino si sceglie da Ø 6 a 12 mm in base al varco.
+  Tabella con Ø, raggio, distanza lungo la costola da segnare, quota sotto il piano del bordo, tondino da tagliare e
+  fissaggi. Nel riquadro dei risultati: errore rms e picco prima e dopo. Anelli in 3D (blu), nello schema quotato,
+  nei disegni PDF (vista frontale, sezione, tabella) e nel nuovo dettaglio **E) Anello pressore tra due costole**.
+  Nella distinta e nella spesa ci sono i tondini, le barre, i cavallotti e i manicotti.
+- **Fino a che frequenza va questa rete**: con maglia e filo, la frequenza fino a cui è buona (passa ≤ 1 %, 20 dB,
+  formula di Otoshi come KB2SA) e usabile (≤ 3 %). Per 23, 13, 9, 6 e 3 cm la tabella dà l'attenuazione, la potenza
+  che passa, la perdita di forma (Ruze) e la maglia massima per quel filo. 3 cm: sempre «no».
+
+**Perché.** Ivan (7/12/2026), con la foto della sua 3 m: gli spicchi tesi dritti lasciano una zona piatta tra le
+costole. A 23 cm sta nelle tolleranze, ma pesa sulle bande più alte e sulla rotondità. «Si inseriscono degli anelli
+davanti, noi li chiamiamo anelli pressori… 2 o 3 anelli in funzione del diametro». Poi: «diamo anche l'info fino a
+che frequenza usare una rete a seconda della mesh… in generale fino a 6 cm, i 3 cm no».
+
+**Come è fatto.** `feedlab/dish_build.py`:
+- `press_factor` è il modello: la rete è una membrana tesa, fissa sulle costole e sugli anelli. Lo sviluppo di Fourier
+  in ogni cella dà quanto resta dell'errore della rete piatta: zero sull'anello, poi risale in circa un varco.
+  `mesh_error` lo usa.
+- `press_rings` trova le posizioni, `suggest_press_n` il numero.
+- `press_rod`, `press_table` e `mesh_bands` danno il tondino, la tabella degli anelli e la tabella per banda.
+- La UI è in `feedlab/app_dishbuild.py`. I testi inglesi sono in `feedlab/i18n_catalog.py`.
+
+**Come è provato.**
+- Test `test_pressing_rings` e `test_mesh_frequency_limit`. Passano anche `test_dish_build`, `test_i18n` e
+  `test_language_consistency`.
+- Nel browser (server locale, IT ed EN): la scheda gira senza errori, con tabelle, 3D, schema e dettaglio E.
+- Le anteprime PRIMA/DOPO sono in `/mnt/project-files/anelli-pressori/`.
 
 ---
 
