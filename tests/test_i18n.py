@@ -100,3 +100,16 @@ def test_manual_cover_and_pdfs():
         assert (man / "img" / "cover" / f"{f}.png").exists(), f
     for pdf in i18n.MANUALS.values():
         assert (man / pdf).stat().st_size > 100_000, pdf
+
+
+def test_core_follows_language():
+    """The donation box of FeedLab-core showed «Oro»/«Platino» in English: the core kept Italian (2026-12-07)."""
+    from feedlab_core import donate, i18n as core_i18n
+    from feedlab import i18n
+    try:
+        i18n.set_lang("en")
+        assert core_i18n.get_lang() == "en"
+        assert [l[1] for l in donate.levels(core_i18n.get_lang())][-2:] == ["Gold", "Platinum"]
+    finally:
+        i18n.set_lang("it")
+    assert core_i18n.get_lang() == "it"

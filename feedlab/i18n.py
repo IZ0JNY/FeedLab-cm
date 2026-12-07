@@ -60,6 +60,11 @@ def set_lang(lang: str) -> str:
     _lang = lang if lang in LANGS else "it"
     if _lang != "it" and _lang not in _tables:
         _tables[_lang] = _build(_lang)
+    try:        # the FeedLab-core modules (donation box, glossary, CAM, drawings…) read the core's language
+        from feedlab_core import i18n as _core_i18n
+        _core_i18n.set_lang(_lang)
+    except ImportError:
+        pass
     return _lang
 
 
