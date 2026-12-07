@@ -9,7 +9,7 @@
 ![cm-FeedLab: feed 10 GHz](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_10GHz.jpg)
 
 ### 🇮🇹 Novità
-- **🖨️ Anello porta LNB**: nuova scheda per stampare in 3D un anello apribile (due metà con viti) che fissa il feed a collo tondo nel porta LNB della parabola. Si sceglie diametro esterno e altezza, il diametro interno è il collo del feed; STEP e STL, 3D dell'anello sul collo e consiglio del materiale (PETG).
+- **🖨️ Anello porta LNB**: nuova scheda per stampare in 3D un anello apribile (due metà con viti) che fissa il feed a collo tondo nel porta LNB della parabola. Si sceglie diametro esterno e altezza, il diametro interno è il collo del feed; STEP e STL, 3D dell'anello sul collo e consiglio del materiale (PETG). Se il collo libero è più corto dell'anello, la scheda dice di quanti mm allungare il collo del feed.
 - **La procedura guidata propone sempre tutti i feed** (W2IMU, VE4MA, Chaparral, KB2SA) a ogni banda e con ogni f/D: prima quelli adatti alla tua parabola, poi gli altri con l'avviso «fuori campo: fatto per f/D …»; poi scegli tu. I septum (23, 13 e 9 cm) sono proposti sia in lineare sia in circolare.
 - **Nuovo feed septum N2UO** (Marc Franco N2UO): guida tonda, setto a 5 gradini e tromba dual-mode, per parabole con f/D intorno a 0,55. Progetto, 3D, DXF di setto, guida e sviluppo della tromba, disegno PDF, STEP/STL, script openEMS e macro CST.
 - **Cambio di lingua corretto**: passando da English a Italiano (per esempio con la portabile su un PC non italiano) non compare più l'errore «KeyError» dopo «Usa questo feed».
@@ -78,7 +78,7 @@ Dalla 0.3.1 / From 0.3.1:
 - **Misure vs simulazione**: S11, diagramma di radiazione, Sole e cielo freddo (flusso RSTN 1415, 2695 e 4995 MHz) e guida alla taratura di feed e choke.
 
 ### 🇬🇧 What's new
-- **🖨️ LNB holder ring**: new tab to 3D-print an opening ring (two halves with screws) that clamps a round-neck feed in the dish's LNB holder. You choose outer diameter and height, the inner diameter is the feed neck; STEP and STL, 3D of the ring on the neck and material advice (PETG).
+- **🖨️ LNB holder ring**: new tab to 3D-print an opening ring (two halves with screws) that clamps a round-neck feed in the dish's LNB holder. You choose outer diameter and height, the inner diameter is the feed neck; STEP and STL, 3D of the ring on the neck and material advice (PETG). If the free neck is shorter than the ring, the tab tells by how many mm to lengthen the feed neck.
 - **The guided procedure always offers every feed** (W2IMU, VE4MA, Chaparral, KB2SA) on every band and with any f/D: first those that suit your dish, then the others with the warning «out of range: made for f/D …»; then you choose. The septum feeds (23, 13 and 9 cm) are offered in both linear and circular polarisation.
 - **New N2UO septum feed** (Marc Franco N2UO): round guide, 5-step septum and dual-mode horn, for dishes with f/D around 0.55. Design, 3D, DXF of septum, guide and horn development, PDF drawing, STEP/STL, openEMS scripts and CST macro.
 - **Language change fixed**: switching from English to Italiano (for example with the portable version on a non-Italian PC) no longer shows a «KeyError» after «Use this feed».
