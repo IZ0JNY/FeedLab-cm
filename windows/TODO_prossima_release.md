@@ -11,6 +11,7 @@ Ogni voce dice cosa cambia, perché e come è stata provata.
 | 3 | Manuali IT/EN: tutorial 4, simulazione feed + parabola con openEMS o CST (§18.4) | ✅ in `main`, da pubblicare |
 | 4 | Nome e nominativo al primo avvio, «Progettato da» in PDF, DXF e progetti | ✅ in `main` (PR 26), da pubblicare |
 | 5 | «📘 Apri esempio»: un feed per banda dal repository pubblico (`esempi/`) | ✅ in `main` (PR 26), da pubblicare |
+| 6 | Rotella sui grafici 3D: scorre la pagina anche dopo aver cambiato banda (23–6 cm) | ✅ in `main`, da pubblicare |
 
 ---
 
@@ -101,6 +102,26 @@ da solo all'altra interfaccia.
 tutti e cinque gli esempi aperti, nessun errore.
 
 ---
+
+## 6. Rotella sui grafici 3D: scorre la pagina (23–6 cm)
+
+**Cosa cambia.** Su tutti i grafici 3D dell'interfaccia 23–6 cm (Procedura guidata, Lobo 3D, Modello 3D, Feed
+septum, Costruisci la parabola, openEMS) la rotella scorre la pagina, **Ctrl + rotella** (⌘ + rotella su Mac) fa lo
+zoom, trascinando si ruota. Così era già scritto nelle didascalie, ma funzionava solo fino al primo cambio nella
+barra laterale.
+
+**Perché.** Ivan (7/12/2026), scheda «🕸️ Costruisci la parabola»: scorrendo la pagina la rotella finiva sul 3D della
+parabola e lo ingrandiva invece di scorrere. Causa: lo script che intercetta la rotella viveva nell'iframe di un
+componente Streamlit; scelta la banda, Streamlit ricrea quell'iframe, lo script muore e il segnale «già installato»
+resta sulla pagina, così non si reinstalla più. A 3 cm (`feedlab_x/app.py`, codice di FeedLab) era già corretto
+dal 4/12 con `_page_js`, che copia lo script nella pagina stessa: la stessa funzione ora è anche in `feedlab/app.py`
+(rotella e evidenziazione delle quote della sezione assiale, che aveva lo stesso difetto).
+
+**Come è provata.** Nel browser (server locale, Playwright, 1296 MHz scelti dalla barra laterale): in Procedura
+guidata, Feed septum e Costruisci la parabola, rotella sopra ogni grafico 3D → la pagina scorre e la vista non
+cambia; Ctrl + rotella → la vista si ingrandisce. I grafici 2D (profilo, perdita, spicchi, taglio) scorrevano già e
+continuano a scorrere. Prima della correzione, stessa prova: sopra il 3D la pagina restava ferma e la vista si
+ingrandiva.
 
 ## Da controllare prima della prossima release
 

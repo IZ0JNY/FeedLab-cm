@@ -653,16 +653,25 @@ def _section_mark_traces(fig, geo):
 
 
 
+def _page_js(flag: str, body: str):
+    """Run `body` once in the page itself (not in the component's iframe). Streamlit replaces a components.html
+    iframe whenever the elements before it change (a band or a scheme picked in the sidebar): a listener whose code
+    lived in the old iframe died with it, while the "already installed" flag stayed on the page, so after the
+    first change the wheel over a 3D view zoomed it and the page no longer scrolled (Ivan, 2026-12-04). The
+    code is copied into a <script> of the page, which no iframe change can remove. In `body`, P is the page's
+    window and D its document."""
+    code = "(function () { const P = window, D = document; " + body + "\n})();"
+    _components.html("<script>(function () { const P = window.parent; if (P[" + json.dumps(flag) + "]) return; "
+                     "P[" + json.dumps(flag) + "] = true; const s = P.document.createElement('script'); "
+                     "s.textContent = " + json.dumps(code).replace("</", "<\\/") + "; "
+                     "P.document.head.appendChild(s); })();</script>", height=0)
+
+
 def _wheel_js():
     """3D views (all of them): the mouse wheel scrolls the page, Ctrl + wheel (⌘ + wheel on a Mac) zooms the view
     (Ivan, 2026-12-03: scrolling the page over a 3D zoomed it into the part). The 🏠 button of the plotly toolbar
     goes back to the whole part at 90 %. One listener on the page, before plotly sees the event."""
-    _components.html(r"""<script>
-(function () {
-  const P = window.parent, D = P.document;
-  if (P.__flWheelInit) return;
-  P.__flWheelInit = true;
-  D.addEventListener('wheel', e => {
+    _page_js("__flWheel2", r"""  D.addEventListener('wheel', e => {
     const gd = e.target && e.target.closest && e.target.closest('.js-plotly-plot');
     const fl = gd && gd._fullLayout, ids = fl && fl._subplots && fl._subplots.gl3d;
     if (!ids || !ids.length) return;
@@ -672,8 +681,7 @@ def _wheel_js():
     if (zoom) e.preventDefault();            // zoom the view, not the browser page
     else e.stopImmediatePropagation();       // plotly never sees it: the page scrolls
   }, {capture: true, passive: false});
-})();
-</script>""", height=0)
+""")
 
 
 def _zoom_hint(where=st):
@@ -684,12 +692,7 @@ def _section_hover_js():
     """Links the dimension fields on the left with the axial section: the mouse over a field lights up its
     dimension in the drawing (orange); the mouse over the drawing lights up the field and shows the name.
     Streamlit has no hover events, so a tiny script in a 0-height component listens in the page."""
-    _components.html(r"""<script>
-(function () {
-  const P = window.parent, D = P.document;
-  if (P.__flAxialInit) return;
-  P.__flAxialInit = true;
-  const keyOf = box => {
+    _page_js("__flAxial2", r"""  const keyOf = box => {
     const lab = box && box.querySelector('label');
     if (!lab) return null;
     const t = lab.innerText.trim();
@@ -753,8 +756,7 @@ def _section_hover_js():
     if (cur && !(e.target.closest && e.target.closest('.js-plotly-plot'))) show(null);
   }, true);
   new P.MutationObserver(hook).observe(D.body, {childList: true, subtree: true});
-})();
-</script>""", height=0)
+""")
 
 
 # readable name of each feed dimension (the code next to it is the label on the section drawing)
