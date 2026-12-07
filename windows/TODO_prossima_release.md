@@ -46,6 +46,20 @@ rete»; §17 tabella delle bande IEEE Std 521-2019. Didascalia del 3D della para
 
 ---
 
+## 3. Procedura guidata: tutti i feed proposti sempre
+
+**Cosa cambia.** «Trova il feed migliore» propone sempre tutti i feed (W2IMU, VE4MA, Chaparral, KB2SA) a ogni banda,
+qualunque sia l'f/D. Prima ci sono quelli adatti alla parabola; poi quelli fuori campo, con l'avviso «fuori campo:
+fatto per f/D …» (e per i choke «η non stimata fuori campo: verifica con openEMS»). A 23, 13 e 9 cm i septum
+compaiono sia in lineare sia in circolare (prima solo in circolare), con l'avviso se l'f/D è fuori campo.
+
+**Perché.** Ivan (7/12/2026): «proponili sempre e poi ognuno sceglie il suo», «in mm-FeedLab li proponiamo tutti».
+
+**Come è provato.** Nel browser: 1296 MHz, parabola 480 cm, f/D 0,50, lineare e circolare (anteprime PRIMA/DOPO);
+test nuovo `test_wizard_offers_every_feed_whatever_the_fD`, `test_app_smoke`, `test_lsc`, `test_band_change` passati.
+
+---
+
 ## Da controllare prima della prossima release
 
 La prova della v0.6 e della v0.7 (AppImage scaricata, 23/13/9/6/3 cm, 120 file scaricati e aperti) ha lasciato fuori
