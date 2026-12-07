@@ -1374,17 +1374,47 @@ with tabs[0]:
         def _dn(label, lo, hi, default, step=None, name="", cm=False, **kw):
             """Dish number field with a per-band key; its default goes through the session state, so an opened
             project can put its own dish in the field (see _apply_project). cm=True: the field shows centimetres
-            (lo, hi, default in mm), the value returned is in mm (Ivan, 2026-12-05: dishes here are big)."""
-            if not cm:
-                key = f"dish_{name}_{_bt}"
-                if key not in S:
-                    S[key] = float(default)
-                return st.number_input(label, float(lo), float(hi), step=step, key=key, **kw)
-            key = f"dish_{name}cm_{_bt}"
+            (lo, hi, default in mm), the value returned is in mm (Ivan, 2026-12-05: dishes here are big).
+            The limits are not given to Streamlit: a value out of them would only turn the field red and be thrown
+            away without a word (Ivan, 7/12/2026, 5000 cm). The callback puts the nearest limit in the field and
+            a message under it says why; the help of the field says the allowed range."""
+            k = 10.0 if cm else 1.0
+            key = f"dish_{name}cm_{_bt}" if cm else f"dish_{name}_{_bt}"
             if key not in S:
-                S[key] = round(float(default) / 10.0, 1)
-            return 10.0 * st.number_input(label, float(lo) / 10.0, float(hi) / 10.0, step=step or 1.0, format="%.1f",
-                                          key=key, **kw)
+                S[key] = round(float(default) / 10.0, 1) if cm else float(default)
+            vlo, vhi = float(lo) / k, float(hi) / k
+            unit = " cm" if cm else ""
+            flo, fhi = f"{vlo:g}", f"{vhi:g}"
+            rng = _T("Valori ammessi: da {a} a {b}{u}.", a=flo, b=fhi, u=unit)
+            kw["help"] = (i18n.tr(kw["help"]) + "  \n" + rng) if kw.get("help") else rng
+            msg_key = key + "__msg"
+
+            def _clamp():
+                v = S.get(key)
+                if v is None:
+                    S[key] = min(max(float(default) / k, vlo), vhi)
+                    S[msg_key] = _T("Il campo era vuoto: rimesso il valore tipico. Valori ammessi: da {a} a {b}{u}.",
+                                    a=flo, b=fhi, u=unit)
+                elif v > vhi:
+                    S[key] = vhi
+                    S[msg_key] = _T("{v}{u} è più del massimo ammesso ({b}{u}): ho messo {b}{u}. "
+                                    "Valori ammessi: da {a} a {b}{u}.", v=f"{v:g}", a=flo, b=fhi, u=unit)
+                elif v < vlo:
+                    S[key] = vlo
+                    S[msg_key] = _T("{v}{u} è meno del minimo ammesso ({a}{u}): ho messo {a}{u}. "
+                                    "Valori ammessi: da {a} a {b}{u}.", v=f"{v:g}", a=flo, b=fhi, u=unit)
+                else:
+                    S.pop(msg_key, None)
+
+            if cm:
+                v = st.number_input(label, None, None, step=step or 1.0, format="%.1f", key=key,
+                                    on_change=_clamp, **kw)
+            else:
+                v = st.number_input(label, None, None, step=step, key=key, on_change=_clamp, **kw)
+            if S.get(msg_key):
+                st.warning(S[msg_key], icon="⚠️")
+            v = min(max(float(default) / k if v is None else float(v), vlo), vhi)   # a project file out of range
+            return k * v
 
         dish = None
         dk = st.radio("Tipo di parabola", ["Primo fuoco", "Offset"], horizontal=True, key="dish_kind",
@@ -1415,7 +1445,7 @@ with tabs[0]:
                 h = _dn("Distanza asse → bordo inferiore (cm)", 0.0, 6000.0, 0.0, name="h_off", cm=True)
                 dish = wizard.dish_from_offset_fD(D, f, h)
         else:
-            D = _dn("Diametro (cm)", 100.0, 20000.0, _dd["D_prime"], name="D", cm=True)
+            D = _dn("Diametro (cm)", 100.0, 15000.0, _dd["D_prime"], name="D", cm=True)
             mode = st.radio("Conosco", ["f/D", "Focale", "Profondità al centro", "Punti misurati"], horizontal=True,
                             key="dish_known")
             if mode == "f/D":

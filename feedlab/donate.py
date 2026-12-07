@@ -22,4 +22,7 @@ def buttons_html(lang: str = "it", acc: str | None = None, free: bool = True) ->
 
 
 def render_box(st, key: str = "donate_box", lang: str | None = None) -> bool:
+    if lang is None:     # cm-FeedLab keeps the language in feedlab.i18n, not in feedlab_core.i18n
+        from . import i18n
+        lang = i18n.get_lang()
     return _core.render_box(st, key, lang=lang, name=NAME)
