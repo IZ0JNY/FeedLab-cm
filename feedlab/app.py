@@ -1347,22 +1347,29 @@ def _septum_eta(kind: str, fD: float) -> float | None:
 
 
 def _septum_cands(dish, f_ghz, circular: bool) -> list:
-    """The septum feeds as candidates of the guided procedure, only at 23, 13 and 9 cm and in circular polarisation
+    """The septum feeds as candidates of the guided procedure at 23, 13 and 9 cm, in either polarisation
     (Ivan, 6/12/2026). η from the openEMS reference at 100 cells/λ shipped with cm-FeedLab."""
     from types import SimpleNamespace
     from feedlab import septum as _sep
-    if not (circular and f_ghz and _sep.available(f_ghz)):
-        return []
+    if not (f_ghz and _sep.available(f_ghz)):
+        return []            # 23, 13 and 9 cm, in either polarisation (Ivan, 7/12/2026)
     out = []
-    for k in _sep.SEPTUM_TYPES:
+    for k in _sep.SEPTUM_TYPES:      # offered whatever the f/D (Ivan, 7/12/2026)
         lo, hi = _sep.FD_RANGE[k]
-        warn = [] if lo - 0.03 <= dish.fD <= hi + 0.03 else [_T("fatto per f/D {a:.2f}–{b:.2f}", a=lo, b=hi)]
+        ok = lo - 0.03 <= dish.fD <= hi + 0.03
+        warn = [] if ok else [_T("fuori campo: fatto per f/D {a:.2f}–{b:.2f} (la tua: f/D {c:.2f})",
+                                 a=lo, b=hi, c=dish.fD)]
+        if not ok and k in _sep.FD_RANGE_CHOKE:
+            warn.append(_T("con il choke OM6AA: f/D {a:.2f}–{b:.2f}", a=_sep.FD_RANGE_CHOKE[k][0],
+                           b=_sep.FD_RANGE_CHOKE[k][1]))
+        if not circular:
+            warn.append(i18n.tr("feed a polarizzazione circolare (hai scelto lineare)"))
         out.append(SimpleNamespace(
             kind=f"septum:{k}", label="🌀 " + i18n.tr(_sep.SEPTUM_TYPES[k]), eta_est=_septum_eta(k, round(dish.fD, 3)),
             best_fD=(lo + hi) / 2, blockage_diam_mm=None,
             reasons=[i18n.tr("polarizzazione circolare con due porte (RHCP e LHCP), senza ibrido"),
                      i18n.tr("η da openEMS a 100 celle/λ")],
-            warnings=warn))
+            warnings=warn, out_of_range=not ok or not circular))
     return out
 
 
@@ -1601,8 +1608,9 @@ with tabs[0]:
                                        _prio_k, "sheet" if "lamiera" in tools else "lathe", quick,
                                        fd_factor=_ill["factor"])
             _sc = _septum_cands(dish, S.f_ghz, pol == "Circolare")
-            if _sc:                                  # septum feeds in their place by η
-                S.cands = sorted(list(S.cands) + _sc, key=lambda c: -(c.eta_est or 0.0))
+            if _sc:                                  # septum feeds in their place by η, the ones out of range last
+                S.cands = sorted(list(S.cands) + _sc,
+                                 key=lambda c: (bool(getattr(c, "out_of_range", False)), -(c.eta_est or 0.0)))
     if S.cands:
         rows = []
         for i, c in enumerate(S.cands):

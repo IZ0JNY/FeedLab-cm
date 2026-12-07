@@ -167,3 +167,18 @@ def test_septum_tab_only_on_23_13_9_cm():
     app = (Path(__file__).resolve().parent.parent / "feedlab" / "app.py").read_text(encoding="utf-8")
     assert "_SEPTUM_HERE = not S.f_ghz or _sep_tab.available(S.f_ghz)" in app       # tab hidden at 6 cm
     assert "nth-of-type({SEPTUM_TAB + 1})" in app
+
+
+def test_n2uo_dimensions_of_the_pdf():
+    """N2UO («N2UO opt.pdf», Fig. 3-4) at 1296 MHz: guide Ø 184 × 569, septum steps, horn Ø 304.8, probe at 61.7."""
+    f = septum.design("n2uo", 1.296)
+    assert f.shape == "round" and f.size == pytest.approx(184.0, abs=0.05)
+    assert f.guide_len == pytest.approx(569.0, abs=0.1) and f.septum_len == pytest.approx(482.8, abs=0.1)
+    assert [round(h, 1) for _, h in f.steps] == [184.0, 143.5, 92.3, 57.8, 34.6, 19.2]
+    assert f.horn.diam == pytest.approx(304.8, abs=0.05) and f.horn.flare == pytest.approx(120.9, abs=0.05)
+    assert f.length == pytest.approx(569.0 + 120.9 + 304.8, abs=0.2)
+    assert f.probe_z == pytest.approx(61.7, abs=0.05) and f.probe_diam == pytest.approx(6.25)
+    assert f.septum_t == 1.0 and not f.warnings
+    from feedlab import septum_cad
+    dv = septum_cad.horn_development(f)
+    assert 150 < dv["angle_deg"] < 175 and "HORN CONE" in septum_cad.horn_dxf(f)

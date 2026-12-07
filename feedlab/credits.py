@@ -90,6 +90,10 @@ TECH_SOURCES = [
     ("Rastislav Galuščák OM6AA, Pavel Hazdra", "*Prime-focus circular waveguide feed with septum polarization transformer* "
      "(2006)", "septum a 5 gradini in guida circolare 0,8λ per 23 e 13 cm, choke 0,61λ × 0,47λ a 0,15λ dietro l'apertura, "
      "rapporto assiale, confronto col VE4MA col rumore solare", "https://www.ok2kkw.com/prime_fv_om6aa.pdf"),
+    ("Marc Franco N2UO", "*Computer Optimized Dual Mode Circularly Polarized Feedhorn* (2008)",
+     "septum a 5 gradini in guida circolare Ø 184 mm e tromba dual-mode Ø 304,8 mm a 1296 MHz, ottimizzato per f/D 0,55: "
+     "isolamento 47 dB, rapporto assiale 0,1 dB in asse, costruzione in rame",
+     "https://www.ok1dfc.com/eme/technic/septum/N2UO%20opt.pdf"),
     ("Paul W1GHZ", "*Enhancing the OK1DFC Square Septum Feed With a Choke Ring or Chaparral-style Horn* (Microwave Update 2007)",
      "anello choke 2,0λ × 0,375λ a 0,15–0,2λ dietro l'apertura, Chaparral a tre anelli, confronto dei polarizzatori a setto",
      "http://www.w1ghz.org/antbook/conf/Enhanced_Septum_Feed_MUD07.pdf"),

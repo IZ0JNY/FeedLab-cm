@@ -111,18 +111,54 @@ def development_dxf(feed: SeptumFeed) -> str:
     return d.text_lines()
 
 
+def horn_development(feed: SeptumFeed) -> dict:
+    """Flat patterns of the N2UO horn, at mid wall: the cone (an annular sector) and the straight aperture section
+    (a rectangle π·(Ø + wall) × length)."""
+    h, t = feed.horn, feed.wall
+    r1, r2 = feed.half + 0.5 * t, 0.5 * h.diam + 0.5 * t
+    slant = math.hypot(h.flare, r2 - r1)
+    R2 = slant * r2 / (r2 - r1)                      # outer radius of the sector (big end)
+    R1 = R2 - slant
+    ang = 2 * math.pi * r2 / R2                      # sector angle (rad)
+    return {"R1": R1, "R2": R2, "angle_deg": math.degrees(ang), "slant": slant,
+            "tube_w": math.pi * (h.diam + t), "tube_l": h.length}
+
+
+def horn_dxf(feed: SeptumFeed) -> str:
+    """The horn of the N2UO feed: cone flat pattern (sector, overlap/solder seam not included) and aperture tube."""
+    dv = horn_development(feed)
+    d = Dxf()
+    R1, R2, a = dv["R1"], dv["R2"], math.radians(dv["angle_deg"])
+    n = max(24, int(dv["angle_deg"] / 3))
+    outer = [(R2 * math.cos(a * k / n), R2 * math.sin(a * k / n)) for k in range(n + 1)]
+    inner = [(R1 * math.cos(a * k / n), R1 * math.sin(a * k / n)) for k in range(n, -1, -1)]
+    d.poly(outer + inner)
+    x0 = R2 + 20.0
+    W, L = dv["tube_w"], dv["tube_l"]
+    d.poly([(x0, 0), (x0 + W, 0), (x0 + W, L), (x0, L)])
+    hh = max(3.0, 0.01 * R2)
+    d.text((0, -R2 * 0.1 - hh), f"HORN CONE {feed.f_ghz * 1000:.1f} MHz: R {R1:.1f} / {R2:.1f} mm, angle "
+                                f"{dv['angle_deg']:.2f} deg, sheet {feed.wall:g} mm (mid-wall)", h=hh)
+    d.text((x0, -hh * 2), f"APERTURE TUBE {W:.1f} x {L:.1f} mm (inner D {feed.horn.diam:.1f})", h=hh)
+    d.designer((0, -R2 * 0.1 - 3 * hh), h=hh)
+    return d.text_lines()
+
+
 # ------------------------------------------------------------------ 3D (CadQuery)
 def solid(feed: SeptumFeed, holes: bool = True, probes: bool = True, septum_sheet: bool = True):
     """CadQuery Workplane with the whole feed: guide + back plate, septum, probes, choke (z = 0 at the inner face
     of the back plate)."""
     import cadquery as cq
     H, t, L, tb = feed.half, feed.wall, feed.length, feed.back_t
+    Lg = feed.guide_len
     if feed.shape == "square":
         body = cq.Workplane("XY").workplane(offset=-tb).rect(2 * (H + t), 2 * (H + t)).extrude(L + tb)
         body = body.cut(cq.Workplane("XY").rect(2 * H, 2 * H).extrude(L + 1))
     else:
-        body = cq.Workplane("XY").workplane(offset=-tb).circle(H + t).extrude(L + tb)
-        body = body.cut(cq.Workplane("XY").circle(H).extrude(L + 1))
+        body = cq.Workplane("XY").workplane(offset=-tb).circle(H + t).extrude(Lg + tb)
+        body = body.cut(cq.Workplane("XY").circle(H).extrude(Lg + 1))
+        if feed.horn is not None:                    # N2UO: cone + aperture section, a revolved shell
+            body = body.union(horn_solid(feed))
     if feed.shape == "round" and feed.seat == "flat":    # spot face under each connector flange
         from .septum import seat_info
         si, a = seat_info(feed), feed.con.flange
@@ -156,6 +192,17 @@ def solid(feed: SeptumFeed, holes: bool = True, probes: bool = True, septum_shee
                .extrude(s * feed.probe_len))
         body = body.union(rod)
     return body
+
+
+def horn_solid(feed: SeptumFeed):
+    """The horn (cone + straight aperture section) as a revolved shell of the wall thickness."""
+    import cadquery as cq
+    H, t, Lg, h = feed.half, feed.wall, feed.guide_len, feed.horn
+    Rh, z1, L = 0.5 * h.diam, feed.guide_len + h.flare, feed.length
+    a = math.atan2(Rh - H, h.flare)
+    dz = t * math.tan(0.5 * a)                     # outer corner of the cone/tube joint, for a constant wall
+    pts = [(H, Lg), (Rh, z1), (Rh, L), (Rh + t, L), (Rh + t, z1 - dz), (H + t, Lg - dz)]
+    return cq.Workplane("XZ").polyline(pts).close().revolve(360, (0, 0, 0), (0, 1, 0))
 
 
 def septum_solid(feed: SeptumFeed):
@@ -282,9 +329,10 @@ def figure(feed: SeptumFeed, height: int = 520):
                                 hoverinfo="name"))
     else:
         th = np.linspace(0, 2 * np.pi, 49)
-        zz = np.array([0, L])
-        TH, ZZ = np.meshgrid(th, zz)
-        traces.append(go.Surface(x=H * np.cos(TH), y=H * np.sin(TH), z=ZZ, opacity=0.25, showscale=False,
+        prof = feed.inner_profile()
+        rr = np.array([r for r, _ in prof])[:, None]
+        TH, ZZ = np.meshgrid(th, np.array([z for _, z in prof]))
+        traces.append(go.Surface(x=rr * np.cos(TH), y=rr * np.sin(TH), z=ZZ, opacity=0.25, showscale=False,
                                  colorscale=[[0, "#9aa6b2"], [1, "#9aa6b2"]], name="guida", hoverinfo="name"))
         disc = go.Surface(x=np.outer(np.linspace(0, H, 2), np.cos(th)), y=np.outer(np.linspace(0, H, 2), np.sin(th)),
                           z=np.zeros((2, 49)), opacity=0.5, showscale=False,
@@ -406,9 +454,20 @@ def drawing_pdf(feed: SeptumFeed, path: str | Path | None = None, title: str | N
         fig = plt.figure(figsize=A3)
         ax = fig.add_axes([0.04, 0.1, 0.62, 0.8])
         H, t, L, tb = feed.half, feed.wall, feed.length, feed.back_t
+        Lg = feed.guide_len
         ax.add_patch(Rectangle((-tb, -H - t), tb, 2 * (H + t), fc="#bbb", ec="k"))
-        ax.add_patch(Rectangle((0, H), L, t, fc="#bbb", ec="k"))
-        ax.add_patch(Rectangle((0, -H - t), L, t, fc="#bbb", ec="k"))
+        ax.add_patch(Rectangle((0, H), Lg, t, fc="#bbb", ec="k"))
+        ax.add_patch(Rectangle((0, -H - t), Lg, t, fc="#bbb", ec="k"))
+        if feed.horn is not None:                    # N2UO horn: cone + straight aperture section
+            hn = feed.horn
+            Rh, z1 = 0.5 * hn.diam, Lg + hn.flare
+            for s_ in (1, -1):
+                ax.add_patch(Polygon([(Lg, s_ * H), (z1, s_ * Rh), (L, s_ * Rh), (L, s_ * (Rh + t)),
+                                      (z1, s_ * (Rh + t)), (Lg, s_ * (H + t))], closed=True, fc="#bbb", ec="k"))
+            _dim(ax, (Lg, Rh + t), (z1, Rh + t), f"{hn.flare:.1f}", 0.25 * H)
+            _dim(ax, (z1, Rh + t), (L, Rh + t), f"{hn.length:.1f}", 0.25 * H)
+            _dim(ax, (L, -Rh), (L, Rh), f"Ø{hn.diam:.1f}", 0.06 * L, vertical=True)
+            _dim(ax, (0, -Rh - t), (Lg, -Rh - t), f"{Lg:.1f}", -0.2 * H)
         # the septum lies in y = 0: in this section (x = 0) it is the thin strip where it is taller than H
         z_cross = 0.0
         for Ls, h in feed.steps:
@@ -433,10 +492,11 @@ def drawing_pdf(feed: SeptumFeed, path: str | Path | None = None, title: str | N
                                        c.wall, 0.5 * c.diam + c.wall - H - t, fc="#bbb", ec="k"))
                 ax.add_patch(Rectangle((zr - c.depth - c.wall, s * 0.5 * c.diam if s > 0 else -0.5 * c.diam - c.wall),
                                        c.depth + c.wall, c.wall, fc="#bbb", ec="k"))
-        _dim(ax, (0, H + t), (L, H + t), f"{L:.1f}", 0.35 * H)
+        _dim(ax, (0, H + t), (L, H + t), f"{L:.1f}", 0.35 * H + (0.5 * feed.horn.diam - H if feed.horn else 0))
         _dim(ax, (0, -H - t), (feed.probe_z, -H - t), f"{feed.probe_z:.1f}", -0.3 * H)
         _dim(ax, (0, -H - t), (feed.septum_len, -H - t), f"{feed.septum_len:.1f}", -0.55 * H)
-        _dim(ax, (L, -H), (L, H), f"{feed.size:.1f}", 0.04 * L, vertical=True)
+        _dim(ax, (Lg if feed.horn else L, -H), (Lg if feed.horn else L, H), f"Ø{feed.size:.1f}" if feed.horn else
+             f"{feed.size:.1f}", 0.04 * L if not feed.horn else -0.04 * L, vertical=True)
         ax.text(feed.probe_z + 0.01 * L, 0.05 * H, f"sonda Ø{feed.probe_diam:g}\nL {feed.probe_len:.1f}", fontsize=7)
         ax.set_aspect("equal")
         R = feed.outer_radius
@@ -453,6 +513,8 @@ def drawing_pdf(feed: SeptumFeed, path: str | Path | None = None, title: str | N
             ax2.add_patch(Circle((0, 0), H, fc="w", ec="k"))
         if feed.choke is not None:
             ax2.add_patch(Circle((0, 0), 0.5 * feed.choke.diam, fc="none", ec="k", ls="--"))
+        if feed.horn is not None:
+            ax2.add_patch(Circle((0, 0), 0.5 * feed.horn.diam, fc="none", ec="k", ls="--"))
         for Ls, h in feed.steps[1:]:
             ax2.plot([-H, -H + h], [0, 0], color="#c9772b", lw=1)
         ax2.add_patch(Rectangle((-H, -0.5 * feed.septum_t), 2 * H, feed.septum_t, fc="#c9772b", ec="#7a3e0d", lw=0.5,
@@ -463,7 +525,7 @@ def drawing_pdf(feed: SeptumFeed, path: str | Path | None = None, title: str | N
             ax2.text(0.05 * H, p["y"] + s * (t + 0.05 * H), f"porta {p['port']}", fontsize=8,
                      va="bottom" if s > 0 else "top")
         ax2.text(-H + 0.03 * H, 0.04 * H, "setto (dal fondo verso la bocca si abbassa)", fontsize=6.5)
-        lim = 1.1 * (0.5 * feed.choke.diam + feed.choke.wall if feed.choke else H + t)
+        lim = 1.1 * feed.outer_radius
         ax2.set_xlim(-lim, lim)
         ax2.set_ylim(-lim, lim)
         ax2.set_aspect("equal")
@@ -564,6 +626,8 @@ def package_zip(feed: SeptumFeed, with_step: bool = True) -> bytes:
         z.writestr(f"{name}_setto.dxf", septum_dxf(feed))
         z.writestr(f"{name}_piastra_fondo.dxf", back_plate_dxf(feed))
         z.writestr(f"{name}_sviluppo_guida.dxf", development_dxf(feed))
+        if feed.horn is not None:
+            z.writestr(f"{name}_tromba_sviluppo.dxf", horn_dxf(feed))
         z.writestr(f"{name}_disegno.pdf", drawing_pdf(feed))
         if with_step:
             z.writestr(f"{name}.step", step_bytes(feed))

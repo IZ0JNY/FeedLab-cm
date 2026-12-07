@@ -52,3 +52,18 @@ def test_short_title_band_and_no_feedhorn():
     assert geometry.band_label(10.368) == "10" and geometry.band_label(75.976) == "76"
     assert geometry.band_label(134.928) == "134" and geometry.band_label(5.76) == "5.7"
     assert geometry.band_label(1.296) == "1.2" and geometry.band_label(2.304) == "2.3" and geometry.band_label(3.4) == "3.4"
+
+
+def test_wizard_offers_every_feed_whatever_the_fD():
+    """Ivan, 7/12/2026: «proponili sempre e poi ognuno sceglie il suo». Every cm-FeedLab feed is offered at any f/D;
+    the ones out of the range of their rules come last, with a warning, and the choke feeds without a made-up η."""
+    for f, fD in [(f, fD) for f in (1.296, 2.32, 3.4, 5.76) for fD in (0.25, 0.35, 0.5, 0.7, 1.0)]:
+        c = wizard.recommend(wizard.dish_from_prime(4800, fD), f, quick_sim=False)
+        assert {x.kind for x in c} == set(geometry.FEED_TYPES), fD
+        flags = [x.out_of_range for x in c]
+        assert flags == sorted(flags), fD                     # in range first
+        for x in c:
+            if x.out_of_range:
+                assert x.warnings[0].startswith("fuori campo") and x.eta_est is None
+    c = {x.kind: x for x in wizard.recommend(wizard.dish_from_prime(4800, 0.5), 1.296, quick_sim=False)}
+    assert not c["w2imu"].out_of_range and c["ve4ma"].out_of_range and c["kb2sa"].out_of_range

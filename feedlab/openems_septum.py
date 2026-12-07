@@ -26,7 +26,13 @@ def geometry_payload(feed: SeptumFeed) -> dict:
     """Everything the script needs, plus the outline polygons (r, z) of the outside, for the 3D previews."""
     R_out = feed.half + feed.wall
     L = feed.length
-    poly = [[0.0, R_out, R_out, 0.0], [-feed.back_t, -feed.back_t, L, L]]
+    if feed.horn is not None:
+        prof = feed.inner_profile()
+        rs = [0.0, R_out] + [r + feed.wall for r, _ in prof] + [0.0]
+        zs = [-feed.back_t, -feed.back_t] + [z for _, z in prof] + [L]
+        poly = [rs, zs]
+    else:
+        poly = [[0.0, R_out, R_out, 0.0], [-feed.back_t, -feed.back_t, L, L]]
     params = {"size": feed.size, "wall": feed.wall, "septum_t": feed.septum_t, "length": L,
               "probe_len": feed.probe_len, "probe_z": feed.probe_z, "probe_diam": feed.probe_diam,
               "connector": feed.connector}
@@ -35,12 +41,17 @@ def geometry_payload(feed: SeptumFeed) -> dict:
         c = feed.choke
         ch = {"diam": c.diam, "depth": c.depth, "setback": c.setback, "wall": c.wall}
         params.update(choke_diam=c.diam, choke_depth=c.depth, choke_setback=c.setback)
+    hn = None
+    if feed.horn is not None:
+        h = feed.horn
+        hn = {"flare": h.flare, "diam": h.diam, "length": h.length, "guide_len": feed.guide_len}
+        params.update(horn_flare=h.flare, horn_diam=h.diam, horn_length=h.length)
     return {"kind": f"septum_{feed.kind}", "f0_ghz": float(feed.f_ghz), "params": params,
             "polys": [poly], "r_input": feed.half, "z_aperture": L, "outer_radius": feed.outer_radius,
-            "r_aperture": feed.half,
+            "r_aperture": feed.r_aperture,
             "septum": {"shape": feed.shape, "size": feed.size, "half": feed.half, "wall": feed.wall,
                        "back_t": feed.back_t, "t": feed.septum_t, "steps": [list(s) for s in feed.steps],
-                       "length": L, "choke": ch,
+                       "length": L, "choke": ch, "horn": hn,
                        "probes": [{"port": p["port"], "y": p["y"], "z": p["z"]} for p in probe_points(feed)],
                        "probe_len": feed.probe_len, "rod_diam": feed.probe_diam, "gap": feed.gap,
                        "connector": feed.connector, "z0_ohm": 50.0},
@@ -110,6 +121,9 @@ _BUILD = r'''def build(sim_path):
     LP, RW, GAP = float(SP["probe_len"]), 0.5 * float(SP["rod_diam"]), float(SP["gap"])
     GAP = min(GAP, 0.5 * LP)
     CH = SP.get("choke") or {}
+    HN = SP.get("horn") or {}
+    LG = float(HN["guide_len"]) if HN else L
+    RH = 0.5 * float(HN["diam"]) if HN else H
     C["symmetry_used"] = 1
     EXC = min(max(int(C.get("excite_port") or 1), 1), 2) - 1
     C["excite_port"] = EXC + 1
@@ -126,6 +140,8 @@ _BUILD = r'''def build(sim_path):
     R_FEED = (H + TW) * (2 ** 0.5 if SQ else 1.0)
     if CH:
         R_FEED = max(R_FEED, 0.5 * float(CH["diam"]) + TW)
+    if HN:
+        R_FEED = max(R_FEED, RH + TW)
     R_END, Z_END, Z_BACK = R_FEED + pad, L + pad, -TB - pad
 
     # ---- dish (as in the other feeds' script): beam to -z, theta = 180 deg
@@ -185,7 +201,10 @@ _BUILD = r'''def build(sim_path):
         rc = 0.5 * float(CH["diam"])
         kx += [-rc, rc, -(rc + TW), rc + TW]
         ky += [-rc, rc, -(rc + TW), rc + TW]
-    kz = [-TB, 0.0, L]
+    if HN:
+        kx += [-RH, RH, -(RH + TW), RH + TW]
+        ky += [-RH, RH, -(RH + TW), RH + TW]
+    kz = [-TB, 0.0, L] + ([LG, LG + float(HN["flare"])] if HN else [])
     z = 0.0
     for Ls, _ in steps:
         z += Ls
@@ -215,6 +234,16 @@ _BUILD = r'''def build(sim_path):
     if SQ:
         metal.AddBox([-(H + TW), -(H + TW), -TB], [H + TW, H + TW, L], priority=10)
         hole.AddBox([-H, -H, 0.0], [H, H, L + 0.01], priority=11)
+    elif HN:          # N2UO: guide + cone + straight aperture section, revolved about z
+        z1 = LG + float(HN["flare"])
+        r_in = [0.0, H, H, RH, RH, 0.0]
+        z_in = [0.0, 0.0, LG, z1, L + 0.01, L + 0.01]
+        r_out = [0.0, H + TW, H + TW, RH + TW, RH + TW, 0.0]
+        z_out = [-TB, -TB, LG, z1, L, L]
+        metal.AddRotPoly(points=np.array([r_out, z_out]), norm_dir="x", elevation=0, rot_axis="z",
+                         angle=[0, 2 * np.pi], priority=10)
+        hole.AddRotPoly(points=np.array([r_in, z_in]), norm_dir="x", elevation=0, rot_axis="z",
+                        angle=[0, 2 * np.pi], priority=11)
     else:
         metal.AddCylinder([0, 0, -TB], [0, 0, L], H + TW, priority=10)
         hole.AddCylinder([0, 0, 0.0], [0, 0, L + 0.01], H, priority=11)
