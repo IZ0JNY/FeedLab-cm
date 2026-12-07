@@ -253,7 +253,7 @@ def glossary_md(lang: str) -> str:
     md = glossary.markdown(lang, img_dir=(HERE / "img" / lang).as_uri(), level=2, extra=glossary_cm.GROUPS)
     md = md.split("\n", 1)[1]                                    # drop the core's chapter title
     n = iter(range(1, 100))
-    return re.sub(r"(?m)^### ", lambda _m: f"### 21.{next(n)} ", md)          # 21.1 Le basi … 21.8 Parabola a rete
+    return re.sub(r"(?m)^### ", lambda _m: f"### 22.{next(n)} ", md)          # 22.1 Le basi … 22.8 Parabola a rete
 
 
 def body_html(lang: str, quick: bool = False) -> tuple[str, list]:
