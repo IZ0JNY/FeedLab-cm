@@ -3247,7 +3247,7 @@ ENTRIES = [
     ('su un PC desktop tipico (stima indicativa: dipende da CPU e memoria; si calibra da sola dopo le prime simulazioni)', 'on a typical desktop PC (rough estimate: depends on CPU and memory; it calibrates itself after the first simulations)'),
     ("Le simulazioni girano una dopo l'altra in background: puoi continuare a usare cm-FeedLab o chiuderlo.", 'Simulations run one after another in the background: you can keep using cm-FeedLab or close it.'),
     ('feedback dettagliato sulla 0.4.30: flusso Skobelev 10.368 GHz con openEMS, convergenza della mesh, stato delle simulazioni, versione di openEMS, stima dei tempi (0.4.32)', 'detailed feedback on 0.4.30: Skobelev 10.368 GHz workflow with openEMS, mesh convergence, simulation status, openEMS version, run-time estimate (0.4.32)'),
-    ('feedback e prove di cm-FeedLab (0.4.32)', 'feedback and testing of cm-FeedLab (0.4.32)'),
+    ('feedback e prove di FeedLab (0.4.32)', 'feedback and testing of FeedLab (0.4.32)'),
     # Python version check for openEMS' wheels (0.4.33)
     ("Python {py} compatibile con le wheel di {oe}.", "Python {py} is compatible with the {oe} wheels."),
     ("Python {py}: {oe} non include wheel Python, la compatibilità si vede solo dall'importazione.",
@@ -3368,4 +3368,12 @@ ENTRIES = [
     ('Simulazioni del modello STEP finite: risultati aperti in ④ Risultati.',
      'STEP model simulations finished: results opened in ④ Results.'),
     ('openEMS non installato: scheda ① Installazione.', 'openEMS not installed: tab ① Installation.'),
+    # Credits: table of the bands with the IEEE letter, as in mm-FeedLab
+    ('Bande di lavoro (IEEE Std 521-2019)', 'Operating bands (IEEE Std 521-2019)'),
+    ('Banda IEEE', 'IEEE band'),
+    ('Intervallo IEEE', 'IEEE range'),
+    ("Designazione delle bande secondo IEEE Std 521-2019 (Standard Letter Designations for Radar-Frequency "
+     "Bands). A 13 cm si usano 2320 MHz (gran parte d'Europa) e 2304 MHz (USA e alcuni paesi europei).",
+     'Band designations per IEEE Std 521-2019 (Standard Letter Designations for Radar-Frequency Bands). '
+     'On 13 cm 2320 MHz (most of Europe) and 2304 MHz (USA and some European countries) are used.'),
 ]
