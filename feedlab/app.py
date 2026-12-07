@@ -1445,19 +1445,19 @@ with tabs[0]:
                 h = _dn("Distanza asse → bordo inferiore (cm)", 0.0, 6000.0, 0.0, name="h_off", cm=True)
                 dish = wizard.dish_from_offset_fD(D, f, h)
         else:
-            D = _dn("Diametro (cm)", 100.0, 100000.0, _dd["D_prime"], name="D", cm=True)
+            D = _dn("Diametro (cm)", 100.0, 15000.0, _dd["D_prime"], name="D", cm=True)
             mode = st.radio("Conosco", ["f/D", "Focale", "Profondità al centro", "Punti misurati"], horizontal=True,
                             key="dish_known")
             if mode == "f/D":
                 fD = _dn("f/D", 0.2, 2.0, _dd["fD"], 0.01, name="fD")
                 dish = wizard.dish_from_prime(D, fD)
             elif mode == "Focale":
-                fl = _dn("Focale (cm)", 20.0, 200000.0, round(_dd["fD"] * D), name="fl", cm=True)
+                fl = _dn("Focale (cm)", 20.0, 40000.0, round(_dd["fD"] * D), name="fl", cm=True)
                 dish = wizard.dish_from_prime(D, fl / D)
             elif mode == "Punti misurati":
                 dish = _dish_from_points(D, _dd, _bt)
             else:
-                dp = _dn("Profondità (cm)", 1.0, 50000.0, round(D / (16 * _dd["fD"]), 1), 0.1, name="dp", cm=True)
+                dp = _dn("Profondità (cm)", 1.0, 5000.0, round(D / (16 * _dd["fD"]), 1), 0.1, name="dp", cm=True)
                 dish = wizard.dish_from_prime(D, depth=dp)
         _surf = st.radio("Superficie", ["solid", "mesh"], horizontal=True, key="dish_surface",
                          format_func=lambda k: {"solid": i18n.tr("Piena"), "mesh": i18n.tr("A rete")}[k])

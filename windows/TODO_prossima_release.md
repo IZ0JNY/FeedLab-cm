@@ -11,7 +11,7 @@ Ogni voce dice cosa cambia, perché e come è stata provata.
 | 3 | Manuali IT/EN: tutorial 4, simulazione feed + parabola con openEMS o CST (§18.4) | ✅ in `main`, da pubblicare |
 | 4 | Nome e nominativo al primo avvio, «Progettato da» in PDF, DXF e progetti | ✅ in `main` (PR 26), da pubblicare |
 | 5 | «📘 Apri esempio»: un feed per banda dal repository pubblico (`esempi/`) | ✅ in `main` (PR 26), da pubblicare |
-| 6 | Misure della parabola: valori fuori limite spiegati, diametro fino a 100 m | ✅ in `main`, da pubblicare |
+| 6 | Misure della parabola: valori fuori limite spiegati, diametro fino a 15 m | ✅ in `main`, da pubblicare |
 
 ---
 
@@ -103,25 +103,25 @@ tutti e cinque gli esempi aperti, nessun errore.
 
 ---
 
-## 6. Misure della parabola: valori fuori limite spiegati, diametro fino a 100 m
+## 6. Misure della parabola: valori fuori limite spiegati, diametro fino a 15 m
 
 **Cosa cambia.** Nella procedura guidata, se in una misura della parabola (diametro, f/D, focale, profondità, maglia
 della rete, precisione RMS…) si scrive un valore fuori dai limiti, cm-FeedLab mette il limite più vicino nel campo e
-sotto scrive un avviso giallo: per esempio «50000 cm è più del massimo ammesso (10000 cm): ho messo 10000 cm. Valori
-ammessi: da 10 a 10000 cm». Il «?» di ogni campo dice sempre i valori ammessi. Il diametro a primo fuoco arriva ora a
-**10000 cm (100 m)** invece di 2000 cm; focale e profondità crescono di conseguenza (fino a 2000 e 500 m).
+sotto scrive un avviso giallo: per esempio «5000 cm è più del massimo ammesso (1500 cm): ho messo 1500 cm. Valori
+ammessi: da 10 a 1500 cm». Il «?» di ogni campo dice sempre i valori ammessi. Il diametro a primo fuoco arriva ora a
+**1500 cm (15 m)** invece di 2000 cm (Ivan, 7/12/2026: «fino a 15m»).
 
 **Perché.** Ivan (7/12/2026) ha scritto 5000 nel diametro e premuto Invio: il campo diventava rosso con un'icona e il
 valore veniva buttato via senza nessuna spiegazione (Streamlit rifiuta i valori oltre `max_value` e lo dice solo in un
-suggerimento sull'icona). Il vecchio massimo, 20 m, escludeva i radiotelescopi usati per EME a 23 cm (25 m e più).
+suggerimento sull'icona).
 
 **Come è fatto.** In `feedlab/app.py` la funzione `_dn` non passa più i limiti a Streamlit: li controlla una funzione
 `on_change`, che mette il limite nel campo e lascia il messaggio. Nella scheda «Costruisci la parabola» i valori
 proposti per mozzo e nodo dei puntoni restano nei loro limiti anche con parabole oltre 18 m (prima davano un errore
 rosso nella pagina).
 
-**Come è provata.** Nel browser (server locale, interfaccia inglese, 23 cm): 5000 cm accettato (barra laterale
-«D 5000 cm», «Trova il feed migliore» funziona, nessun errore nelle altre schede); 50000 cm → 10000 cm con avviso;
+**Come è provata.** Nel browser (server locale, interfaccia inglese, 23 cm): 5000 cm → 1500 cm con avviso (barra
+laterale «D 1500 cm», «Trova il feed migliore» funziona, nessun errore nelle altre schede);
 1 cm → 10 cm con avviso. Test `test_i18n`, `test_language_consistency`, `test_dish_build`, `test_app_smoke` passati.
 Anteprime in `/mnt/project-files/diametro-anteprime/`.
 
