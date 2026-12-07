@@ -47,10 +47,11 @@ def _ax_by() -> str:
 def _feed_from(js: str) -> septum.SeptumFeed:
     d = json.loads(js)
     ch = d.pop("choke", None)
+    hn = d.pop("horn", None)
     for k in ("lam0", "length", "septum_len", "lam_g"):
         d.pop(k, None)
     d["steps"] = [tuple(s) for s in d["steps"]]
-    return septum.SeptumFeed(**d, choke=septum.Choke(**ch) if ch else None)
+    return septum.SeptumFeed(**d, choke=septum.Choke(**ch) if ch else None, horn=septum.Horn(**hn) if hn else None)
 
 
 def _outline_fig(feed: septum.SeptumFeed):
@@ -94,8 +95,8 @@ def _inputs(S):
     lam = septum.wavelength_mm(f)
     c = st.columns(4)
     sheets = septum.SHEETS
-    t_s = c[0].selectbox("Lamiera del setto (mm)", sheets, index=sheets.index(septum.sheet_for(lam)),
-                         key=f"sep_ts_{f:g}")
+    t_s = c[0].selectbox("Lamiera del setto (mm)", sheets, index=sheets.index(septum.default_septum_t(kind, lam)),
+                         key=f"sep_ts_{f:g}" if kind != "n2uo" else f"sep_ts_n2uo_{f:g}")
     t_w = c[1].selectbox("Parete della guida (mm)", sheets, index=sheets.index(septum.DEFAULT_WALL),
                          key=f"sep_tw_{f:g}")
     choke = None
