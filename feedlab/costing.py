@@ -410,6 +410,12 @@ def blanks_dxf(geo, tr=lambda s: s) -> bytes:
     for k, (name, t, _e) in enumerate(blanks, 1):         # legend, left-aligned under the blanks
         label = f"{k}. {tr(name)} - {t:.1f} mm".encode("ascii", "replace").decode()
         _text(rows, 0.0, y_top - 1.6 * k * h, h, label)
+    from feedlab_core import author                      # «Progettato da: Mario Rossi IZ0ABC», when set
+
+    from . import i18n
+    by = author.dxf_line(i18n.get_lang())
+    if by:
+        _text(rows, 0.0, y_top - 1.6 * (len(blanks) + 1.5) * h, h, by)
     rows += ["0", "ENDSEC", "0", "EOF"]
     return ("\n".join(rows) + "\n").encode("ascii")
 

@@ -43,6 +43,15 @@ class Dxf:
         self.ent += ["0", "TEXT", "8", layer, "10", f"{p[0]:.4f}", "20", f"{p[1]:.4f}", "30", "0.0",
                      "40", f"{h:.3f}", "1", s]
 
+    def designer(self, p, h):
+        """«Progettato da: Mario Rossi IZ0ABC» (feedlab_core.author), nothing when not set."""
+        from feedlab_core import author
+
+        from . import i18n
+        by = author.dxf_line(i18n.get_lang())
+        if by:
+            self.text(p, by, h=h)
+
     def text_lines(self) -> str:
         head = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1009", "9", "$INSUNITS", "70", "4",
                 "0", "ENDSEC", "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", str(len(self.LAYERS))]
@@ -61,6 +70,7 @@ def septum_dxf(feed: SeptumFeed) -> str:
            h=max(2.5, 0.02 * feed.size))
     d.text((2.0, -6.0 - 1.6 * max(2.5, 0.02 * feed.size)),
            "edge y=0: on the guide wall; edge x=0: on the back plate", h=max(2.0, 0.015 * feed.size))
+    d.designer((2.0, -6.0 - 3.2 * max(2.5, 0.02 * feed.size)), h=max(2.0, 0.015 * feed.size))
     return d.text_lines()
 
 
@@ -77,6 +87,7 @@ def back_plate_dxf(feed: SeptumFeed) -> str:
     t = 0.5 * feed.septum_t
     d.poly([(-feed.half, -t), (feed.half, -t), (feed.half, t), (-feed.half, t)], layer="BEND")
     d.text((-0.45 * ext, -0.5 * ext - 6), f"BACK PLATE {feed.back_t:g} mm - septum line on layer BEND", h=3.0)
+    d.designer((-0.45 * ext, -0.5 * ext - 11), h=3.0)
     return d.text_lines()
 
 
@@ -96,6 +107,7 @@ def development_dxf(feed: SeptumFeed) -> str:
         d.circle((h["u"], h["z"]), 0.5 * h["dia"])
     d.text((2, -8), f"GUIDE {feed.shape} {feed.f_ghz * 1000:.1f} MHz sheet {feed.wall:g} mm - "
                     f"{'bend lines on BEND, ' if dev['bends'] else ''}septum lines on SEPTUM, holes on HOLES", h=3.0)
+    d.designer((2, -13), h=3.0)
     return d.text_lines()
 
 
@@ -355,6 +367,9 @@ def drawing_pdf(feed: SeptumFeed, path: str | Path | None = None, title: str | N
     from matplotlib.backends.backend_pdf import PdfPages
     from matplotlib.patches import Circle, Polygon, Rectangle
 
+    from feedlab_core import author as _author
+
+    from . import i18n
     title = title or f"Feed septum {feed.kind.upper()} - {feed.f_ghz * 1000:.1f} MHz"
     buf = io.BytesIO()
     A3 = (16.54, 11.69)
@@ -383,6 +398,7 @@ def drawing_pdf(feed: SeptumFeed, path: str | Path | None = None, title: str | N
                               f"{max(0.1, round(0.002 * feed.lam0, 1)):g} mm. Il DXF 1:1 è nel pacchetto.",
                  fontsize=10)
         _table(fig, feed, [0.05, 0.03, 0.9, 0.16])
+        _author.stamp(fig, i18n.get_lang())          # «Progettato da» (feedlab_core.author)
         pdf.savefig(fig)
         plt.close(fig)
 
@@ -482,6 +498,7 @@ def drawing_pdf(feed: SeptumFeed, path: str | Path | None = None, title: str | N
         ax3.axis("off")
         ax3.set_title(f"Foratura connettore {feed.connector} (centro sull'asse della sonda)", fontsize=9)
         fig.text(0.04, 0.94, f"{title} — ASSIEME / ASSEMBLY", fontsize=15, weight="bold")
+        _author.stamp(fig, i18n.get_lang())          # «Progettato da» (feedlab_core.author)
         pdf.savefig(fig)
         plt.close(fig)
 
@@ -518,6 +535,7 @@ def drawing_pdf(feed: SeptumFeed, path: str | Path | None = None, title: str | N
                "tracciare i fori. Riga arancio = dove si salda il setto.")
         fig.text(0.05, 0.94, f"{title} — SVILUPPO / FLAT PATTERN", fontsize=15, weight="bold")
         fig.text(0.05, 0.915, txt, fontsize=10)
+        _author.stamp(fig, i18n.get_lang())          # «Progettato da» (feedlab_core.author)
         pdf.savefig(fig)
         plt.close(fig)
     data = buf.getvalue()

@@ -30,13 +30,18 @@ SOURCES = ("Fonti: OK1DFC, foglio di calcolo del septum (23 cm) e pagina del fee
 
 
 @st.cache_data(show_spinner=False, max_entries=40)
-def _package(feed_json: str) -> bytes:
+def _package(feed_json: str, by: str = "") -> bytes:   # by: «Progettato da», in the cache key
     return septum_cad.package_zip(_feed_from(feed_json))
 
 
 @st.cache_data(show_spinner=False, max_entries=40)
-def _pdf(feed_json: str) -> bytes:
+def _pdf(feed_json: str, by: str = "") -> bytes:
     return septum_cad.drawing_pdf(_feed_from(feed_json))
+
+
+def _ax_by() -> str:
+    from feedlab_core import author
+    return author.designed_by()
 
 
 def _feed_from(js: str) -> septum.SeptumFeed:
@@ -445,11 +450,11 @@ def render(S):
                          file_name=f"{name}_sviluppo_guida.dxf", mime="application/dxf", key="sep_dev",
                          help="lamiera della guida con i fori dei connettori e le pieghe (guida quadra), o dima da "
                               "avvolgere sul tubo (guida tonda)")
-    c[2].download_button("📄 Disegno PDF", _pdf(js), file_name=f"{name}_disegno.pdf", mime="application/pdf",
+    c[2].download_button("📄 Disegno PDF", _pdf(js, _ax_by()), file_name=f"{name}_disegno.pdf", mime="application/pdf",
                          key="sep_pdf")
     if c[3].button("🧊 Prepara STEP, STL e tutto il pacchetto", key="sep_pack_go"):
-        S["sep_pack_data"] = (js, _package(js))
-    if S.get("sep_pack_data") and S["sep_pack_data"][0] == js:
+        S["sep_pack_data"] = (js + _ax_by(), _package(js, _ax_by()))
+    if S.get("sep_pack_data") and S["sep_pack_data"][0] == js + _ax_by():
         st.download_button("⬇️ Pacchetto completo (DXF, PDF, STEP, STL)", S["sep_pack_data"][1], file_name=f"{name}.zip",
                            mime="application/zip", key="sep_pack")
     st.subheader("Risultati di riferimento (openEMS)")

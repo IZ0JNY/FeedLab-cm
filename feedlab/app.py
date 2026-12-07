@@ -81,7 +81,11 @@ if _bst["expiry"]:                                 # 30-day test builds only (of
         _beta_popup()
 from feedlab import glossary_cm as _glossary_cm  # noqa: E402  septum and mesh dish terms
 from feedlab_core import glossary as _glossary, openems_why as _openems_why, updates as _updates  # noqa: E402
-_updates.startup_notice(_st, i18n.get_lang())     # new version of cm-FeedLab or of mm-FeedLab: once per launch
+from feedlab import author_examples as _ax  # noqa: E402  name/callsign and examples (FeedLab-core)
+# first start: the window that asks for name and callsign («Progettato da»); the new-version notice waits for the next
+# run (Streamlit shows one window at a time)
+if not _ax.author.startup(_st, i18n.get_lang()):
+    _updates.startup_notice(_st, i18n.get_lang())     # new version of cm-FeedLab or of mm-FeedLab: once per launch
 WORK = Path(tempfile.gettempdir()) / "feedlab_work"
 WORK.mkdir(exist_ok=True)
 
@@ -888,6 +892,68 @@ def _diag_dialog():
     st.caption(_T("File di log: {p}", p=_diag.log_path()))
 
 
+def _seed_dish_widgets(d: dict, f: float):
+    """Put the opened project's dish in the wizard fields of its band (the fields would rebuild the dish otherwise)."""
+    if not d or not d.get("D_mm"):
+        return
+    bt = f"{f:g}"
+    for k in [k for k in list(S.keys()) if str(k).startswith("dish_")]:     # nothing of the previous dish survives
+        del S[k]
+    D, fD = float(d["D_mm"]), float(d.get("fD") or 0.4)
+    if d.get("kind") == "offset":
+        S["dish_kind"] = "Offset"
+        S["dish_off_mode"] = "Diametro + f/D (come nei datasheet)"
+        S[f"dish_D_offcm_{bt}"] = round(D / 10.0, 1)
+        fmm = d.get("f_mm") or fD * D
+        S[f"dish_fD_off_{bt}"] = round(float(fmm) / D, 3)
+    else:
+        S["dish_kind"], S["dish_known"] = "Primo fuoco", "f/D"
+        S[f"dish_Dcm_{bt}"], S[f"dish_fD_{bt}"] = round(D / 10.0, 1), round(fD, 3)
+    S["dish_surface"] = d.get("surface") or "solid"
+    for name in ("mesh", "wire", "rms"):
+        v = d.get(f"{name}_mm")
+        if v is not None:
+            S[f"dish_{name}_{bt}"] = float(v)
+    mk, md = d.get("mesh_kind") or "square", d.get("mesh_dims") or {}
+    S["dish_mesh_kind"] = mk
+    keys = {"square": {"A": "mesh", "d": "wire"}, "hex": {"A": "mk_hex_A", "d": "mk_hex_d"},
+            "expanded": {"A": "mk_exp_A", "B": "mk_exp_B", "d": "mk_exp_d"},
+            "perforated": {"A": "mk_perf_A", "B": "mk_perf_B", "t": "mk_perf_t"}}.get(mk, {})
+    for letter, name in keys.items():
+        if md.get(letter) is not None:
+            S[f"dish_{name}_{bt}"] = float(md[letter])
+    if d.get("block_mm") is not None:
+        S[f"dish_blk_{bt}"] = float(d["block_mm"])
+
+
+def _apply_project(p: dict):
+    """Open a project file: restore dish, band, feed, dimensions, material, illumination and mounting."""
+    from feedlab import project as _project
+    from feedlab.waveguide import suggest_rect_wg as _sug
+    _project.apply(S, p)             # clean session first; also maps a feed type no longer in the list to its base type
+    i = p["inputs"]
+    f = float(i["f_ghz"])
+    lab = next((k for k, v in BANDS.items() if abs(v - f) < 1e-6), None)
+    S["band_sel"] = lab or "Altra frequenza…"
+    if lab is None:
+        S["f_other_mhz"] = round(f * 1000.0, 3)
+    S["overrides_f"] = f                 # the project's dimensions belong to its frequency (see the band change)
+    S["proj_loaded"] = {"name": i.get("feed_name") or i["feed_kind"], "f": f, "by": _ax.author.project_designer(p)}
+    S.pop("band_reset", None)
+    S["material_sel"] = i.get("material") or DEFAULT_MATERIAL
+    if i.get("wr_wg"):
+        S[f"wr_wg_{'_'.join(_sug(f))}"] = i["wr_wg"]
+    if i.get("base_shape"):
+        S["base_shape"] = i["base_shape"]
+        S["base_shape_band"] = f
+    _seed_dish_widgets(i.get("dish") or {}, f)
+    from feedlab import app_measure as _am
+    _am.restore_widgets(S)
+    S["cands"] = None
+
+
+from feedlab import project as _project_mod  # noqa: E402
+_ax.apply_pending(S, _apply_project, _project_mod.load)   # an example handed over by the other interface
 from feedlab import freqlock as _freqlock  # noqa: E402
 _SMA_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
             '<rect x="1" y="1" width="22" height="22" rx="2.5" fill="#c9ccd1" stroke="#5f646c" stroke-width="1"/>'
@@ -903,6 +969,7 @@ with st.sidebar:
     st.title(f"📡 cm-FeedLab {feedlab.__version__}")
     st.subheader("Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm")
     st.caption("Bande L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY")
+    _ax.sidebar(_st, S, i18n.get_lang(), _ax.opener(S, _apply_project, _project_mod.load, False))
     _bands = list(BANDS) + ["Altra frequenza…"]
     band = st.selectbox("Banda", _bands, index=None, placeholder="Seleziona frequenza", key="band_sel",
                         on_change=_freqlock.changed)
@@ -951,6 +1018,8 @@ with st.sidebar:
     if S.get("proj_loaded"):                         # where the dimensions come from, always visible
         st.info(_T("📂 Quote dal progetto aperto ({name}, {f:g} GHz). Cambiando banda il feed viene riprogettato "
                    "per la nuova frequenza.", name=S["proj_loaded"]["name"], f=S["proj_loaded"]["f"]))
+        if S["proj_loaded"].get("by"):              # who made it (feedlab_core.author)
+            st.caption(_ax.author.text("project_by", i18n.get_lang(), who=S["proj_loaded"]["by"]))
     elif S.get("band_reset"):
         _br = S["band_reset"]
         st.warning(_T("Banda cambiata da {a:g} a {b:g} GHz: progetto scaricato, quote ricalcolate per {b:g} GHz.",
@@ -1051,6 +1120,7 @@ with st.sidebar:
                  on_change=_set_lang)       # chosen in the installer; here for the portable version
     if st.button("ℹ️ Credits", key="credits_btn", help="Autore, versione e tutte le fonti"):
         _credits_dialog()
+    _ax.author.sidebar(_st, i18n.get_lang())        # «👤 Nome e nominativo»: who is written in the drawings
     _updates.sidebar_check(_st, i18n.get_lang())   # cm-FeedLab and mm-FeedLab (FeedLab-core)
     _mdir = Path(feedlab.__file__).resolve().parent.parent / "docs" / "manual"
     _man = _mdir / i18n.MANUALS.get(i18n.get_lang(), i18n.MANUALS["en"])
@@ -1158,65 +1228,6 @@ def _autosave_project():
 
 _autosave_project()
 
-
-def _seed_dish_widgets(d: dict, f: float):
-    """Put the opened project's dish in the wizard fields of its band (the fields would rebuild the dish otherwise)."""
-    if not d or not d.get("D_mm"):
-        return
-    bt = f"{f:g}"
-    for k in [k for k in list(S.keys()) if str(k).startswith("dish_")]:     # nothing of the previous dish survives
-        del S[k]
-    D, fD = float(d["D_mm"]), float(d.get("fD") or 0.4)
-    if d.get("kind") == "offset":
-        S["dish_kind"] = "Offset"
-        S["dish_off_mode"] = "Diametro + f/D (come nei datasheet)"
-        S[f"dish_D_offcm_{bt}"] = round(D / 10.0, 1)
-        fmm = d.get("f_mm") or fD * D
-        S[f"dish_fD_off_{bt}"] = round(float(fmm) / D, 3)
-    else:
-        S["dish_kind"], S["dish_known"] = "Primo fuoco", "f/D"
-        S[f"dish_Dcm_{bt}"], S[f"dish_fD_{bt}"] = round(D / 10.0, 1), round(fD, 3)
-    S["dish_surface"] = d.get("surface") or "solid"
-    for name in ("mesh", "wire", "rms"):
-        v = d.get(f"{name}_mm")
-        if v is not None:
-            S[f"dish_{name}_{bt}"] = float(v)
-    mk, md = d.get("mesh_kind") or "square", d.get("mesh_dims") or {}
-    S["dish_mesh_kind"] = mk
-    keys = {"square": {"A": "mesh", "d": "wire"}, "hex": {"A": "mk_hex_A", "d": "mk_hex_d"},
-            "expanded": {"A": "mk_exp_A", "B": "mk_exp_B", "d": "mk_exp_d"},
-            "perforated": {"A": "mk_perf_A", "B": "mk_perf_B", "t": "mk_perf_t"}}.get(mk, {})
-    for letter, name in keys.items():
-        if md.get(letter) is not None:
-            S[f"dish_{name}_{bt}"] = float(md[letter])
-    if d.get("block_mm") is not None:
-        S[f"dish_blk_{bt}"] = float(d["block_mm"])
-
-
-def _apply_project(p: dict):
-    """Open a project file: restore dish, band, feed, dimensions, material, illumination and mounting."""
-    from feedlab import project as _project
-    from feedlab.waveguide import suggest_rect_wg as _sug
-    _project.apply(S, p)             # clean session first; also maps a feed type no longer in the list to its base type
-    i = p["inputs"]
-    f = float(i["f_ghz"])
-    lab = next((k for k, v in BANDS.items() if abs(v - f) < 1e-6), None)
-    S["band_sel"] = lab or "Altra frequenza…"
-    if lab is None:
-        S["f_other_mhz"] = round(f * 1000.0, 3)
-    S["overrides_f"] = f                 # the project's dimensions belong to its frequency (see the band change)
-    S["proj_loaded"] = {"name": i.get("feed_name") or i["feed_kind"], "f": f}
-    S.pop("band_reset", None)
-    S["material_sel"] = i.get("material") or DEFAULT_MATERIAL
-    if i.get("wr_wg"):
-        S[f"wr_wg_{'_'.join(_sug(f))}"] = i["wr_wg"]
-    if i.get("base_shape"):
-        S["base_shape"] = i["base_shape"]
-        S["base_shape_band"] = f
-    _seed_dish_widgets(i.get("dish") or {}, f)
-    from feedlab import app_measure as _am
-    _am.restore_widgets(S)
-    S["cands"] = None
 
 def _dish_from_points(D, _dd, _bt):
     """Prime-focus dish from depths measured at several radii (least-squares parabola, wizard.fit_parabola)."""

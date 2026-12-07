@@ -32,7 +32,9 @@ from feedlab.waveguide import X_BAND_LABEL  # noqa: E402
 _S = st.session_state
 _app = "feedlab_x" if _S.get("band_sel") == X_BAND_LABEL else "feedlab"
 if _S.get("_lscx_app") not in (None, _app):
-    _KEEP = {"band_sel", "lang", "update_info", "_feedlab_update_notice", "beta_seen", "beta_info", "_goto_wizard", "_goto_wizard_n"}
+    from feedlab.author_examples import KEEP_KEYS as _AX_KEEP
+    _KEEP = {"band_sel", "lang", "update_info", "_feedlab_update_notice", "beta_seen", "beta_info", "_goto_wizard",
+             "_goto_wizard_n", *_AX_KEEP}
     for _k in [k for k in list(_S.keys()) if k not in _KEEP and not str(k).startswith(("beta", "upd"))]:
         del _S[_k]
 _S["_lscx_app"] = _app

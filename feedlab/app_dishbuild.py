@@ -41,8 +41,14 @@ def _rd(js: str) -> db.RibDish:
     return db.RibDish(**d)
 
 
+def _by() -> str:
+    """«Progettato da» (feedlab_core.author): part of the cache key of the drawings, so a new name is drawn at once."""
+    from feedlab_core import author
+    return author.designed_by()
+
+
 @st.cache_data(show_spinner=False, max_entries=20)
-def _pdf(js: str) -> bytes:
+def _pdf(js: str, by: str = "") -> bytes:
     return db.drawing_pdf(_rd(js), title=i18n.tr(f"Parabola a rete Ø {_rd(js).D_mm / 10:.0f} cm, f/D "
                                                   f"{_rd(js).fD:.2f} — cm-FeedLab"))
 
@@ -64,12 +70,12 @@ def _details_png(js: str) -> bytes:
 
 
 @st.cache_data(show_spinner=False, max_entries=20)
-def _a4(js: str) -> bytes:
+def _a4(js: str, by: str = "") -> bytes:
     return db.template_pdf_a4(_rd(js))
 
 
 @st.cache_data(show_spinner=False, max_entries=20)
-def _zip(js: str) -> bytes:
+def _zip(js: str, by: str = "") -> bytes:
     return db.package_zip(_rd(js))
 
 
@@ -130,7 +136,7 @@ def _strip_png(js: str, wmax: float):
 
 
 @st.cache_data(show_spinner=False, max_entries=20)
-def _bom_pdf(js: str):
+def _bom_pdf(js: str, by: str = ""):
     return db.bom_pdf(_rd(js))
 
 
@@ -440,15 +446,15 @@ def render(S):
                          mime="text/csv", key="db_dl_csv")
     c[1].download_button("🧾 Distinta materiali (CSV)", db.bom_csv(d), file_name=f"{name}_distinta.csv",
                          mime="text/csv", key="db_dl_bomcsv")
-    c[2].download_button("🧾 Distinta materiali (PDF)", _bom_pdf(js), file_name=f"{name}_distinta.pdf",
+    c[2].download_button("🧾 Distinta materiali (PDF)", _bom_pdf(js, _by()), file_name=f"{name}_distinta.pdf",
                          mime="application/pdf", key="db_dl_bompdf")
     if st.button("📄 Prepara disegni PDF e pacchetto", key="db_pdf_go",
                  help="con la dima 1:1 su fogli A4 per le parabole fino a 150 cm"):
         with st.spinner("Preparo i PDF…"):
-            S["db_files"] = (js, _pdf(js), _a4(js) if d.D_mm <= db.A4_MAX_D else None, _zip(js))
+            S["db_files"] = (js + _by(), _pdf(js, _by()), _a4(js, _by()) if d.D_mm <= db.A4_MAX_D else None, _zip(js, _by()))
     files = S.get("db_files")
     c = st.columns(4)
-    if files and files[0] == js:
+    if files and files[0] == js + _by():
         c[0].download_button("📄 Disegni PDF", files[1], file_name=f"{name}_disegni.pdf", mime="application/pdf",
                              key="db_dl_pdf")
         if files[2] is not None:

@@ -233,6 +233,17 @@ A ogni avvio cm-FeedLab chiede a GitHub l'ultima release; se c'è una versione n
 | Simulazioni openEMS | *Documenti\cm-FeedLab\openEMS* |
 | openEMS installato dalla procedura guidata | `%LOCALAPPDATA%\Programs\openEMS` (proposta, modificabile) |
 | File generati in 📦 Output di progetto | cartella `output\<nome file>` dentro la cartella del programma (su Linux accanto all'AppImage); se non è scrivibile, *Documenti\cm-FeedLab\output* |
+| Nome e nominativo («Progettato da», §3.6) | `author.json` nella cartella delle impostazioni |
+
+### 3.6 Nome e nominativo al primo avvio
+
+Al primo avvio cm-FeedLab apre la finestra **👤 Nome e nominativo**: scrivi il tuo nome e il tuo nominativo di radioamatore. Compaiono nel cartiglio di ogni disegno PDF (riga **Progettato da**, oppure in basso a destra nelle tavole del setto e della parabola a rete) e in ogni DXF (una riga di testo «Progettato da: …» sotto il disegno), e vengono salvati nei file di progetto: chi riceve un tuo disegno o un progetto condiviso sa chi l'ha fatto. Aprendo un progetto fatto da altri, la barra laterale scrive «Progetto di …».
+
+Con **Più tardi** i disegni escono senza nome e la finestra si riapre all'avvio successivo. I dati restano sul computer e non vengono inviati da nessuna parte; si cambiano quando vuoi con il pulsante **👤 Nome e nominativo** della barra laterale (§4.4).
+
+### 3.7 Progetti di esempio
+
+Il pulsante **📘 Apri esempio**, in alto nella barra laterale, apre un feed di esempio per ogni banda (1296, 2320, 3400, 5760 e 10368 MHz), con la sua parabola, efficienza, guadagno e G/T. Gli esempi non sono nell'installer: cm-FeedLab li scarica in quel momento dalla cartella `esempi` del repository GitHub, così si aggiornano senza installare una versione nuova. Serve la connessione a Internet; senza, cm-FeedLab lo dice e dà l'indirizzo della cartella. Ogni esempio porta il nominativo del suo autore. L'esempio sostituisce il progetto aperto; quello a 10368 MHz passa da solo all'interfaccia dei 3 cm (§1.5).
 
 ## 4. Lo schermo e la barra laterale
 
@@ -267,6 +278,7 @@ La finestra ha la **barra laterale** a sinistra e le **schede** in alto, da usar
 | Campo | Cos'è | Note |
 |---|---|---|
 | **📡 cm-FeedLab {VERSION}** | nome e versione | citala quando segnali un problema |
+| **📘 Apri esempio** | un feed di esempio per ogni banda, scaricato dal repository GitHub | §3.7 |
 | **Banda** | frequenza di lavoro | **1296 MHz (23 cm)**, **2320 MHz (13 cm)**, **2304 MHz (13 cm, USA)**, **3400 MHz (9 cm)**, **5760 MHz (6 cm)**, **10368 MHz (3 cm**, mm-FeedLab 1.1.0, §1.5), oppure **Altra frequenza…**. Scelto il feed, la frequenza resta bloccata (§1.6) |
 | **Frequenza (MHz)** | compare con «Altra frequenza…» | **1200–9500 MHz**, per esempio 8400 MHz |
 | **λ** | lunghezza d'onda nello spazio libero, in cm | tutti i valori «in λ» si riferiscono a questa |
@@ -288,6 +300,7 @@ La finestra mostra per ogni materiale conducibilità, rugosità, densità e **pe
 | Pulsante | Cosa fa |
 |---|---|
 | **ℹ️ Credits** | autore, versione e fonti (come la scheda Credits) |
+| **👤 Nome e nominativo** | il tuo nome e nominativo, scritti alla voce «Progettato da» di disegni, DXF e file di progetto (§3.6); sotto, il valore attuale |
 | **🔄 Controlla aggiornamenti** | chiede a GitHub se c'è una versione nuova |
 | **📖 Manuale** | apre questo manuale in PDF |
 | **🐞 Segnala un problema** | apre la pagina GitHub delle segnalazioni con versione, feed e banda già compilati |
