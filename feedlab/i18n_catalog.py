@@ -313,7 +313,7 @@ ENTRIES = [
     ('in due metà (cucite)', 'in two halves (sewn)'),
     ('interi', 'whole'),
     ('Parabola in 3D', 'Dish in 3D'),
-    ('(trascina per ruotarla, rotella per lo zoom)', '(drag to rotate it, wheel to zoom)'),
+    ('(trascina per ruotarla, Ctrl + rotella per lo zoom)', '(drag to rotate it, Ctrl + wheel to zoom)'),
     ('Schema quotato', 'Dimensioned sketch'),
     ('Vista frontale: ', 'Front view: '),
     ('Sezione laterale (misure in cm)', 'Side section (dimensions in cm)'),

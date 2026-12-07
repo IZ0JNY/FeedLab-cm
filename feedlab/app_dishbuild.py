@@ -345,7 +345,7 @@ def render(S):
                "(Otoshi, come KB2SA). «Perdita della forma»: Ruze sull'errore della rete tra le costole"
                + (", con gli anelli pressori." if d.press_r else "."))
 
-    st.markdown("**Parabola in 3D** (trascina per ruotarla, rotella per lo zoom)")
+    st.markdown("**Parabola in 3D** (trascina per ruotarla, Ctrl + rotella per lo zoom)")
     st.plotly_chart(db.fig_3d(d), width="stretch", key="db_3d")
     st.markdown("**Schema quotato**")
     st.plotly_chart(db.fig_2d(d), width="stretch", key="db_2d")
