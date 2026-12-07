@@ -46,6 +46,23 @@ rete»; §17 tabella delle bande IEEE Std 521-2019. Didascalia del 3D della para
 
 ---
 
+## 3. 🖨️ Anello porta LNB: anello adattatore stampato in 3D
+
+**Cosa cambia.** Nuova scheda «🖨️ Anello porta LNB» (23–3 cm, feed a collo tondo): anello apribile che si chiude
+attorno al collo del feed per fissarlo nel porta LNB della parabola. Si impostano diametro esterno (40 mm di default,
+collare LNB standard) e altezza; il diametro interno è il collo del feed, calcolato lontano dal connettore. Due metà
+chiuse da 2 viti a brugola + dadi (M3/M2.5/M2 secondo la parete; viti nella plastica se la parete è sottile). STEP
+con le due metà chiuse, STL con le metà distese sul piatto (niente supporti). 3D dell'anello sul collo (chiuso e
+aperto, con viti e dadi) e spiegazione del materiale: PETG consigliato, ABS e PLA confrontati. Codice comune in
+FeedLab-core (`lnb_ring.py`, core PR 28); anche in mm-FeedLab solo a 10 e 24 GHz.
+
+**Perché.** Ivan (7/12/2026): «aggiungiamo un tab che permette di esportare in .stp ed .stl un anello adattatore…».
+
+**Come è provato.** Nel browser a 1296, 5760 e 10368 MHz: scheda, 3D chiuso/aperto, STEP (2 solidi) e STL (2 metà
+sul piatto) scaricati e aperti. Test `core/tests/test_lnb_ring.py`.
+
+---
+
 ## Da controllare prima della prossima release
 
 La prova della v0.6 e della v0.7 (AppImage scaricata, 23/13/9/6/3 cm, 120 file scaricati e aperti) ha lasciato fuori
