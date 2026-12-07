@@ -9,8 +9,8 @@ Ogni voce dice cosa cambia, perché e come è stata provata.
 | 1 | Scheda «🌀 Feed septum» tolta a 6 cm | ✅ in `main`, da pubblicare |
 | 2 | Avviso nella scheda septum a 6 cm (PR 23) | ✅ in `main`, sostituito dalla voce 1 |
 | 3 | Manuali IT/EN: tutorial 4, simulazione feed + parabola con openEMS o CST (§18.4) | ✅ in `main`, da pubblicare |
-| 4 | Nome e nominativo al primo avvio, «Progettato da» in PDF, DXF e progetti | 🔧 PR in corso |
-| 5 | «📘 Apri esempio»: un feed per banda dal repository pubblico (`esempi/`) | 🔧 PR in corso |
+| 4 | Nome e nominativo al primo avvio, «Progettato da» in PDF, DXF e progetti | ✅ in `main` (PR 26), da pubblicare |
+| 5 | «📘 Apri esempio»: un feed per banda dal repository pubblico (`esempi/`) | ✅ in `main` (PR 26), da pubblicare |
 
 ---
 
