@@ -7,7 +7,7 @@ Kildal, Milligan, Baars. See docs/KNOWLEDGE_BASE.md.
 """
 from . import waveguide, reflector, patterns, efficiency, horns, cassegrain, noise  # noqa: F401
 
-__version__ = "0.6"
+__version__ = "0.7"
 
 # name shown to the user, and the folder name of settings / documents (cm-FeedLab must live next to FeedLab on the
 # same PC: different folders, AppId and shortcuts)

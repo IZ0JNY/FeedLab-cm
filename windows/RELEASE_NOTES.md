@@ -1,14 +1,26 @@
-## cm-FeedLab 0.6 beta per Windows e Linux / for Windows and Linux
+## cm-FeedLab 0.7 beta per Windows e Linux / for Windows and Linux
 
 **Versione di prova per i beta tester / Test version for beta testers.** Segnalate i problemi con il pulsante «Segnala un problema» / Please report problems with the «Report a problem» button.
 
-**Installazione / Installation:** Windows: `cm-FeedLab-Setup-0.6.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-0.6-portable.zip` (cartella / folder `cm-FeedLab`, avvio / start `cm-FeedLab.bat`). Linux: `cm-FeedLab-0.6-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
+**Installazione / Installation:** Windows: `cm-FeedLab-Setup-0.7.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-0.7-portable.zip` (cartella / folder `cm-FeedLab`, avvio / start `cm-FeedLab.bat`). Linux: `cm-FeedLab-0.7-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
 
 ![cm-FeedLab: feed 23 e 13 cm](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_23_13cm.jpg)
 
 ![cm-FeedLab: feed 10 GHz](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_10GHz.jpg)
 
 ### 🇮🇹 Novità
+- **Anelli pressori per la parabola a rete** (🕸️ Costruisci la parabola): cerchi di tondino davanti alla rete, fissati a ogni costola, che spingono la rete sul profilo giusto e tolgono la parte piatta tra le costole. cm-FeedLab dice quanti metterne (di solito 2 o 3), dove (distanza lungo la costola da segnare), che tondino usare, e quanto scende l'errore della rete; anelli nel 3D, nello schema, nei disegni PDF (nuovo dettaglio E) e nella distinta.
+- **Fino a che frequenza va la tua rete**: con maglia e filo, la frequenza fino a cui la rete è buona (passa ≤ 1 %) e usabile (≤ 3 %), e per ogni banda attenuazione, potenza che passa, perdita di forma e maglia massima. In genere la rete va fino ai 6 cm; ai 3 cm no.
+- **Nome e nominativo**: al primo avvio cm-FeedLab li chiede e li scrive come «Progettato da» in ogni disegno PDF, nei DXF e nei file di progetto; si cambiano col pulsante 👤 della barra laterale.
+- **📘 Apri esempio**: un feed pronto per ogni banda (23, 13, 9, 6 e 3 cm), scaricato dal repository e aperto con un clic.
+- **Manuali IT/EN, tutorial 4 (§18.4)**: come si progetta il feed e si esporta la simulazione feed + parabola per openEMS o CST, passo passo, fino al G/T in funzione dell'elevazione.
+- **Diametro della parabola fino a 15 m**; se una misura è fuori dai limiti, cm-FeedLab mette il limite più vicino e lo spiega con un avviso, invece di scartare il valore in silenzio.
+- **Campi numerici senza Enter**: il valore scritto viene preso da solo un secondo dopo l'ultimo tasto.
+- **Rotella sui grafici 3D**: scorre la pagina anche dopo un cambio di banda; Ctrl + rotella (⌘ su Mac) per lo zoom.
+- **Feed septum solo a 23, 13 e 9 cm**: a 6 cm la scheda 🌀 Feed septum non compare più.
+- **Credits come mm-FeedLab**: tabella delle bande di lavoro secondo IEEE Std 521-2019 (L, S, C, X).
+
+Dalla 0.6 / From 0.6:
 - **📖 Glossario** in 📈 Simulazione & S11, lo stesso di mm-FeedLab (dB, λ, modi, S11, lobo, taper, spillover, centro di fase, G/T, openEMS…) con le figure, più i termini del **feed septum** (setto, RHCP/LHCP, isolamento, rapporto assiale, sonda, choke, sella) e della **parabola a rete** (costole, mozzo, anelli e puntoni, spicchi e sormonto, errore della rete, dima, freccia, fuoco della rete). È anche il capitolo 21 dei manuali.
 - **💙 Sostieni cm-FeedLab** nei Credits: il riquadro donazioni PayPal è quello comune a mm-FeedLab (FeedLab-core), con i livelli Alluminio 5 € … Oro 100 € e Platino offerta libera.
 - **Taglio della rete ottimizzato**: si sceglie tra varie opzioni (Opzione 1, 2…) con il disegno della striscia, i m² e lo scarto. Le larghezze dei rotoli sono quelle dei centri del fai-da-te (Italia, Europa, USA), più una larghezza libera. Con i mezzi spicchi testa-coda e a specchio lo scarto scende, per esempio, dal 64 % al 17 % su un rotolo da 1 m.
@@ -59,6 +71,18 @@ Dalla 0.3.1 / From 0.3.1:
 - **Misure vs simulazione**: S11, diagramma di radiazione, Sole e cielo freddo (flusso RSTN 1415, 2695 e 4995 MHz) e guida alla taratura di feed e choke.
 
 ### 🇬🇧 What's new
+- **Pressing rings for the mesh dish** (🕸️ Build the dish): rod hoops in front of the mesh, fixed to every rib, that push the mesh onto the right profile and remove the flat part between the ribs. cm-FeedLab tells you how many to fit (usually 2 or 3), where (the distance to mark along the rib), which rod to use, and how much the mesh error drops; the rings are in the 3D view, the sketch, the PDF drawings (new detail E) and the bill of materials.
+- **Up to what frequency your mesh works**: from mesh size and wire, the frequency up to which the mesh is good (≤ 1 % leaks through) and usable (≤ 3 %), and for each band the attenuation, the power that leaks, the shape loss and the largest mesh. As a rule mesh is fine up to 6 cm, not on 3 cm.
+- **Name and callsign**: at the first start cm-FeedLab asks for them and writes them as «Designed by» on every PDF drawing, in the DXF files and in the project files; change them with the 👤 button in the sidebar.
+- **📘 Open example**: a ready feed for each band (23, 13, 9, 6 and 3 cm), downloaded from the repository and opened with one click.
+- **IT/EN manuals, tutorial 4 (§18.4)**: how to design the feed and export the feed + dish simulation for openEMS or CST, step by step, up to G/T against elevation.
+- **Dish diameter up to 15 m**; when a measurement is out of range, cm-FeedLab puts the nearest limit and explains it with a warning, instead of silently discarding the value.
+- **Number fields without Enter**: the value you type is taken by itself one second after the last key.
+- **Mouse wheel on 3D charts**: it scrolls the page even after a band change; Ctrl + wheel (⌘ on a Mac) to zoom.
+- **Septum feeds only on 23, 13 and 9 cm**: on 6 cm the 🌀 Septum feed tab no longer appears.
+- **Credits like mm-FeedLab**: table of the working bands according to IEEE Std 521-2019 (L, S, C, X).
+
+From 0.6:
 - **📖 Glossary** in 📈 Simulation & S11, the same as mm-FeedLab's (dB, λ, modes, S11, pattern, taper, spillover, phase centre, G/T, openEMS…) with its figures, plus the terms of the **septum feed** (septum, RHCP/LHCP, isolation, axial ratio, probe, choke, saddle) and of the **mesh dish** (ribs, hub, rings and struts, gores and overlap, mesh error, template, deflection, mesh focus). It is also chapter 21 of the manuals.
 - **💙 Support cm-FeedLab** in the Credits: the PayPal donation box is the one shared with mm-FeedLab (FeedLab-core), with the levels Aluminium €5 … Gold €100 and Platinum any amount.
 - **Optimised mesh cutting**: choose among several options (Option 1, 2…) with a drawing of the strip, the m² and the waste. The roll widths are those of the DIY stores (Italy, Europe, USA), plus a width of your own. With half gores laid head to tail and mirrored the waste drops, for example, from 64 % to 17 % on a 1 m roll.
