@@ -64,6 +64,8 @@ class RibDish:
     hub_t_mm: float = 5.0         # hub plates thickness
     bar_mm: float = 6000.0        # commercial bar length
     mesh_fix: str = "piattina"    # how the mesh is held on the ribs: a key of MESH_FIX
+    press_r: tuple = ()           # radii of the pressing rings in front of the mesh (mm), see press_rings
+    press_rod_mm: float = 0.0     # Ø of the pressing rings' rod (0 = suggested, see press_rod)
     f_ghz: float = 1.296
 
     # ---------------------------------------------------------------- basic geometry
@@ -307,6 +309,18 @@ def shopping_list(d) -> dict:
         nb * 0.012)
     for item, qty, note, kg in fix_rows(d):
         add(item, qty, note, kg)
+    pt = press_table(d)
+    if pt:
+        rod = press_rod(d)
+        L = sum(t["cut"] for t in pt)
+        nb = sum(t["pieces"] for t in pt)
+        kg = math.pi / 4 * rod ** 2 * L * 1e-9 * MATERIALS["alluminio"][0]
+        add("Anelli pressori", f"{len(pt)} × tondo pieno Ø {rod:g} mm",
+            f"alluminio, {L / 1000:.1f} m ({nb} {'barra' if nb == 1 else 'barre'} da {d.bar_mm / 1000:g} m), "
+            f"anelli Ø {', '.join(f'{t['D'] / 10:.1f}' for t in pt)} cm", kg)
+        nf = sum(t["ribs"] for t in pt)
+        add("Fissaggi degli anelli pressori", f"{nf} cavallotti a U (o viti con rondella)",
+            f"uno per costola su ogni anello, inox, più {len(pt)} manicotti di giunzione", nf * 0.01)
     return {"rows": rows, "total_kg": tot, "bars": bars_tot, "metres": metres, "mesh_net_m2": A, "mesh_buy_m2": buy,
             "mesh_kg": A * mk * (1 + _overlap_pct(d) / 100)}
 
@@ -348,6 +362,11 @@ def mesh_error(d: RibDish, F_target: float | None = None, nr: int = 160, nphi: i
     phi = al[:, None] * t[None, :]
     rho = r[:, None] * np.cos(al)[:, None] / np.cos(phi)
     zm = np.broadcast_to((r ** 2 / (4 * Fr))[:, None], rho.shape)
+    if d.press_r:
+        # pressing rings: the mesh is pushed back onto the paraboloid along each ring, see press_factor
+        y = r[:, None] * np.cos(al)[:, None] * np.tan(phi)
+        a = (r * np.sin(al))[:, None]
+        zm = rho ** 2 / (4 * Fr) + (zm - rho ** 2 / (4 * Fr)) * press_factor(d, r[:, None], y, a)
     w = rho * np.broadcast_to(al[:, None], rho.shape)                   # area of each sample (ρ dρ dφ)
     w = w / w.sum()
 
@@ -377,6 +396,157 @@ def mesh_error(d: RibDish, F_target: float | None = None, nr: int = 160, nphi: i
     return {"rms_path_mm": rms0, "peak_path_mm": peak0, "loss_db": ruze(rms0),
             "F_mesh": F_mesh, "rms_path_fit_mm": rms1, "peak_path_fit_mm": peak1, "loss_fit_db": ruze(rms1),
             "dz_rim_mm": dz_rim, "gap_max_mm": max(gaps), "focus_shift_mm": F_mesh - F}
+
+
+# -------------------------------------------------------------------- pressing rings (Ivan 7/12/2026)
+# «si inseriscono degli anelli davanti, noi li chiamiamo anelli pressori... 2 o 3 anelli in funzione del diametro
+# della parabola, che vanno a pressare la rete e ricreare la rotondità»: hoops bent to the circle of the paraboloid at
+# radius r_k, in front of the mesh, held to every rib. Between the ribs the flat mesh lies in front of the paraboloid
+# by Δz = (a² − y²) / 4F (a = half gap, y from the middle of the gap): the ring pushes it back onto the paraboloid.
+def press_factor(d: RibDish, x, y, a, n_terms: int = 15):
+    """How much of the flat-mesh error Δz is left at radius x, y from the middle of the gap (half gap a), with the
+    mesh held at Δz = 0 along the pressing rings. Model: the mesh as a membrane with the same tension in every
+    direction, held on the ribs (y = ±a) and on the rings (x = r_k), loaded so that far from any ring it is flat from
+    rib to rib (the error of mesh_error). In a cell the solution of ∇²u = −2c, u = 0 on its sides, is
+    u = c·[(a² − y²) − Σ B_n·cos(k_n·y)·H_n(x)], n odd, k_n = nπ/2a, B_n = 32a²(−1)^((n−1)/2)/(nπ)³ (the Fourier
+    series of a² − y²), H_n = 1 on a ring and falling as e^(−k_n·distance): the ring helps for about one gap width
+    on each side. The rim and the hub are not held (the perimeter cord runs straight from rib to rib).
+    Returns u / Δz (0 on a ring, 1 far from the rings)."""
+    rr = np.array(sorted(float(q) for q in d.press_r), float)
+    x, y, a = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float), np.asarray(a, float))
+    lo = np.full(x.shape, -np.inf)
+    hi = np.full(x.shape, np.inf)
+    for q in rr:
+        lo = np.where((q <= x) & (q > lo), q, lo)
+        hi = np.where((q > x) & (q < hi), q, hi)
+    corr = np.zeros(x.shape)
+    for n in range(1, 2 * n_terms, 2):
+        k = n * np.pi / (2 * a)
+        B = 32 * a * a * (-1) ** ((n - 1) // 2) / (n * np.pi) ** 3
+        has_lo, has_hi = np.isfinite(lo), np.isfinite(hi)
+        dl = np.where(has_lo, x - lo, 0.0)
+        dh = np.where(has_hi, hi - x, 0.0)
+        L = np.where(has_lo & has_hi, hi - lo, dl + dh + 1.0)
+        both = np.where(has_lo & has_hi, (np.exp(-k * dl) - np.exp(-k * (2 * L - dl)) + np.exp(-k * dh)
+                                          - np.exp(-k * (2 * L - dh))) / np.maximum(1 - np.exp(-2 * k * L), 1e-300), 0)
+        H = np.where(has_lo & has_hi, both, np.where(has_lo, np.exp(-k * dl), np.where(has_hi, np.exp(-k * dh), 0.0)))
+        corr = corr + B * np.cos(k * y) * H
+    u0 = np.maximum(a * a - y * y, 1e-12)
+    return np.clip(1 - corr / u0, 0.0, 1.0)
+
+
+def press_rings(d: RibDish, n: int) -> tuple:
+    """Radii (mm) of n pressing rings that make the mesh error smallest (rms with the feed at the mesh's focus):
+    coordinate search from rings spread evenly over the area of the dish."""
+    if n <= 0:
+        return ()
+    base = replace(d, correct_ribs=False)
+    lo_r, hi_r = d.r_in + 0.15 * (d.R - d.r_in), d.R - 0.01 * d.R
+
+    def cost(rr):
+        return mesh_error(replace(base, press_r=tuple(sorted(rr))), nr=120, nphi=12)["rms_path_fit_mm"]
+
+    rr = [d.R * math.sqrt((k + 0.7) / (n + 0.4)) for k in range(n)]
+    rr = [min(hi_r, max(lo_r, q)) for q in rr]
+    step = 0.08 * d.R
+    best = cost(rr)
+    while step > 0.004 * d.R:
+        moved = False
+        for i in range(n):
+            for sgn in (1, -1):
+                tr = list(rr)
+                tr[i] = min(hi_r, max(lo_r, tr[i] + sgn * step))
+                c = cost(tr)
+                if c < best - 1e-9:
+                    rr, best, moved = tr, c, True
+        if not moved:
+            step *= 0.5
+    return tuple(round(q / 5) * 5 for q in sorted(rr))            # 5 mm: what one marks on a rib
+
+
+def suggest_press_n(d: RibDish) -> int:
+    """Pressing rings suggested: the fewest (at most 4) that halve the rms error of the flat mesh (feed at the mesh's
+    focus); 2 or 3 on most dishes, as Ivan uses («2 o 3 anelli in funzione del diametro della parabola»). None when
+    the mesh is already within 0.25 mm rms of path."""
+    base = replace(d, correct_ribs=False, press_r=())
+    e0 = mesh_error(base)["rms_path_fit_mm"]
+    if e0 < 0.25:
+        return 0
+    for n in range(1, 5):
+        if mesh_error(replace(base, press_r=press_rings(base, n)))["rms_path_fit_mm"] <= 0.55 * e0:
+            return n
+    return 4
+
+
+def press_rod(d: RibDish) -> float:
+    """Ø (mm) of the rod of the pressing rings: the user's, or a solid aluminium round bar that bends to a ring and
+    spans the gap between two ribs without giving way to the mesh tension: about 1/60 of the largest span, 6–12 mm."""
+    if d.press_rod_mm:
+        return d.press_rod_mm
+    if not d.press_r:
+        return 0.0
+    span = max(2 * q * math.sin(math.pi / d.ribs_at(q)) for q in d.press_r)
+    return float(min((6, 8, 10, 12), key=lambda v: (v < span / 60, abs(v - span / 60))))
+
+
+def press_table(d: RibDish) -> list[dict]:
+    """Pressing rings: radius, Ø, depth, distance along the rib from the hub end (to mark), cut length of the rod
+    (circumference + 10 cm for the joint sleeve), pieces of commercial bar, how many fixings (one on every rib)."""
+    out = []
+    rod = press_rod(d)
+    for q in sorted(d.press_r):
+        circ = 2 * math.pi * q
+        cut = circ + 100.0
+        out.append({"r": q, "D": 2 * q, "z": d.z(q), "below_rim": d.depth - d.z(q), "s": d.arc(q) - d.arc(d.r_in),
+                    "circ": circ, "cut": cut, "pieces": int(math.ceil(cut / d.bar_mm)), "ribs": d.ribs_at(q),
+                    "rod": rod})
+    return out
+
+
+# -------------------------------------------------------------------- up to which frequency the mesh works
+MESH_BANDS = ((1296.0, "23 cm"), (2320.0, "13 cm"), (3400.0, "9 cm"), (5760.0, "6 cm"), (10368.0, "3 cm"))
+MESH_T_GOOD, MESH_T_OK = 20.0, 15.0              # dB through the mesh: 1 % and 3 % of the power (KB2SA, Otoshi)
+
+
+def mesh_bands(d: RibDish) -> dict:
+    """Up to which frequency this dish works: the mesh (Otoshi's square-grid formula, as the rest of FeedLab: at least
+    20 dB of loss through it is good, 1 % of the power and ~3 K of ground noise; 15 dB, 3 %, still usable) and the
+    surface (rms path error of the flat gores, with the feed at the mesh's focus and the pressing rings: Ruze loss
+    within 0.5 dB). For each band of FeedLab: the loss through the mesh, the leakage, the Ruze loss and a verdict.
+    Ivan (7/12/2026): «in generale fino a 6 cm, i 3 cm no»."""
+    from .reflector import mesh_transmission_db
+    g, w = d.mesh_g_mm, d.mesh_d_mm
+    v = math.log(1.0 / (1.0 - math.exp(-math.pi * w / g)))
+    f_of_T = lambda T: C_MM_GHZ / (2 * g * v * 10 ** (T / 20)) * 1000          # MHz
+    e = mesh_error(d)
+    rms = e["rms_path_fit_mm"]
+    f_surf = C_MM_GHZ * 1000 * math.sqrt(0.5 / 685.8) / max(0.5 * rms, 1e-6)  # Ruze 0.5 dB, normal error = path/2
+    rows = []
+    for f, name in MESH_BANDS:
+        lam = C_MM_GHZ / (f / 1000)
+        T = mesh_transmission_db(g, w, lam)
+        ruze = -685.8 * (0.5 * rms / lam) ** 2
+        if f > 6000:
+            verdict = "no"
+        elif T >= MESH_T_GOOD and -ruze <= 0.5:
+            verdict = "sì"
+        elif T >= MESH_T_OK and -ruze <= 1.0:
+            verdict = "al limite"
+        else:
+            verdict = "no"
+        rows.append({"f": f, "band": name, "T_db": T, "leak_pct": 100 * 10 ** (-T / 10), "ruze_db": ruze,
+                     "verdict": verdict})
+    def g_for(f):                                     # largest opening that still gives 20 dB with this wire
+        lam = C_MM_GHZ / (f / 1000)
+        lo, hi = w * 1.05, 100.0
+        for _ in range(60):
+            m = 0.5 * (lo + hi)
+            lo, hi = (m, hi) if mesh_transmission_db(m, w, lam) >= MESH_T_GOOD else (lo, m)
+        return lo
+    for q in rows:
+        q["g_max_mm"] = g_for(q["f"]) if q["f"] < 6000 else None
+    return {"rows": rows, "f_good": f_of_T(MESH_T_GOOD), "f_ok": f_of_T(MESH_T_OK), "f_surface": f_surf,
+            "f_max": min(f_of_T(MESH_T_GOOD), f_surf, 6000.0)}
 
 
 def suggest_ribs(d: RibDish, max_loss_db: float = 0.1, step: int = 4) -> int:
@@ -901,6 +1071,10 @@ def bill_of_materials(d: RibDish) -> list[tuple[str, str, str]]:
     out.append(("Rete", f"{d.n_ribs} spicchi", f"{A / 1e6:.2f} m² di superficie (+ sormonti ~{_overlap_pct(d):.0f} %); "
                                                f"rotolo da {d.roll_w_mm / 10:g} cm: {cp['roll_len'] / 1000:.2f} m"))
     out.append(("Fissaggio della rete", "", fix_note(d) + " (le fascette col sole si rompono)"))
+    for i, t in enumerate(press_table(d), 1):
+        out.append((f"Anello pressore {i}", "1", f"Ø {t['D'] / 10:.1f} cm davanti alla rete, a {t['s'] / 10:.1f} cm "
+                                                  f"lungo la costola; tondo Ø {t['rod']:g} mm da tagliare a "
+                                                  f"{t['cut'] / 10:.1f} cm; fissaggi: {t['ribs']}"))
     return out
 
 
@@ -1120,6 +1294,10 @@ def fig_3d(d: RibDish, height: int = 680):
             a = 2 * math.pi * i / d.n_ribs
             add([0, s["r"] * math.cos(a)], [0, s["r"] * math.sin(a)], [-d.strut_back_mm, s["z"]], "#7f8c8d", 3,
                 "puntoni", k == 0 and i == 0)
+    for k, t in enumerate(press_table(d)):
+        aa = np.linspace(0, 2 * math.pi, 241)
+        add(t["r"] * np.cos(aa), t["r"] * np.sin(aa), np.full(241, t["z"] + 6.0), "#2980b9", 6, "anelli pressori",
+            k == 0)
     add([0, 0], [0, 0], [-d.strut_back_mm, 0], "#34495e", 8, "mozzo e palo", True)
     lg = feed_legs(d)
     for i in range(lg["n"]):
@@ -1171,6 +1349,11 @@ def fig_2d(d: RibDish, height: int = 560):
         ln(cm(g["r"] * np.cos(t)), cm(g["r"] * np.sin(t)), "#2c3e50", 1.5)
         fig.add_annotation(x=cm(g["r"] * 0.707), y=cm(g["r"] * 0.707), text=f"Ø {cm(2 * g['r']):.1f}", showarrow=False,
                            font=dict(size=11, color="#2c3e50"), xshift=22, row=1, col=1)
+    for k, p_ in enumerate(press_table(d)):
+        ln(cm(p_["r"] * np.cos(t)), cm(p_["r"] * np.sin(t)), "#2980b9", 2.5, "dash")
+        fig.add_annotation(x=-cm(p_["r"] * 0.866), y=-cm(p_["r"] * 0.5), text=f"pressore Ø {cm(p_['D']):.1f}",
+                           showarrow=False, font=dict(size=11, color="#2980b9"), bgcolor="rgba(255,255,255,0.85)",
+                           row=1, col=1)
     ln(cm(d.hub_mm / 2 * np.cos(t)), cm(d.hub_mm / 2 * np.sin(t)), "#7f8c8d", 3)
     lg = feed_legs(d)
     for i in range(lg["n"]):
@@ -1192,6 +1375,12 @@ def fig_2d(d: RibDish, height: int = 560):
         ln([sgn * cm(d.R), 0], [cm(d.depth), cm(d.F_mm)], "#16a085", 1.5, "dash", col=2)
         for st_ in strut_table(d):
             ln([0, sgn * cm(st_["r"])], [-cm(d.strut_back_mm), cm(st_["z"])], "#7f8c8d", 2, col=2)
+    pt = press_table(d)
+    if pt:
+        fig.add_trace(go.Scatter(x=[sg * cm(p_["r"]) for p_ in pt for sg in (-1, 1)],
+                                 y=[cm(p_["z"]) for p_ in pt for _ in (0, 1)], mode="markers",
+                                 marker=dict(size=9, color="#2980b9", line=dict(color="white", width=1)),
+                                 hoverinfo="skip", showlegend=False), row=1, col=2)
     ln([0], [cm(d.F_mm)], "#16a085", col=2)
     fig.add_trace(go.Scatter(x=[0], y=[cm(d.F_mm)], mode="markers", marker=dict(size=10, color="#16a085"),
                              hoverinfo="skip", showlegend=False), row=1, col=2)
@@ -1328,7 +1517,9 @@ def details_figure(d: RibDish, title: str = ""):
                  f"Forare le due piastre insieme.", fontsize=10)
 
     # B) ring under the rib
-    ax = fig.add_axes([0.03, 0.06, 0.3, 0.36])
+    pos = ([0.02, 0.06, 0.22, 0.36], [0.26, 0.06, 0.24, 0.36], [0.52, 0.06, 0.2, 0.36]) if d.press_r else \
+        ([0.03, 0.06, 0.3, 0.36], [0.36, 0.06, 0.3, 0.36], [0.69, 0.06, 0.28, 0.36])
+    ax = fig.add_axes(pos[0])
     ax.add_patch(Rectangle((-b / 2, 0), b, h, fc="#e6b0aa", ec="#922b21", lw=0.8))
     rd = max(h, 10.0)
     ax.add_patch(Rectangle((-2.5 * b, -rd - 4), 5 * b, rd, fc="#d6eaf8", ec="#1f618d", lw=0.8))
@@ -1345,7 +1536,7 @@ def details_figure(d: RibDish, title: str = ""):
     ax.set_title("B) Anello sotto le costole: squadretta 20×20×3 e due M6", fontsize=10)
 
     # C) mesh on the rib
-    ax = fig.add_axes([0.36, 0.06, 0.3, 0.36])
+    ax = fig.add_axes(pos[1])
     m = d.gore_overlap_mm
     ax.add_patch(Rectangle((-b / 2, 0), b, h, fc="#e6b0aa", ec="#922b21", lw=0.8))
     ax.plot([-m - b / 2 - 40, b / 2 + m * 0.2], [h + 0.8] * 2, color="#27ae60", lw=1.6)
@@ -1367,7 +1558,7 @@ def details_figure(d: RibDish, title: str = ""):
     ax.set_title("C) Rete sulla costola: i due spicchi si sovrappongono sopra la costola", fontsize=10)
 
     # D) strut ends
-    ax = fig.add_axes([0.69, 0.06, 0.28, 0.36])
+    ax = fig.add_axes(pos[2])
     ax.add_patch(Rectangle((0, 0), 120, h, fc="#e6b0aa", ec="#922b21", lw=0.8))
     ang = math.radians(35)
     x0, y0 = 60, 0
@@ -1378,6 +1569,37 @@ def details_figure(d: RibDish, title: str = ""):
     ax.text(x0 + 10, -8, "capo del puntone schiacciato,\nun M6 sotto la costola", fontsize=7.5, va="top")
     ax.set_aspect("equal"); ax.axis("off"); ax.set_xlim(-10, 150); ax.set_ylim(-75, h + 15)
     ax.set_title("D) Puntone sulla costola (e sul nodo dietro il mozzo)", fontsize=10)
+
+    # E) pressing ring between two ribs (Ivan 7/12/2026: «anelli pressori»)
+    pt = press_table(d)
+    if pt:
+        t = pt[-1]
+        ax = fig.add_axes([0.74, 0.06, 0.24, 0.36])
+        al = math.pi / t["ribs"]
+        a = t["r"] * math.sin(al)
+        sag = a * a / (4 * d.F_rib)                          # mesh in front of the paraboloid in the middle of the gap
+        # schematic, not to scale: the gap from −1 to 1, the sag 0.22
+        xx = np.linspace(-1, 1, 81)
+        yy = -0.22 * (1 - xx * xx)
+        for sg in (-1, 1):
+            ax.add_patch(Rectangle((sg * 1.0 - 0.05, -0.2), 0.1, 0.2, fc="#e6b0aa", ec="#922b21", lw=0.8))
+            ax.plot([sg - 0.08, sg - 0.08, sg + 0.08, sg + 0.08], [-0.16, 0.05, 0.05, -0.16], color="k", lw=1.0)
+        ax.plot([-1, 1], [0, 0], color="0.55", lw=1.2, ls="--")
+        ax.text(0, 0.03, "rete senza anello: dritta, davanti alla parabola", ha="center", va="bottom", fontsize=7.5,
+                color="0.4")
+        ax.plot(xx, yy, color="#27ae60", lw=1.8)
+        ax.plot(xx, yy + 0.03, color="#2980b9", lw=4, solid_capstyle="round")
+        ax.text(-0.3, -0.27, "anello pressore (davanti)", color="#2980b9", fontsize=8, ha="right")
+        ax.text(0.3, -0.27, "rete sul cerchio", color="#1e8449", fontsize=8, ha="left")
+        ax.annotate("", (0, 0), (0, -0.22), arrowprops=dict(arrowstyle="<->", lw=0.6))
+        ax.text(0.03, -0.09, f"{sag:.1f} mm", fontsize=8, va="center")
+        ax.text(1.12, 0.08, "cavallotto a U", fontsize=7, ha="right")
+        dimh(ax, -1, 1, -0.38, f"varco {2 * a:.0f} mm (corda tra le costole)")
+        ax.text(0, -0.45, f"anello Ø {t['D'] / 10:.1f} cm, tondo Ø {t['rod']:g} mm, davanti alla rete,\n"
+                          f"fissato a ogni costola: spinge la rete sul cerchio della parabola.\nSchema, non in scala.",
+                ha="center", va="top", fontsize=7.5)
+        ax.axis("off"); ax.set_xlim(-1.2, 1.2); ax.set_ylim(-0.7, 0.15)
+        ax.set_title("E) Anello pressore tra due costole (sezione)", fontsize=10)
     return fig
 
 
@@ -1508,6 +1730,10 @@ def drawing_pdf(d: RibDish, title: str | None = None) -> bytes:
         for g in ring_table(d):
             ax.add_patch(Circle((0, 0), g["r"], fill=False, ec="#2c3e50", lw=0.9))
             ax.text(g["r"] * 0.71, g["r"] * 0.71, f"r {g['r'] / 10:.1f}", fontsize=7, color="#2c3e50")
+        for p_ in press_table(d):
+            ax.add_patch(Circle((0, 0), p_["r"], fill=False, ec="#2980b9", lw=1.4, ls="--"))
+            ax.text(-p_["r"] * 0.71, p_["r"] * 0.71, f"pressore Ø {p_['D'] / 10:.1f}  ", fontsize=7, color="#2980b9",
+                    ha="right")
         ax.add_patch(Circle((0, 0), d.hub_mm / 2, fc="#bdc3c7", ec="k", lw=0.8))
         for st_ in strut_table(d):
             for i in range(d.n_ribs):
@@ -1534,6 +1760,8 @@ def drawing_pdf(d: RibDish, title: str | None = None) -> bytes:
                 ax.plot([0, sgn * st_["r"]], [-d.strut_back_mm, st_["z"]], color="#7f8c8d", lw=1.1)
         for st_ in strut_table(d):
             ax.text(st_["r"], st_["z"], f"  puntone {st_['L'] / 10:.1f} cm", fontsize=8, va="top")
+        for p_ in press_table(d):
+            ax.plot([-p_["r"], p_["r"]], [p_["z"]] * 2, "o", ms=5, color="#2980b9")
         ax.text(-d.R / 2, (d.depth + d.F_mm) / 2, f"gamba {lg['L'] / 10:.1f} cm  ", fontsize=8, ha="right")
         ax.text(0, -d.strut_back_mm, f"  nodo {d.strut_back_mm / 10:.1f} cm dietro il vertice", fontsize=8, va="top")
         yb = -d.strut_back_mm - 0.1 * d.R
@@ -1550,6 +1778,9 @@ def drawing_pdf(d: RibDish, title: str | None = None) -> bytes:
                  f"{g['ribs']} × {g['chord'] / 10:.1f}"] for g in ring_table(d)]
         rows += [[f"{t['r'] / 10:.1f}", f"{t['z'] / 10:.2f}", f"{t['s'] / 10:.1f}", f"puntone {t['L'] / 10:.1f}",
                   f"{t['ang_axis']:.1f}° dall'asse"] for t in strut_table(d)]
+        rows += [[f"{t['r'] / 10:.1f}", f"{t['z'] / 10:.2f}", f"{t['s'] / 10:.1f}",
+                  f"pressore Ø {t['D'] / 10:.1f}: {t['circ'] / 10:.1f}", f"tondo Ø {t['rod']:g}, {t['cut'] / 10:.1f}"]
+                 for t in press_table(d)]
         tb = ax.table(cellText=rows, colLabels=["r (cm)", "profondità (cm)", "lungo la costola (cm)",
                                                 "anello: circonferenza (cm)", "pezzi dritti (cm)"],
                       loc="upper left", bbox=[0, 0, 1, 1])
@@ -1590,7 +1821,9 @@ def drawing_pdf(d: RibDish, title: str | None = None) -> bytes:
                      fontsize=9)
         fig.text(0.58, 0.3, "Le costole si serrano tra le due piastre (forarle insieme).\nLe mezze costole partono "
                             "dall'anello: fissarle all'anello e al bordo.\nLa rete, ben tesa, si blocca sulle costole:\n"
-                            + fix_note(d) + ".\nIl calcolo dell'errore la considera dritta da costola a costola.",
+                            + fix_note(d) + ".\nIl calcolo dell'errore la considera dritta da costola a costola"
+                            + (f".\nVicino agli anelli pressori (tondo Ø {press_rod(d):g} mm, fissato a ogni costola)\n"
+                               f"la rete è spinta sul cerchio della parabola." if d.press_r else "."),
                  fontsize=9, va="top")
         _save(pdf, fig); plt.close(fig)
 

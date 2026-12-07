@@ -131,3 +131,47 @@ def test_mesh_fixing_options():
         assert rows and all(r[3] > 0 for r in rows)
         assert db.fix_note(replace(d, mesh_fix=k))
     assert "1,5 mm" in db.fix_rows(replace(d, mesh_fix="autoforanti"))[0][2]
+
+
+def test_pressing_rings():
+    """Ivan 7/12/2026: pressing rings in front of the mesh, 2 or 3 depending on the dish, at computed radii."""
+    d = db.RibDish(D_mm=3000.0, F_mm=1050.0, n_ribs=24, f_ghz=1.296)
+    e0 = db.mesh_error(d)
+    n = db.suggest_press_n(d)
+    assert 2 <= n <= 3
+    rr = db.press_rings(d, n)
+    assert len(rr) == n and all(d.r_in < r <= d.R for r in rr) and list(rr) == sorted(rr)
+    dp = replace(d, press_r=rr)
+    e1 = db.mesh_error(dp)
+    assert e1["rms_path_fit_mm"] <= 0.55 * e0["rms_path_fit_mm"]
+    # on a ring the mesh is on the paraboloid; far from the rings the flat-mesh error is untouched
+    a = 100.0
+    assert db.press_factor(dp, rr[0], 0.0, a) < 1e-6
+    assert db.press_factor(replace(d, press_r=(1400.0,)), 400.0, 0.0, a) > 0.999
+    # more rings, smaller error
+    errs = [db.mesh_error(replace(d, press_r=db.press_rings(d, k)))["rms_path_fit_mm"] for k in range(0, 4)]
+    assert errs == sorted(errs, reverse=True)
+    # tables, bill of materials, shopping list, drawings
+    t = db.press_table(dp)
+    assert len(t) == n and all(abs(q["D"] - 2 * q["r"]) < 1e-9 and q["cut"] > q["circ"] for q in t)
+    assert 6 <= db.press_rod(dp) <= 12
+    assert sum(1 for r in db.bill_of_materials(dp) if r[0].startswith("Anello pressore")) == n
+    assert any(r[0] == "Anelli pressori" for r in db.shopping_list(dp)["rows"])
+    assert not any(r[0] == "Anelli pressori" for r in db.shopping_list(d)["rows"])
+    assert db.drawing_pdf(dp)[:4] == b"%PDF"
+
+
+def test_mesh_frequency_limit():
+    """Ivan 7/12/2026: up to which frequency the mesh works; in general up to 6 cm, never 3 cm."""
+    d = db.RibDish(D_mm=3000.0, F_mm=1050.0, n_ribs=24, mesh_g_mm=6.0, mesh_d_mm=0.6)
+    mb = db.mesh_bands(d)
+    v = {q["band"]: q["verdict"] for q in mb["rows"]}
+    assert v["23 cm"] == "sì" and v["6 cm"] == "no" and v["3 cm"] == "no"
+    assert 1296 < mb["f_good"] < mb["f_ok"]
+    fine = db.mesh_bands(replace(d, mesh_g_mm=2.0, mesh_d_mm=0.5, press_r=db.press_rings(d, 3)))
+    vf = {q["band"]: q["verdict"] for q in fine["rows"]}
+    assert vf["6 cm"] == "sì" and vf["3 cm"] == "no"
+    # the largest opening for 20 dB really gives 20 dB
+    from feedlab.reflector import mesh_transmission_db
+    q = mb["rows"][3]
+    assert abs(mesh_transmission_db(q["g_max_mm"], 0.6, 299.792458 / 5.76) - 20.0) < 0.05
