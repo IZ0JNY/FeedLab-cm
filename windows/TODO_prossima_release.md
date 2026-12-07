@@ -13,6 +13,7 @@ Ogni voce dice cosa cambia, perché e come è stata provata.
 | 5 | «📘 Apri esempio»: un feed per banda dal repository pubblico (`esempi/`) | ✅ in `main` (PR 26), da pubblicare |
 | 6 | Misure della parabola: valori fuori limite spiegati, diametro fino a 15 m | ✅ in `main`, da pubblicare |
 | 7 | Credits come mm-FeedLab: tabella delle bande IEEE, titolo, pulsante donazioni tradotto | ✅ in `main`, da pubblicare |
+| 8 | Campi numerici presi senza Enter; limiti spiegati anche negli altri campi | ✅ in `main`, da pubblicare |
 
 ---
 
@@ -148,6 +149,26 @@ quella di mm-FeedLab 0.5:
 
 **Come è stato provato.** Scheda Credits aperta nel browser (Playwright) in inglese, prima e dopo, accanto a quella
 di mm-FeedLab 0.5; `test_i18n` passato. Anteprime in `/mnt/project-files/credits-anteprime/`.
+
+---
+
+## 8. Campi numerici presi senza Enter; limiti spiegati anche negli altri campi
+
+**Cosa cambia.** In tutti i campi numerici dell'app (tutte le bande, 3 cm compreso) il valore scritto viene preso da
+solo circa un secondo dopo l'ultimo tasto, senza premere Enter e senza uscire dal campo; la scritta «Press Enter to
+apply» non compare più. Nei campi numerici che non hanno già l'avviso della voce 6, un valore fuori dai limiti non
+viene più scartato in silenzio (campo rosso e valore vecchio): viene preso al limite più vicino e sotto il campo una
+riga rossa dice minimo, massimo e valore usato.
+
+**Perché.** Ivan (7/12/2026): «puoi fare che lo prende senza che devo mettere enter?».
+
+**Come è fatto.** Codice comune in FeedLab-core, `feedlab_core/numinput.py` (vale anche per mm-FeedLab, che usa il
+proxy del core): il proxy `i18n.wrap` passa ogni `number_input` a `numinput.call` (limiti controllati in Python,
+non da Streamlit) e a ogni `set_page_config` mette lo script che applica il valore dopo la pausa
+(`numinput.install`). In cm-FeedLab `feedlab/i18n.py` e `feedlab_x/i18n.py` chiamano le stesse funzioni.
+
+**Come è provata.** `core/tests/test_numinput.py` e tutti i test dell'app (1204 passati). Nel browser (server
+locale): diametro 450 scritto senza Enter → dopo un secondo la barra laterale dice D 450 cm.
 
 ---
 
