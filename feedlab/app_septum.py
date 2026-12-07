@@ -453,6 +453,10 @@ def render(S):
                               "avvolgere sul tubo (guida tonda)")
     c[2].download_button("📄 Disegno PDF", _pdf(js, _ax_by()), file_name=f"{name}_disegno.pdf", mime="application/pdf",
                          key="sep_pdf")
+    if feed.horn is not None:                 # N2UO: cone and aperture tube to roll
+        c[1].download_button("📐 Sviluppo tromba DXF", septum_cad.horn_dxf(feed), file_name=f"{name}_tromba_sviluppo.dxf",
+                             mime="application/dxf", key="sep_horn_dev",
+                             help="sviluppo del cono (settore di corona) e del tubo della bocca, a metà parete")
     if c[3].button("🧊 Prepara STEP, STL e tutto il pacchetto", key="sep_pack_go"):
         S["sep_pack_data"] = (js + _ax_by(), _package(js, _ax_by()))
     if S.get("sep_pack_data") and S["sep_pack_data"][0] == js + _ax_by():

@@ -60,6 +60,21 @@ test nuovo `test_wizard_offers_every_feed_whatever_the_fD`, `test_app_smoke`, `t
 
 ---
 
+## 4. Feed septum N2UO (guida tonda e tromba dual-mode, f/D 0,55)
+
+**Cosa cambia.** Quarto feed septum a 23, 13 e 9 cm: setto a 5 gradini in guida tonda Ø 0,8λ e tromba dual-mode
+Ø 1,32λ di Marc Franco N2UO (quote a 1296 MHz: guida Ø 184 × 569, tromba Ø 304,8, sonde a 61,7 dal fondo), scalato con
+λ, setto 1 mm. Scheda 🌀 Feed septum completa: 3D, setto DXF, sviluppo della guida e (nuovo) della tromba in DXF,
+disegno PDF, STEP/STL, script openEMS e macro CST con la tromba; nella procedura guidata e nella lista dei feed;
+Credits e manuali IT/EN.
+
+**Perché.** Ivan (7/12/2026): «metti anche questo feed» (PDF «N2UO opt.pdf» dal sito OK1DFC), per parabole a f/D 0,5–0,6.
+
+**Come è provato.** openEMS 30 celle/λ: S11 −17,4 dB, isolamento 32,8 dB, AR 0,6 dB, η 76 % a f/D 0,5 e 75 % a 0,55;
+100 celle/λ su fdtd.yml (riferimento nell'app). Test `test_n2uo_dimensions_of_the_pdf`, `test_septum`.
+
+---
+
 ## Da controllare prima della prossima release
 
 La prova della v0.6 e della v0.7 (AppImage scaricata, 23/13/9/6/3 cm, 120 file scaricati e aperti) ha lasciato fuori
