@@ -12,6 +12,7 @@ Ogni voce dice cosa cambia, perché e come è stata provata.
 | 4 | Nome e nominativo al primo avvio, «Progettato da» in PDF, DXF e progetti | ✅ in `main` (PR 26), da pubblicare |
 | 5 | «📘 Apri esempio»: un feed per banda dal repository pubblico (`esempi/`) | ✅ in `main` (PR 26), da pubblicare |
 | 6 | Misure della parabola: valori fuori limite spiegati, diametro fino a 15 m | ✅ in `main`, da pubblicare |
+| 7 | Credits come mm-FeedLab: tabella delle bande IEEE, titolo, pulsante donazioni tradotto | ✅ in `main`, da pubblicare |
 
 ---
 
@@ -124,6 +125,29 @@ rosso nella pagina).
 laterale «D 1500 cm», «Trova il feed migliore» funziona, nessun errore nelle altre schede);
 1 cm → 10 cm con avviso. Test `test_i18n`, `test_language_consistency`, `test_dish_build`, `test_app_smoke` passati.
 Anteprime in `/mnt/project-files/diametro-anteprime/`.
+
+---
+
+## 7. Credits come mm-FeedLab: tabella delle bande IEEE, titolo, pulsante donazioni tradotto
+
+**Cosa cambia.** La scheda **ℹ️ Credits** (e la finestra Credits della barra laterale) ha ora la stessa forma di
+quella di mm-FeedLab 0.5:
+- titolo «cm-FeedLab — Laboratorio di Progettazione di feed/illuminatori a microonde» (in inglese «Microwave
+  Feed/Illuminator Design Lab»), al posto di «feed per parabole a 23, 13, 9, 6 e 3 cm»;
+- nuova tabella **«Bande di lavoro (IEEE Std 521-2019)»** con Banda, Frequenza, Banda IEEE e Intervallo IEEE:
+  23 cm 1,296 GHz **L** (1–2 GHz), 13 cm 2,320 / 2,304 GHz **S** (2–4 GHz), 9 cm 3,400 GHz **S** (2–4 GHz),
+  6 cm 5,760 GHz **C** (4–8 GHz), 3 cm 10,368 GHz **X** (8–12 GHz), con la nota sotto come in mm-FeedLab;
+- in inglese il pulsante donazioni diceva «Donate with PayPal (Platino, any amount)»: ora «(Platinum, any amount)»
+  come in mm-FeedLab (cm-FeedLab ha la lingua in `feedlab.i18n`, il riquadro del core la leggeva da `feedlab_core.i18n`);
+- Luis CT1DMK: «feedback e prove di FeedLab (0.4.32)» come in mm-FeedLab (la 0.4.32 era del FeedLab originale).
+
+**Perché.** Ivan (7/12/2026) ha mandato i Credits di mm-FeedLab 0.5: «potremmo farlo anche con le bande di cm-FeedLab».
+
+**Come è fatto.** `feedlab/credits.py`: `IEEE_BANDS` e `ieee_bands_md()` come in mm-FeedLab; testi inglesi in
+`feedlab/i18n_catalog.py`; `feedlab/donate.py` passa la lingua al riquadro del core. Il core non cambia.
+
+**Come è stato provato.** Scheda Credits aperta nel browser (Playwright) in inglese, prima e dopo, accanto a quella
+di mm-FeedLab 0.5; `test_i18n` passato. Anteprime in `/mnt/project-files/credits-anteprime/`.
 
 ---
 
