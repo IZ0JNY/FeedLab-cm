@@ -17,11 +17,30 @@ LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 CONTRIBUTORS: list[tuple[str, str]] = [
     ("HB9DRI", "feedback dettagliato sulla 0.4.30: flusso Skobelev 10.368 GHz con openEMS, convergenza della mesh, "
                "stato delle simulazioni, versione di openEMS, stima dei tempi (0.4.32)"),
-    ("Luis CT1DMK", "feedback e prove di cm-FeedLab (0.4.32)"),
+    ("Luis CT1DMK", "feedback e prove di FeedLab (0.4.32)"),
     ("Barry VE4MA", "feedback sulla 0.4.34: sezione a quarto della tromba diagonale, nota OE2IGL sulle parabole "
                     "prime focus, flangia WR-22 rotonda nel modello 3D (0.4.35)"),
     ("Bill KB2SA", "modello feed + parabola insieme, G/T in funzione dell'elevazione, codice ANTC e tabelle (0.2.0)"),
 ]
+
+# bands of cm-FeedLab with their IEEE Std 521-2019 letter designation, as in the Credits of mm-FeedLab
+# (Ivan, 7/12/2026): (amateur band, frequency, IEEE letter, IEEE range of that letter)
+IEEE_BANDS: list[tuple[str, str, str, str]] = [
+    ("23 cm", "1.296 GHz", "L", "1–2 GHz"),
+    ("13 cm", "2.320 / 2.304 GHz", "S", "2–4 GHz"),
+    ("9 cm", "3.400 GHz", "S", "2–4 GHz"),
+    ("6 cm", "5.760 GHz", "C", "4–8 GHz"),
+    ("3 cm", "10.368 GHz", "X", "8–12 GHz"),
+]
+
+
+def ieee_bands_md(T=lambda s: s) -> str:
+    """Markdown table of the bands with the IEEE letter (Credits), same layout as mm-FeedLab."""
+    rows = [f"| {T('Banda')} | {T('Frequenza')} | {T('Banda IEEE')} | {T('Intervallo IEEE')} |", "|---|---|---|---|"]
+    for name, f, letter, rng in IEEE_BANDS:
+        rows.append(f"| {name} | {f} | **{letter}** | {rng} |")
+    return "\n".join(rows)
+
 
 TECH_SOURCES = [
     ("Paul W1GHZ", "*The W1GHZ Online Microwave Antenna Book*, FEEDPATT/PHASEPAT, Microwave Update 2006–2024",
@@ -189,8 +208,13 @@ def dish_sources() -> list[str]:
 def render(st, header: bool = True) -> None:
     if header:
         st.header("ℹ️ Credits")
-    st.markdown(f"**cm-FeedLab — feed per parabole a 23, 13, 9, 6 e 3 cm**  \n"
+    st.markdown(f"**cm-FeedLab — Laboratorio di Progettazione di feed/illuminatori a microonde**  \n"
                 f"Versione **{__version__}**")
+    from . import i18n as _i18n
+    st.subheader("Bande di lavoro (IEEE Std 521-2019)")
+    st.markdown(ieee_bands_md(_i18n.tr))
+    st.caption("Designazione delle bande secondo IEEE Std 521-2019 (Standard Letter Designations for Radar-Frequency "
+               "Bands). A 13 cm si usano 2320 MHz (gran parte d'Europa) e 2304 MHz (USA e alcuni paesi europei).")
     st.markdown(f"Software sviluppato da **{AUTHOR}**  \n"
                 f"✉️ [{EMAIL}](mailto:{EMAIL}) · GitHub: [{REPO.split('//')[1]}]({REPO})")
     from . import donate     # «Sostieni cm-FeedLab»: the one box of FeedLab-core, same as mm-FeedLab

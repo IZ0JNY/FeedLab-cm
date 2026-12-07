@@ -12,7 +12,9 @@ Ogni voce dice cosa cambia, perché e come è stata provata.
 | 4 | Nome e nominativo al primo avvio, «Progettato da» in PDF, DXF e progetti | ✅ in `main` (PR 26), da pubblicare |
 | 5 | «📘 Apri esempio»: un feed per banda dal repository pubblico (`esempi/`) | ✅ in `main` (PR 26), da pubblicare |
 | 6 | Misure della parabola: valori fuori limite spiegati, diametro fino a 15 m | ✅ in `main`, da pubblicare |
-| 7 | Rotella sui grafici 3D: scorre la pagina anche dopo aver cambiato banda (23–6 cm) | ✅ in `main`, da pubblicare |
+| 7 | Credits come mm-FeedLab: tabella delle bande IEEE, titolo, pulsante donazioni tradotto | ✅ in `main`, da pubblicare |
+| 8 | Campi numerici presi senza Enter; limiti spiegati anche negli altri campi | ✅ in `main`, da pubblicare |
+| 9 | Rotella sui grafici 3D: scorre la pagina anche dopo aver cambiato banda (23–6 cm) | ✅ in `main`, da pubblicare |
 
 ---
 
@@ -128,7 +130,50 @@ Anteprime in `/mnt/project-files/diametro-anteprime/`.
 
 ---
 
-## 7. Rotella sui grafici 3D: scorre la pagina (23–6 cm)
+## 7. Credits come mm-FeedLab: tabella delle bande IEEE, titolo, pulsante donazioni tradotto
+
+**Cosa cambia.** La scheda **ℹ️ Credits** (e la finestra Credits della barra laterale) ha ora la stessa forma di
+quella di mm-FeedLab 0.5:
+- titolo «cm-FeedLab — Laboratorio di Progettazione di feed/illuminatori a microonde» (in inglese «Microwave
+  Feed/Illuminator Design Lab»), al posto di «feed per parabole a 23, 13, 9, 6 e 3 cm»;
+- nuova tabella **«Bande di lavoro (IEEE Std 521-2019)»** con Banda, Frequenza, Banda IEEE e Intervallo IEEE:
+  23 cm 1,296 GHz **L** (1–2 GHz), 13 cm 2,320 / 2,304 GHz **S** (2–4 GHz), 9 cm 3,400 GHz **S** (2–4 GHz),
+  6 cm 5,760 GHz **C** (4–8 GHz), 3 cm 10,368 GHz **X** (8–12 GHz), con la nota sotto come in mm-FeedLab;
+- in inglese il pulsante donazioni diceva «Donate with PayPal (Platino, any amount)»: ora «(Platinum, any amount)»
+  come in mm-FeedLab (cm-FeedLab ha la lingua in `feedlab.i18n`, il riquadro del core la leggeva da `feedlab_core.i18n`);
+- Luis CT1DMK: «feedback e prove di FeedLab (0.4.32)» come in mm-FeedLab (la 0.4.32 era del FeedLab originale).
+
+**Perché.** Ivan (7/12/2026) ha mandato i Credits di mm-FeedLab 0.5: «potremmo farlo anche con le bande di cm-FeedLab».
+
+**Come è fatto.** `feedlab/credits.py`: `IEEE_BANDS` e `ieee_bands_md()` come in mm-FeedLab; testi inglesi in
+`feedlab/i18n_catalog.py`; `feedlab/donate.py` passa la lingua al riquadro del core. Il core non cambia.
+
+**Come è stato provato.** Scheda Credits aperta nel browser (Playwright) in inglese, prima e dopo, accanto a quella
+di mm-FeedLab 0.5; `test_i18n` passato. Anteprime in `/mnt/project-files/credits-anteprime/`.
+
+---
+
+## 8. Campi numerici presi senza Enter; limiti spiegati anche negli altri campi
+
+**Cosa cambia.** In tutti i campi numerici dell'app (tutte le bande, 3 cm compreso) il valore scritto viene preso da
+solo circa un secondo dopo l'ultimo tasto, senza premere Enter e senza uscire dal campo; la scritta «Press Enter to
+apply» non compare più. Nei campi numerici che non hanno già l'avviso della voce 6, un valore fuori dai limiti non
+viene più scartato in silenzio (campo rosso e valore vecchio): viene preso al limite più vicino e sotto il campo una
+riga rossa dice minimo, massimo e valore usato.
+
+**Perché.** Ivan (7/12/2026): «puoi fare che lo prende senza che devo mettere enter?».
+
+**Come è fatto.** Codice comune in FeedLab-core, `feedlab_core/numinput.py` (vale anche per mm-FeedLab, che usa il
+proxy del core): il proxy `i18n.wrap` passa ogni `number_input` a `numinput.call` (limiti controllati in Python,
+non da Streamlit) e a ogni `set_page_config` mette lo script che applica il valore dopo la pausa
+(`numinput.install`). In cm-FeedLab `feedlab/i18n.py` e `feedlab_x/i18n.py` chiamano le stesse funzioni.
+
+**Come è provata.** `core/tests/test_numinput.py` e tutti i test dell'app (1204 passati). Nel browser (server
+locale): diametro 450 scritto senza Enter → dopo un secondo la barra laterale dice D 450 cm.
+
+---
+
+## 9. Rotella sui grafici 3D: scorre la pagina (23–6 cm)
 
 **Cosa cambia.** Su tutti i grafici 3D dell'interfaccia 23–6 cm (Procedura guidata, Lobo 3D, Modello 3D, Feed
 septum, Costruisci la parabola, openEMS) la rotella scorre la pagina, **Ctrl + rotella** (⌘ + rotella su Mac) fa lo
