@@ -8,6 +8,7 @@ Ogni voce dice cosa cambia, perché e come è stata provata. Le voci della 0.7 s
 | # | Modifica | Stato |
 |---|---|---|
 | 1 | Cambio lingua da inglese a italiano: niente più «KeyError» nelle schede | ✅ in `main`, da pubblicare |
+| 2 | Manuali IT/EN: le novità della 0.7 descritte nei capitoli | ✅ in `main` (PR 37), da pubblicare |
 
 ---
 
@@ -28,6 +29,20 @@ salvata e non il testo vecchio del browser. Da portare anche in FeedLab-core per
 
 **Come è provata.** Nel browser (server locale avviato in inglese, Playwright): Italiano, 1296 MHz, «Trova il feed
 migliore», «Usa questo feed». Prima: KeyError; dopo: nessun errore. `test_i18n` e `test_language_consistency` passati.
+
+---
+
+## 2. Manuali IT/EN: le novità della 0.7 descritte nei capitoli
+
+**Cosa cambia.** Nei manuali della 0.7 le novità erano solo nella tabella delle versioni. Ora: §4 campi numerici
+presi senza Invio e valori fuori limite col loro avviso, rotella e Ctrl + rotella sui grafici 3D; §5.2 diametro da
+10 a 1500 cm; §16.3 anelli pressori (tendina, Ø tondino, tabella, disegni, distinta) e «Fino a che frequenza va questa
+rete»; §17 tabella delle bande IEEE Std 521-2019. Didascalia del 3D della parabola: «Ctrl + rotella per lo zoom».
+
+**Perché.** Ivan (7/12/2026): «i manuali sono già aggiornati?».
+
+**Come è provato.** PDF IT/EN rifatti, pagine nuove controllate (68 e 78 del manuale italiano); `test_i18n`,
+`test_language_consistency` passati.
 
 ---
 

@@ -272,6 +272,10 @@ The window has the **sidebar** on the left and the **tabs** at the top, to be us
 
 **At start no band is chosen**: until you choose frequency, dish and feed, the tabs tell what is missing and where to choose it. So no result comes from a value you did not decide. The **material**, instead, starts as aluminium 6082/6061 T6, the most used for these feeds.
 
+**Number fields.** The value you type is taken by itself about one second after the last key: there is no need to press Enter or leave the field. If you type a value out of range, cm-FeedLab puts the nearest limit in the field and writes a warning below it with the minimum, the maximum and the value used (for example «5000 cm is more than the allowed maximum (1500 cm): set to 1500 cm»). The **?** of every field always gives the allowed values.
+
+**3D charts.** In every 3D view the **mouse wheel** scrolls the page, **Ctrl + wheel** (⌘ + wheel on a Mac) zooms, **dragging** rotates and **🏠** in the chart toolbar goes back to the whole view.
+
 ### 4.2 The sidebar, field by field
 
 ![Sidebar with 1296 MHz band, dish, feed and material]({IMG}/s08_sidebar.jpg)
@@ -328,7 +332,7 @@ Here you describe the dish and what you want to achieve; cm-FeedLab proposes the
 
 | Field | What it is |
 |---|---|
-| **Diameter (cm)** | rim diameter of the dish |
+| **Diameter (cm)** | rim diameter of the dish, from 10 to 1500 cm (15 m) |
 | **I know** | what you know about the dish: **f/D**, **Focal length**, **Depth at the centre** or **Measured points** |
 | **f/D** | focal length / diameter ratio, from 0.2 to 2 |
 | **Focal length (cm)** | distance from vertex to focus: cm-FeedLab computes f/D = focal length / diameter |
@@ -1012,6 +1016,15 @@ cm-FeedLab puts strips, screws or wire in the right quantity in the bill of mate
 
 ![Mesh, mesh on the market, other width and fixing of the mesh (3 m dish, f/D 0.4)]({IMG}/s91_db_mesh_fix.jpg)
 
+**Pressing rings.** Mesh gores stretched straight from rib to rib leave a flat zone between the ribs: on 23 cm it stays within tolerance, but it matters on the higher bands. The **pressing rings** are hoops of solid aluminium rod bent to the circle of the dish, laid **in front of** the mesh and fixed to every rib with a U-bolt or a screw with washer: between the ribs they push the mesh onto the right profile.
+
+- **Pressing rings in front of the mesh**: «recommended» or 0 to 4. «Recommended» is the fewest rings that halve the mesh error, usually 2 or 3; the number chosen is written under the box.
+- **Ø of the rings' rod (mm)**: 0 = suggested, 6 to 12 mm depending on the gap between the ribs.
+
+cm-FeedLab places the rings where the rms error is smallest, with the feed at the focus of the mesh, and the results give the rms and peak error **before and after** the rings. The **Pressing rings** table gives for each ring the Ø, the radius, the **distance along the rib** to mark, the depth below the rim plane, the length of rod to cut and the number of fixings. The rings are blue in the 3D view and appear in the dimensioned sketch, in the PDF drawings (front view, section, table and detail **E) Pressing ring between two ribs**) and in the bill of materials, with rods, bars, U-bolts and sleeves.
+
+**Up to which frequency this mesh works.** From the chosen mesh and wire, cm-FeedLab tells up to which frequency the mesh is **good** (at most 1 % of the power leaks through) and **usable** (at most 3 %), with Otoshi's formula as used by KB2SA. The table gives for 23, 13, 9, 6 and 3 cm the attenuation through the mesh, the power that leaks, the shape loss (Ruze, with the rings if there are any), the **largest mesh** for that wire and the verdict ✅ / ⚠️ / ❌. As a rule a mesh dish on ribs works up to 6 cm; not on 3 cm, where a solid dish is needed.
+
 ### 16.4 Results, 3D and dimensioned sketch
 
 At the top: **depth at the centre**, **rim angle from the focus**, **length of one rib**, **mesh area**, **largest mesh span**. The coloured box gives the **error of the mesh** stretched straight between the ribs: rms and peak path error and loss with the feed at F. The mesh makes a paraboloid with a slightly shorter focal length: with the feed's phase centre there (a few cm closer to the dish) the loss drops further. Green up to 0.1 dB, yellow up to 0.5 dB, red beyond.
@@ -1106,6 +1119,16 @@ For the chosen option: **gores to cut**, **gores per strip**, **mesh to buy** (m
 The tab shows version, author and contacts, the **💙 Support cm-FeedLab** box (Aluminium 5 €, Brass 10 €, Copper 20 €, Silver 50 €, Gold 100 €, Platinum free amount, with **Donate with PayPal**), the **licence** GNU GPL v3, the **contributors and beta testers** (among them **Bill KB2SA** for the feed + dish model, G/T against elevation, the ANTC code and the tables) and the **technical sources** for 23–6 cm: W1GHZ, VE4MA, WD5AGO, KB2SA, OK1DFC, OM6AA, KA1GT, Otoshi, Ruze, Kildal, Balanis, ANTC (Macaš, Galuščák), and for the home-made mesh dish K2RIW, OK1DFC, IK3GHY, IK1HGI and W1GHZ.
 
 ![Credits: author, donations, licence]({IMG}/s43_credits.jpg)
+
+The title is «cm-FeedLab — Microwave Feed/Illuminator Design Lab». The table **Operating bands (IEEE Std 521-2019)** links each amateur band to its IEEE letter:
+
+| Band | Frequency | IEEE band | IEEE range |
+|---|---|---|---|
+| 23 cm | 1.296 GHz | L | 1–2 GHz |
+| 13 cm | 2.320 / 2.304 GHz | S | 2–4 GHz |
+| 9 cm | 3.400 GHz | S | 2–4 GHz |
+| 6 cm | 5.760 GHz | C | 4–8 GHz |
+| 3 cm | 10.368 GHz | X | 8–12 GHz |
 
 ![Technical sources]({IMG}/s44_credits_sources.jpg)
 

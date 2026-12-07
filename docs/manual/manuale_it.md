@@ -272,6 +272,10 @@ La finestra ha la **barra laterale** a sinistra e le **schede** in alto, da usar
 
 **All'avvio non c'è nessuna banda scelta**: finché non scegli frequenza, parabola e feed, le schede dicono cosa manca e dove sceglierlo. Così nessun risultato nasce da un valore che non hai deciso tu. Il **materiale** parte invece da alluminio 6082/6061 T6, il più usato per questi feed.
 
+**Campi numerici.** Il valore che scrivi viene preso da solo circa un secondo dopo l'ultimo tasto: non serve premere Invio né uscire dal campo. Se scrivi un valore fuori dai limiti, cm-FeedLab mette nel campo il limite più vicino e sotto scrive un avviso con il minimo, il massimo e il valore usato (per esempio «5000 cm è più del massimo ammesso (1500 cm): ho messo 1500 cm»). Il **?** di ogni campo dice sempre i valori ammessi.
+
+**Grafici 3D.** In tutte le viste 3D la **rotella** scorre la pagina, **Ctrl + rotella** (⌘ + rotella su Mac) fa lo zoom, **trascinando** si ruota e **🏠** nella barra del grafico torna alla vista intera.
+
 ### 4.2 La barra laterale, campo per campo
 
 ![Barra laterale con banda 1296 MHz, parabola, feed e materiale]({IMG}/s08_sidebar.jpg)
@@ -328,7 +332,7 @@ Qui descrivi la parabola e cosa vuoi ottenere; cm-FeedLab ti propone i feed adat
 
 | Campo | Cos'è |
 |---|---|
-| **Diametro (cm)** | diametro del bordo della parabola |
+| **Diametro (cm)** | diametro del bordo della parabola, da 10 a 1500 cm (15 m) |
 | **Conosco** | cosa sai della parabola: **f/D**, **Focale**, **Profondità al centro** oppure **Punti misurati** |
 | **f/D** | rapporto focale/diametro, da 0,2 a 2 |
 | **Focale (cm)** | distanza dal vertice al fuoco: cm-FeedLab calcola f/D = focale / diametro |
@@ -1014,6 +1018,15 @@ cm-FeedLab mette nella distinta piattine, viti o filo nella quantità giusta, e 
 
 ![Rete, rete in commercio, altra larghezza e fissaggio della rete (parabola da 3 m, f/D 0,4)]({IMG}/s91_db_mesh_fix.jpg)
 
+**Anelli pressori.** Gli spicchi di rete tesi dritti da costola a costola lasciano una zona piatta tra le costole: a 23 cm sta nelle tolleranze, ma pesa sulle bande più alte. Gli **anelli pressori** sono cerchi di tondo pieno di alluminio piegati al cerchio della parabola, posati **davanti** alla rete e fissati a ogni costola con un cavallotto a U o una vite con rondella: tra le costole spingono la rete sul profilo giusto.
+
+- **Anelli pressori davanti alla rete**: «consigliati» oppure da 0 a 4. «Consigliati» sono i meno anelli che dimezzano l'errore della rete, di solito 2 o 3; il numero scelto è scritto sotto la tendina.
+- **Ø tondino degli anelli (mm)**: 0 = proposto, da 6 a 12 mm secondo il varco tra le costole.
+
+cm-FeedLab mette gli anelli dove l'errore rms è più piccolo, col feed nel fuoco della rete, e nei risultati scrive l'errore rms e il picco **prima e dopo** gli anelli. La tabella **Anelli pressori** dà per ogni anello il Ø, il raggio, la **distanza lungo la costola** da segnare, la quota sotto il piano del bordo, la lunghezza del tondino da tagliare e il numero di fissaggi. Gli anelli sono blu nel 3D, compaiono nello schema quotato, nei disegni PDF (vista frontale, sezione, tabella e dettaglio **E) Anello pressore tra due costole**) e nella distinta, con tondini, barre, cavallotti e manicotti.
+
+**Fino a che frequenza va questa rete.** Con la maglia e il filo scelti cm-FeedLab dice fino a che frequenza la rete è **buona** (passa al più l'1 % della potenza) e **usabile** (al più il 3 %), con la formula di Otoshi come KB2SA. La tabella dà per 23, 13, 9, 6 e 3 cm l'attenuazione attraverso la rete, la potenza che passa, la perdita della forma (Ruze, con gli anelli se ci sono), la **maglia massima** per quel filo e il giudizio ✅ / ⚠️ / ❌. In generale una parabola a rete su costole va fino ai 6 cm; ai 3 cm no, serve una parabola piena.
+
 ### 16.4 Risultati, 3D e schema quotato
 
 In alto: **profondità al centro**, **angolo di bordo dal fuoco**, **sviluppo di una costola**, **superficie della rete**, **varco massimo della rete**. Il riquadro colorato dà l'**errore della rete** tesa dritta tra le costole: errore di percorso rms e di picco e perdita col feed a F. La rete fa una parabola di focale un po' più corta: col centro di fase del feed lì (pochi cm più vicino alla parabola) la perdita scende ancora. Verde fino a 0,1 dB, giallo fino a 0,5 dB, rosso oltre.
@@ -1108,6 +1121,16 @@ Per l'opzione scelta: **spicchi da tagliare**, **spicchi per striscia**, **rete 
 La scheda riporta versione, autore e contatti, il riquadro **💙 Sostieni cm-FeedLab** (livelli Alluminio 5 €, Ottone 10 €, Rame 20 €, Argento 50 €, Oro 100 €, Platino offerta libera, con **Dona con PayPal**), la **licenza** GNU GPL v3, i **contributori e beta tester** (tra cui **Bill KB2SA** per il modello feed + parabola, il G/T in funzione dell'elevazione, il codice ANTC e le tabelle) e le **fonti tecniche** per 23–6 cm: W1GHZ, VE4MA, WD5AGO, KB2SA, OK1DFC, OM6AA, KA1GT, Otoshi, Ruze, Kildal, Balanis, ANTC (Macaš, Galuščák), e per la parabola a rete autocostruita K2RIW, OK1DFC, IK3GHY, IK1HGI e W1GHZ.
 
 ![Credits: autore, donazioni, licenza]({IMG}/s43_credits.jpg)
+
+Il titolo è «cm-FeedLab — Laboratorio di Progettazione di feed/illuminatori a microonde». La tabella **Bande di lavoro (IEEE Std 521-2019)** collega ogni banda radioamatoriale alla lettera IEEE:
+
+| Banda | Frequenza | Banda IEEE | Intervallo IEEE |
+|---|---|---|---|
+| 23 cm | 1,296 GHz | L | 1–2 GHz |
+| 13 cm | 2,320 / 2,304 GHz | S | 2–4 GHz |
+| 9 cm | 3,400 GHz | S | 2–4 GHz |
+| 6 cm | 5,760 GHz | C | 4–8 GHz |
+| 3 cm | 10,368 GHz | X | 8–12 GHz |
 
 ![Fonti tecniche]({IMG}/s44_credits_sources.jpg)
 
