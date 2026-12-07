@@ -215,7 +215,7 @@ def render(S):
 
     st.subheader("Mozzo, anelli e telaio posteriore")
     c = st.columns(4)
-    hub = c[0].number_input("Ø piastre del mozzo (cm)", 10.0, 150.0, max(20.0, round(D / 10 / 12, 0)), 1.0, key=f"db_hub_{D:.0f}")
+    hub = c[0].number_input("Ø piastre del mozzo (cm)", 10.0, 150.0, min(150.0, max(20.0, round(D / 10 / 12, 0))), 1.0, key=f"db_hub_{D:.0f}")
     clamp = c[0].number_input("Costola dentro il mozzo (mm)", 30.0, 500.0, 120.0, 10.0, key="db_clamp")
     mast = c[1].number_input("Foro per il palo (mm)", 0.0, 300.0, 60.0, 1.0, key="db_mast")
     bolt = c[1].number_input("Fori dei bulloni (mm)", 3.0, 20.0, 6.5, 0.5, key="db_bolt")
@@ -224,7 +224,7 @@ def render(S):
     legs = c[2].radio("Gambe del feed", [3, 4], index=1, key="db_legs", horizontal=True)
     rows = c[3].selectbox("Puntoni posteriori", list(_STRUTS), key="db_struts")
     fr = _STRUTS[rows]
-    node = c[3].number_input("Nodo dei puntoni dietro il vertice (cm)", 0.0, 500.0, round(0.25 * D / 10 / 2 * 1.0, 0),
+    node = c[3].number_input("Nodo dei puntoni dietro il vertice (cm)", 0.0, 500.0, min(500.0, round(0.25 * D / 10 / 2 * 1.0, 0)),
                              5.0, key=f"db_node_{D:.0f}")
     over = c[1].number_input("Sormonto della rete per lato (cm)", 0.0, 20.0, 3.0, 0.5, key="db_over")
     st.subheader("Rete")
