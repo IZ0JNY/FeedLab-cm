@@ -1174,7 +1174,7 @@ with st.sidebar:
 tabs = st.tabs(["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🌐 Lobo 3D",
                 "🧊 Modello 3D", "Ingresso coassiale", "📄 Disegno & STEP",
                 "🖥️ Full-wave openEMS", "📦 Output di progetto", "🧪 Misure vs simulazione", "🌀 Feed septum",
-                "🕸️ Costruisci la parabola", "ℹ️ Credits"], key="main_tabs")
+                "🕸️ Costruisci la parabola", "🖨️ Anello porta LNB", "ℹ️ Credits"], key="main_tabs")
 _freqlock.wizard_js()
 # «🌀 Feed septum» exists only at 23, 13 and 9 cm (Ivan 6/12/2026, «TOGLILA»): at 6 cm its tab button is hidden.
 # The tab stays in the list (index SEPTUM_TAB unchanged for goto_tab) and its panel draws nothing.
@@ -3478,6 +3478,26 @@ with tabs[11]:
 with tabs[12]:
     from feedlab import app_dishbuild
     app_dishbuild.render(S)
+
+# ---------------------------------------------------------------- adapter ring for the LNB holder (Ivan 7/12/2026)
+with tabs[13], contextlib.suppress(_Skip):
+    from feedlab_core import lnb_ring as _lnbr
+    if S.get("sep_choice"):                  # the septum feeds have a square guide: no round neck
+        st.header(_lnbr.text("header"))
+        st.info(_lnbr.text("not_round"))
+        raise _Skip
+    _need("t13")
+    _geo_r = current_geometry()
+    _extra_r = []
+    if getattr(_geo_r, "coax", None) is not None and getattr(_geo_r, "coax_holes", None):
+        with contextlib.suppress(Exception):      # the connectors on the feed, as in «Modello 3D»
+            from feedlab import coax3d as _c3r
+            _extra_r = list(_c3r.parts(_geo_r.coax, _geo_r.coax_holes, nuts=_geo_r.coax.fix == "nut",
+                                       tr=i18n.tr, tube=False))
+    _lnbr.render(st, _geo_r, lambda: cad.profile_mesh(_geo_r, n_phi=96), WORK / "lnb_ring",
+                 file_base=f"anello_LNB_{_geo_r.kind}_{S.f_ghz:g}GHz".replace(".", "p"), key="lnbr",
+                 feed_color=materials.color(S.get("material", "")), extra=_extra_r,
+                 file_name=lambda st_, d: _filenames.pick(st_, d, "lnbring"))
 
 with tabs[-1]:
     from feedlab import credits as _credits

@@ -1117,7 +1117,8 @@ with st.sidebar:
 
 tabs = st.tabs(["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🌐 Lobo 3D",
                 "🧊 Modello 3D", "🔩 Montaggio", "🔲 Piastrina WR", "📄 Disegno & STEP",
-                "🖥️ Full-wave openEMS", "📦 Output di progetto", "🧪 Misure vs simulazione", "ℹ️ Credits"])
+                "🖥️ Full-wave openEMS", "📦 Output di progetto", "🧪 Misure vs simulazione", "🖨️ Anello porta LNB",
+                "ℹ️ Credits"])
 _freqlock.wizard_js()
 
 
@@ -3394,6 +3395,16 @@ def _measure_tab(geo, dish, f0):
 with tabs[11], contextlib.suppress(_Skip):
     _need()
     _measure_tab(current_geometry(), S.dish or wizard.dish_from_prime(600, 0.6), S.f_ghz)
+
+# ---------------------------------------------------------------- adapter ring for the LNB holder (Ivan 7/12/2026)
+with tabs[12], contextlib.suppress(_Skip):
+    from feedlab_core import lnb_ring as _lnbr
+    _need()
+    _geo_r = current_geometry()
+    _lnbr.render(st, _geo_r, lambda: cad.profile_mesh(_geo_r, n_phi=96), WORK / "lnb_ring",
+                 file_base=f"anello_LNB_{_geo_r.kind}_{S.f_ghz:g}GHz".replace(".", "p"), key="lnbr",
+                 feed_color=materials.color(S.get("material", "")),
+                 file_name=lambda st_, d: _filenames.pick(st_, d, "lnbring"))
 
 with tabs[-1]:
     from feedlab_x import credits as _credits
