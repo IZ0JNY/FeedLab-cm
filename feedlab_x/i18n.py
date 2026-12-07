@@ -63,6 +63,20 @@ def set_lang(lang: str) -> str:
     return _lang
 
 
+
+def pin_choice_state(ss) -> None:
+    """Call when the language changes. A choice widget (selectbox, radio…) keeps its value in the browser as the label
+    shown, and Streamlit (>= 1.50) maps it back to the option with the labels of the new language: the old label
+    matches nothing and comes back as the value itself (KeyError where the code looks it up). Writing every text
+    value into the session again makes Streamlit use the option kept in the session instead of the old label."""
+    for k in list(ss.keys()):
+        try:
+            v = ss[k]
+            if isinstance(v, str):
+                ss[k] = v
+        except Exception:                           # buttons, uploads… cannot be written
+            pass
+
 def get_lang() -> str:
     return _lang
 

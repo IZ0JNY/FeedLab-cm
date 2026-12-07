@@ -811,6 +811,7 @@ PARAM_NAMES = {
 # ---------------------------------------------------------------- sidebar
 def _set_lang():
     i18n.set_lang(S.lang)
+    i18n.pin_choice_state(S)                 # choices keep their option, not the label of the old language
     try:
         openems_local.save_settings(language=S.lang)
     except Exception:
