@@ -6,6 +6,8 @@ contain numbers). Longer phrases win over shorter ones, so a sentence and its wo
 """
 
 ENTRIES = [
+    # tab «Anello porta LNB» (3D-printed adapter ring, texts in feedlab_core.lnb_ring, Ivan 7/12/2026)
+    ('🖨️ Anello porta LNB', '🖨️ LNB holder ring'),
     # cm-FeedLab (3 cm interface)
     ('cm-FeedLab — feed per parabole a 23, 13, 9, 6 e 3 cm', 'cm-FeedLab — dish feeds for 23, 13, 9, 6 and 3 cm'),
     ('Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm', 'Dish feed design for 23, 13, 9, 6 and 3 cm'),
