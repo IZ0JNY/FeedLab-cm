@@ -140,7 +140,7 @@ def _connector_inputs(S, kind: str, con: str) -> dict:
                                             "nut": i18n.tr("passanti con dado")}[m],
                      help="con pareti sottili (sotto 2,5 mm con M3) meglio fori passanti e dado all'interno")
     seat = "shim"
-    if kind == "om6aa":
+    if kind in ("om6aa", "n2uo"):                # round guide: the flat flange sits on a round tube
         seat = c[2].radio("Appoggio della flangia sul tubo", list(_p.SEATS), key="sep_seat", horizontal=True,
                           format_func=lambda m: {"shim": i18n.tr("diretto"), "saddle": i18n.tr("adattatore a sella"),
                                                  "flat": i18n.tr("zona spianata")}[m],
