@@ -14,7 +14,8 @@ Ogni voce dice cosa cambia, perché e come è stata provata.
 | 6 | Misure della parabola: valori fuori limite spiegati, diametro fino a 15 m | ✅ in `main`, da pubblicare |
 | 7 | Credits come mm-FeedLab: tabella delle bande IEEE, titolo, pulsante donazioni tradotto | ✅ in `main`, da pubblicare |
 | 8 | Campi numerici presi senza Enter; limiti spiegati anche negli altri campi | ✅ in `main`, da pubblicare |
-| 9 | Parabola a rete: anelli pressori davanti alla rete e fino a che frequenza va la rete | ✅ in `main`, da pubblicare |
+| 9 | Rotella sui grafici 3D: scorre la pagina anche dopo aver cambiato banda (23–6 cm) | ✅ in `main`, da pubblicare |
+| 10 | Parabola a rete: anelli pressori davanti alla rete e fino a che frequenza va la rete | ✅ in `main`, da pubblicare |
 
 ---
 
@@ -173,7 +174,29 @@ locale): diametro 450 scritto senza Enter → dopo un secondo la barra laterale 
 
 ---
 
-## 9. Parabola a rete: anelli pressori e fino a che frequenza va la rete
+## 9. Rotella sui grafici 3D: scorre la pagina (23–6 cm)
+
+**Cosa cambia.** Su tutti i grafici 3D dell'interfaccia 23–6 cm (Procedura guidata, Lobo 3D, Modello 3D, Feed
+septum, Costruisci la parabola, openEMS) la rotella scorre la pagina, **Ctrl + rotella** (⌘ + rotella su Mac) fa lo
+zoom, trascinando si ruota. Così era già scritto nelle didascalie, ma funzionava solo fino al primo cambio nella
+barra laterale.
+
+**Perché.** Ivan (7/12/2026), scheda «🕸️ Costruisci la parabola»: scorrendo la pagina la rotella finiva sul 3D della
+parabola e lo ingrandiva invece di scorrere. Causa: lo script che intercetta la rotella viveva nell'iframe di un
+componente Streamlit; scelta la banda, Streamlit ricrea quell'iframe, lo script muore e il segnale «già installato»
+resta sulla pagina, così non si reinstalla più. A 3 cm (`feedlab_x/app.py`, codice di FeedLab) era già corretto
+dal 4/12 con `_page_js`, che copia lo script nella pagina stessa: la stessa funzione ora è anche in `feedlab/app.py`
+(rotella e evidenziazione delle quote della sezione assiale, che aveva lo stesso difetto).
+
+**Come è provata.** Nel browser (server locale, Playwright, 1296 MHz scelti dalla barra laterale): in Procedura
+guidata, Feed septum e Costruisci la parabola, rotella sopra ogni grafico 3D → la pagina scorre e la vista non
+cambia; Ctrl + rotella → la vista si ingrandisce. I grafici 2D (profilo, perdita, spicchi, taglio) scorrevano già e
+continuano a scorrere. Prima della correzione, stessa prova: sopra il 3D la pagina restava ferma e la vista si
+ingrandiva.
+
+---
+
+## 10. Parabola a rete: anelli pressori e fino a che frequenza va la rete
 
 **Cosa cambia.** Nella scheda **🕸️ Costruisci la parabola**, sezione Rete:
 - **Anelli pressori davanti alla rete** («consigliati», 0–4) e **Ø tondino** (0 = proposto). Sono cerchi di tondo
