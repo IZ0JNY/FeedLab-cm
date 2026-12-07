@@ -182,7 +182,7 @@ A 23 e 13 cm molte parabole sono **a rete**. Una parte della potenza passa attra
 | **VE4MA / Super-VE4MA** (Barry VE4MA, da Kumar; Super misurato da WD5AGO) | guida tonda con un anello choke | 0.35–0.45 | tubo + choke di lamiera | openEMS / CST |
 | **Chaparral** (Wohlleben; versione TVRO con W6HD) | guida tonda con 3 anelli bassi | 0.25–0.4 | tornio o lamiera | openEMS / CST |
 | **KB2SA, un choke profondo** (Bill KB2SA, 2024) | choke Ø ≈ 2 λ, profondo ≈ λ/2, ottimizzato per il G/T | 0.33–0.40 | tubo + choke di lamiera | openEMS / CST |
-| **Septum** OK1DFC, OM6AA, W1GHZ (23, 13, 9 cm) | setto a gradini: due porte, RHCP e LHCP | 0.33–0.43 (OM6AA con choke fino a 0.50) | lamiera + setto tagliato da una lamiera | openEMS (risultati di riferimento inclusi) |
+| **Septum** OK1DFC, OM6AA, W1GHZ, N2UO (23, 13, 9 cm) | setto a gradini: due porte, RHCP e LHCP | 0.33–0.43 (OM6AA con choke fino a 0.50; N2UO 0.50–0.60) | lamiera + setto tagliato da una lamiera | openEMS (risultati di riferimento inclusi) |
 
 Note dei progettisti, riportate anche in 📐 Progetto feed:
 
@@ -407,7 +407,7 @@ Il riquadro **☀️ Illuminazione della parabola** mostra a sinistra l'illumina
 
 ### 5.8 Trova il feed migliore
 
-Premi **🔎 Trova il feed migliore**. La tabella ordina i feed adatti alla parabola con:
+Premi **🔎 Trova il feed migliore**. La tabella propone **sempre tutti i feed**, a ogni banda e con qualunque f/D, e ognuno sceglie il suo: prima quelli adatti alla parabola, poi quelli **fuori campo**, con l'avviso «fuori campo: fatto per f/D …» nella colonna **Attenzione** (per i feed con choke fuori campo l'η non è stimata: verificala con openEMS). Le colonne:
 
 | Colonna | Significato |
 |---|---|
@@ -416,11 +416,11 @@ Premi **🔎 Trova il feed migliore**. La tabella ordina i feed adatti alla para
 | **Ingombro Ø mm** | diametro esterno del feed, che fa ombra sulla parabola |
 | **Perché** | il motivo, con i dati pubblicati (per esempio «Super-VE4MA: 79 % calc., 65 % misurato») |
 
-Scegli il feed in **Feed da progettare** e premi **➡️ Usa questo feed**: la barra laterale mostra subito il feed scelto e le altre schede lavorano su quello. A 23, 13 e 9 cm, con polarizzazione **circolare**, la classifica comprende anche i **feed septum** (§15).
+Scegli il feed in **Feed da progettare** e premi **➡️ Usa questo feed**: la barra laterale mostra subito il feed scelto e le altre schede lavorano su quello. A 23, 13 e 9 cm la classifica comprende anche i **feed septum** (§15), sia in polarizzazione circolare sia in lineare (con l'avviso che sono feed a polarizzazione circolare).
 
 ![Classifica dei feed per la parabola da 190 cm, f/D 0,35, a 23 cm, polarizzazione circolare: i tre septum, poi VE4MA, KB2SA, Chaparral]({IMG}/s07_ranking.jpg)
 
-Su parabole profonde (f/D 0,33–0,45) vincono i feed con choke; da f/D 0,55 in su compare il W2IMU:
+Su parabole profonde (f/D 0,33–0,45) vincono i feed con choke; da f/D 0,5 in su in testa c'è il W2IMU (e, in circolare, il septum N2UO), gli altri seguono come fuori campo:
 
 ![Classifica per una parabola piena da 120 cm, f/D 0,6, a 2320 MHz: W2IMU dual-mode]({IMG}/s45_ranking_w2imu.jpg)
 
@@ -890,13 +890,14 @@ Carica il lobo del feed esportato da un altro simulatore (**CST .txt**, **HFSS .
 
 ## 15. 🌀 Feed septum
 
-Il **feed septum** dà la **polarizzazione circolare senza ibrido**: un **setto a gradini** (una lamiera tagliata) divide la guida in due metà, ognuna con la sua sonda e il suo connettore **N o SMA**. Una porta riceve in **RHCP**, l'altra in **LHCP**: con la parabola, una per trasmettere e una per ricevere l'eco EME (che torna con il senso invertito). cm-FeedLab ne propone tre, a **23, 13 e 9 cm** (a 6 e 3 cm non ci sono):
+Il **feed septum** dà la **polarizzazione circolare senza ibrido**: un **setto a gradini** (una lamiera tagliata) divide la guida in due metà, ognuna con la sua sonda e il suo connettore **N o SMA**. Una porta riceve in **RHCP**, l'altra in **LHCP**: con la parabola, una per trasmettere e una per ricevere l'eco EME (che torna con il senso invertito). cm-FeedLab ne propone quattro, a **23, 13 e 9 cm** (a 6 e 3 cm non ci sono):
 
 | Feed | Guida | f/D adatto | Note |
 |---|---|---|---|
 | **OK1DFC septum quadrato** | quadrata, lato 0,63 λ | 0,35–0,40 | misure del foglio di calcolo di OK1DFC (1296 MHz) scalate con λ; il più costruito in EME |
 | **OM6AA septum circolare** | tonda, Ø 0,8 λ | 0,35–0,40 (con choke 0,38–0,50) | OM6AA non ha pubblicato i gradini: proporzioni OK1DFC portate in guida tonda e ottimizzate con openEMS; **choke** facoltativo per parabole meno profonde |
 | **Septum quadrato con choke tondo, W1GHZ** | quadrata con choke | 0,33–0,43 | choke tondo a filo della bocca (W1GHZ) |
+| **N2UO septum circolare dual-mode** | tonda, Ø 0,8 λ, poi cono fino alla tromba Ø 1,32 λ | 0,50–0,60 | misure di Marc Franco N2UO a 1296 MHz (guida Ø 184, setto a 5 gradini, tromba Ø 304,8) scalate con λ; ottimizzato per f/D 0,55; nel pacchetto anche lo sviluppo del cono e del tubo della bocca (DXF) |
 
 ### 15.1 Come si sceglie
 
@@ -915,7 +916,7 @@ Scelto un septum, cm-FeedLab apre la scheda **🌀 Feed septum**. Le schede dei 
 
 ![La scheda 🌀 Feed septum: tipo, frequenza, connettore, lamiere, flangia, fori]({IMG}/s64_septum.jpg)
 
-- **Feed septum**: OK1DFC, OM6AA o W1GHZ (puoi cambiarlo qui; il progetto segue la scelta).
+- **Feed septum**: OK1DFC, OM6AA, W1GHZ o N2UO (puoi cambiarlo qui; il progetto segue la scelta).
 - **Frequenza**: quella della barra laterale, bloccata per il progetto.
 - **Connettore**: **N** o **SMA** (proposto secondo la banda).
 - **Lamiera del setto (mm)**: proposta secondo λ; **Parete della guida (mm)**: 2,5 mm di default, come per gli altri feed.
@@ -970,7 +971,7 @@ In **Risultati openEMS** carichi i `results.json` delle due porte (fatti qui, su
 
 ![Simulazione openEMS del septum: stima del tempo e file]({IMG}/s71_septum_oems.jpg)
 
-> **Fonti.** OK1DFC, foglio di calcolo del septum (23 cm) e pagina del feed; R. Galuščák OM6AA e P. Hazdra, *Prime-focus circular waveguide feed with septum polarization transformer*; P. Wade W1GHZ, *Septum Polarizers and Feeds*; verifiche con feed e parabola nello stesso modello come chiesto da Bill KB2SA.
+> **Fonti.** OK1DFC, foglio di calcolo del septum (23 cm) e pagina del feed; R. Galuščák OM6AA e P. Hazdra, *Prime-focus circular waveguide feed with septum polarization transformer*; P. Wade W1GHZ, *Septum Polarizers and Feeds*; M. Franco N2UO, *Computer Optimized Dual Mode Circularly Polarized Feedhorn*; verifiche con feed e parabola nello stesso modello come chiesto da Bill KB2SA.
 
 ## 16. 🕸️ Costruisci la parabola
 

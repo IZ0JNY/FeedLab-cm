@@ -13,6 +13,9 @@ Feeds (all with coaxial ports, never a waveguide input):
   1296 MHz, on Chen & Tsandoulas): side 144.9 mm, septum 370.4 mm, 1 λ of guide in front of it.
 * ``w1ghz``: the same square septum feed inside a round choke Ø 1.8 λ, 0.52 λ deep, rim flush with the aperture
   (Paul Wade W1GHZ, «Septum Polarizers and Feeds»: 419 × 121 mm at 1296 MHz) for f/D 0.33-0.43.
+* ``n2uo``: round guide Ø 0.8 λ with the 5-step septum of Marc Franco N2UO («Computer Optimized Dual Mode
+  Circularly Polarized Feedhorn», on the OK1DFC site as «N2UO opt.pdf»), then a cone to a dual-mode aperture
+  Ø 1.32 λ: 184 mm guide, 304.8 mm aperture at 1296 MHz, for f/D 0.55 (his isolation 47 dB, return loss 38 dB).
 * ``om6aa``: round guide Ø 0.8 λ with a 5-step septum (Rastislav Galuščák OM6AA and Pavel Hazdra), optional choke
   0.61 λ wide, 0.47 λ deep, 0.15 λ behind the aperture for f/D 0.5. OM6AA has not published the step sizes: the
   steps here are cm-FeedLab's own, the OK1DFC proportions moved to the round guide and then optimised with openEMS
@@ -36,11 +39,13 @@ SEPTUM_TYPES = {
     "om6aa": "OM6AA septum circolare (guida tonda Ø 0,8λ)",
     "ok1dfc": "OK1DFC septum quadrato (0,63λ)",
     "w1ghz": "Septum quadrato con choke tondo, W1GHZ",
+    "n2uo": "N2UO septum circolare dual-mode (tromba Ø 1,32λ)",
 }
 SEPTUM_TYPES_EN = {
     "om6aa": "OM6AA circular septum (round guide Ø 0.8λ)",
     "ok1dfc": "OK1DFC square septum (0.63λ)",
     "w1ghz": "Square septum with round choke, W1GHZ",
+    "n2uo": "N2UO dual-mode circular septum (horn Ø 1.32λ)",
 }
 
 SEPTUM_MAX_GHZ = 3.6      # septum feeds only at 23, 13 and 9 cm (Ivan, 6/12/2026)
@@ -52,7 +57,7 @@ def available(f_ghz) -> bool:
 
 
 # f/D the feed is made for (sources above): shown next to the dish of the sidebar
-FD_RANGE = {"om6aa": (0.35, 0.40), "ok1dfc": (0.35, 0.40), "w1ghz": (0.33, 0.43)}
+FD_RANGE = {"om6aa": (0.35, 0.40), "ok1dfc": (0.35, 0.40), "w1ghz": (0.33, 0.43), "n2uo": (0.50, 0.60)}
 FD_RANGE_CHOKE = {"om6aa": (0.38, 0.50)}       # openEMS: η ≥ 70 % from 0.35 to 0.50 (best 0.40)
 
 # --- OK1DFC, calculation sheet «23.pdf» at 1296 MHz (λ = 231.48 mm), read 5/12/2026:
@@ -84,6 +89,20 @@ OM6AA_FRONT = 0.90
 OM6AA_PROBE = (0.2361, 0.2097)     # probe alone, 32 more runs (septum_om6aa_probe_best.json): S11 −18.4 dB worst in band
 OM6AA_CHOKE = dict(width=0.61, depth=0.47, setback=0.15)     # λ, f/D 0.5 (OM6AA Fig. 15)
 
+# --- N2UO, «N2UO opt.pdf» Fig. 3 and 4 at 1296 MHz (read 7/12/2026), all inner dimensions in mm: round guide Ø 184,
+#   569 long from the back lid; septum 1 mm, full height up to 177.8, then 143.5 / 92.3 / 57.8 / 34.6 / 19.2 high up to
+#   200.1 / 264.9 / 335.7 / 434.2 / 482.8 from the back; cone 120.9 long to Ø 304.8; aperture section Ø 304.8, 304.8
+#   long. Probes 61.7 from the back, Ø 6.25, 44.6 + 4 (cone) + 2 from the wall. Optimised for f/D 0.55.
+_LAM_N2UO = 231.332                # 299.792458 / 1.296
+N2UO_DIAM = 184.0 / _LAM_N2UO
+_N2UO_Z = [0.0, 177.8, 200.1, 264.9, 335.7, 434.2, 482.8]
+_N2UO_H = [184.0, 143.5, 92.3, 57.8, 34.6, 19.2]
+N2UO_STEPS = [((_N2UO_Z[i + 1] - _N2UO_Z[i]) / _LAM_N2UO, _N2UO_H[i] / 184.0) for i in range(6)]
+N2UO_FRONT = (569.0 - 482.8) / _LAM_N2UO
+N2UO_HORN = dict(flare=120.9 / _LAM_N2UO, diam=304.8 / _LAM_N2UO, length=304.8 / _LAM_N2UO)
+N2UO_PROBE = (61.7 / _LAM_N2UO, 50.6 / _LAM_N2UO)
+N2UO_PROBE_DIAM = 6.25 / _LAM_N2UO
+
 W1GHZ_CHOKE = dict(diam=1.81, depth=0.523, setback=0.0)    # λ, 419 × 121 mm at 1296 MHz, rim flush
 
 DEFAULT_WALL = 2.5          # mm, guide wall on every band (Ivan, 5/12/2026)
@@ -98,6 +117,11 @@ def sheet_for(lam_mm: float, frac: float = 0.0085) -> float:
     return min(SHEETS, key=lambda s: abs(s - want))
 
 
+def default_septum_t(kind: str, lam_mm: float) -> float:
+    """Septum sheet of a feed: N2UO 1 mm at 1296 MHz (his drawing), the others 0.0085 λ."""
+    return sheet_for(lam_mm, 1.0 / _LAM_N2UO if kind == "n2uo" else 0.0085)
+
+
 @dataclass
 class Choke:
     """Round choke cup around the aperture: bottom disc and outer cylinder, the guide wall is its inner wall."""
@@ -109,6 +133,15 @@ class Choke:
     @property
     def width(self) -> float:
         return 0.0
+
+
+@dataclass
+class Horn:
+    """Dual-mode horn in front of the round guide (N2UO): cone from the guide Ø to diam, then a straight section."""
+    flare: float                  # cone length
+    diam: float                   # inner Ø of the aperture section
+    length: float                 # straight aperture section
+    wall: float
 
 
 @dataclass
@@ -127,6 +160,7 @@ class SeptumFeed:
     probe_len: float              # from the inner wall towards the septum
     probe_diam: float
     choke: Choke | None = None
+    horn: Horn | None = None
     notes: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
     flange: str = ""              # flange variant of the connector (probe.FLANGES key or probe.CUSTOM), "" = default
@@ -161,9 +195,25 @@ class SeptumFeed:
         return float(sum(L for L, _ in self.steps))
 
     @property
+    def guide_len(self) -> float:
+        """Inner length of the plain guide (back plate face -> end of the guide, where a horn starts)."""
+        return self.septum_len + self.front
+
+    @property
     def length(self) -> float:
         """Inner length, back plate face -> aperture."""
-        return self.septum_len + self.front
+        return self.guide_len + ((self.horn.flare + self.horn.length) if self.horn is not None else 0.0)
+
+    @property
+    def r_aperture(self) -> float:
+        return 0.5 * self.horn.diam if self.horn is not None else self.half
+
+    def inner_profile(self) -> list[tuple[float, float]]:
+        """Inner radius along the axis (r, z) of a round feed, back -> aperture."""
+        pts = [(self.half, 0.0), (self.half, self.guide_len)]
+        if self.horn is not None:
+            pts += [(0.5 * self.horn.diam, self.guide_len + self.horn.flare), (0.5 * self.horn.diam, self.length)]
+        return pts
 
     @property
     def outer_radius(self) -> float:
@@ -172,6 +222,8 @@ class SeptumFeed:
             r = math.hypot(r, r)
         if self.choke is not None:
             r = max(r, 0.5 * self.choke.diam + self.choke.wall)
+        if self.horn is not None:
+            r = max(r, 0.5 * self.horn.diam + self.horn.wall)
         return r
 
     @property
@@ -237,7 +289,7 @@ def design(kind: str, f_ghz: float, connector: str | None = None, septum_t: floa
     con = connector or default_connector(f_ghz)
     if con not in CONNECTORS:
         raise ValueError(f"unknown connector {con}")
-    t_s = float(septum_t) if septum_t else sheet_for(lam)
+    t_s = float(septum_t) if septum_t else default_septum_t(kind, lam)
     t_w = float(wall) if wall else DEFAULT_WALL
     notes, warns = [], []
     if kind in ("ok1dfc", "w1ghz"):
@@ -246,6 +298,14 @@ def design(kind: str, f_ghz: float, connector: str | None = None, septum_t: floa
         front = OK1DFC_FRONT * lam
         pz, pl = OK1DFC_PROBE
         notes.append("Setto OK1DFC (foglio di calcolo a 1296 MHz, su Chen & Tsandoulas), scalato con λ.")
+    elif kind == "n2uo":
+        shape, size = "round", N2UO_DIAM * lam
+        rel = N2UO_STEPS
+        front = N2UO_FRONT * lam
+        pz, pl = N2UO_PROBE
+        notes.append("Setto a 5 gradini in guida tonda e tromba dual-mode di Marc Franco N2UO («N2UO opt.pdf», sito "
+                     "OK1DFC, quote a 1296 MHz) scalati con λ: ottimizzato per f/D 0,55. N2UO: la lunghezza della sonda "
+                     "si rifinisce per la risonanza, la sua posizione regola l'adattamento.")
     else:
         shape, size = "round", OM6AA_DIAM * lam
         rel = OM6AA_STEPS
@@ -273,11 +333,16 @@ def design(kind: str, f_ghz: float, connector: str | None = None, septum_t: floa
                    _round(c["setback"] * lam), t_w)
         notes.append("Choke OM6AA 0,61λ × 0,47λ, 0,15λ dietro la bocca (f/D 0,5).")
     p_d = max(_round(0.02 * lam, 0.5), CONNECTORS[con].pin_diam)
+    hn = None
+    if kind == "n2uo":
+        p_d = max(_round(N2UO_PROBE_DIAM * lam, 0.05), CONNECTORS[con].pin_diam)
+        h = N2UO_HORN
+        hn = Horn(_round(h["flare"] * lam, q), _round(h["diam"] * lam, q), _round(h["length"] * lam, q), t_w)
     feed = SeptumFeed(kind, float(f_ghz), shape, _round(size, q), steps, _round(front, q), t_s, t_w,
                       back_t=max(t_w, 2.0), connector=con,
                       probe_z=_round(probe_z if probe_z else pz * lam, q),
                       probe_len=_round(probe_len if probe_len else pl * lam, q),
-                      probe_diam=p_d, choke=ch, notes=notes, warnings=warns,
+                      probe_diam=p_d, choke=ch, horn=hn, notes=notes, warnings=warns,
                       flange=flange if flange in (_probe.CUSTOM, *_probe.FLANGES[con]) else "",
                       custom=dict(custom or {}) if flange == _probe.CUSTOM else {},
                       fix=fix if fix in _probe.FIX_MODES else "tap",
@@ -365,7 +430,7 @@ def connector_holes(feed: SeptumFeed) -> list[dict]:
 def sheet_development(feed: SeptumFeed) -> dict:
     """Flat pattern of the guide: square = 4 panels in a row with 3 bend lines (+ a solder flap), round = the
     tube rolled out (π·(Ø + wall)), with the connector holes. u along the pattern, z along the axis."""
-    t, a, L = feed.wall, feed.size, feed.length
+    t, a, L = feed.wall, feed.size, feed.guide_len       # the horn (N2UO) is a part of its own
     if feed.shape == "square":
         side = a + t                                 # neutral fibre at mid wall, sharp bends
         flap = max(8.0, 0.06 * a)
@@ -395,13 +460,18 @@ def summary(feed: SeptumFeed) -> list[tuple[str, str]]:
     rows = [("Frequenza", f"{feed.f_ghz * 1000:.1f} MHz (λ {lam:.1f} mm)"),
             ("Guida", f"{'lato interno' if feed.shape == 'square' else 'Ø interno'} {feed.size:.1f} mm "
                       f"({feed.size / lam:.3f} λ), parete {feed.wall:g} mm"),
-            ("Lunghezza interna", f"{feed.length:.1f} mm (setto {feed.septum_len:.1f} + guida libera {feed.front:.1f})"),
+            ("Lunghezza interna", f"{feed.length:.1f} mm (setto {feed.septum_len:.1f} + guida libera {feed.front:.1f}"
+                                  + (f" + tromba {feed.length - feed.guide_len:.1f})" if feed.horn else ")")),
             ("Setto", f"lamiera {feed.septum_t:g} mm, {len(feed.steps)} gradini"),
             ("Sonde", f"{feed.connector}, Ø {feed.probe_diam:g} mm, lunghe {feed.probe_len:.1f} mm, "
                       f"distanza dal fondo {feed.probe_z:.1f} mm"),
             ("Taglio guida", f"{feed.cutoff_ghz * 1000:.0f} MHz")]
     for i, (L, h) in enumerate(feed.steps):
         rows.append((f"Gradino {i + 1}", f"{L:.1f} × {h:.1f} mm (lunghezza × altezza)"))
+    if feed.horn is not None:
+        h = feed.horn
+        rows.append(("Tromba", f"cono lungo {h.flare:.1f} mm fino a Ø {h.diam:.1f} mm ({h.diam / lam:.2f} λ), "
+                               f"poi bocca dritta lunga {h.length:.1f} mm"))
     if feed.choke is not None:
         c = feed.choke
         rows.append(("Choke", f"Ø {c.diam:.1f} mm, profondo {c.depth:.1f} mm, bordo {c.setback:.1f} mm dietro la bocca"))

@@ -182,7 +182,7 @@ On 23 and 13 cm many dishes are **mesh**. Part of the power leaks through the me
 | **VE4MA / Super-VE4MA** (Barry VE4MA, after Kumar; Super measured by WD5AGO) | round guide with one choke ring | 0.35–0.45 | tube + sheet-metal choke | openEMS / CST |
 | **Chaparral** (Wohlleben; TVRO version with W6HD) | round guide with 3 shallow rings | 0.25–0.4 | lathe or sheet metal | openEMS / CST |
 | **KB2SA, one deep choke** (Bill KB2SA, 2024) | choke Ø ≈ 2 λ, ≈ λ/2 deep, optimised for G/T | 0.33–0.40 | tube + sheet-metal choke | openEMS / CST |
-| **Septum** OK1DFC, OM6AA, W1GHZ (23, 13, 9 cm) | stepped septum: two ports, RHCP and LHCP | 0.33–0.43 (OM6AA with choke up to 0.50) | sheet metal + septum cut from a sheet | openEMS (reference results included) |
+| **Septum** OK1DFC, OM6AA, W1GHZ, N2UO (23, 13, 9 cm) | stepped septum: two ports, RHCP and LHCP | 0.33–0.43 (OM6AA with choke up to 0.50; N2UO 0.50–0.60) | sheet metal + septum cut from a sheet | openEMS (reference results included) |
 
 Designers' notes, also shown in 📐 Feed design:
 
@@ -407,7 +407,7 @@ The **☀️ Dish illumination** box shows on the left the illumination along th
 
 ### 5.8 Find the best feed
 
-Press **🔎 Find the best feed**. The table ranks the feeds suited to the dish with:
+Press **🔎 Find the best feed**. The table **always offers every feed**, on every band and whatever the f/D, and you choose yours: first the ones suited to the dish, then the ones **out of range**, with the warning «out of range: made for f/D …» in the **Warning** column (for choke feeds out of range the η is not estimated: check it with openEMS). The columns:
 
 | Column | Meaning |
 |---|---|
@@ -416,11 +416,11 @@ Press **🔎 Find the best feed**. The table ranks the feeds suited to the dish 
 | **Size Ø mm** | outer diameter of the feed, which shadows the dish |
 | **Why** | the reason, with published data (for example «Super-VE4MA: 79 % computed, 65 % measured») |
 
-Choose the feed in **Feed to design** and press **➡️ Use this feed**: the sidebar shows the chosen feed at once and the other tabs work on it. On 23, 13 and 9 cm, with **circular** polarisation, the ranking also lists the **septum feeds** (§15).
+Choose the feed in **Feed to design** and press **➡️ Use this feed**: the sidebar shows the chosen feed at once and the other tabs work on it. On 23, 13 and 9 cm the ranking also lists the **septum feeds** (§15), in circular as well as in linear polarisation (with a warning that they are circular polarisation feeds).
 
 ![Ranking of the feeds for the 190 cm dish, f/D 0.35, on 23 cm, circular polarisation: the three septum feeds, then VE4MA, KB2SA, Chaparral]({IMG}/s07_ranking.jpg)
 
-On deep dishes (f/D 0.33–0.45) choke feeds win; from f/D 0.55 upwards the W2IMU appears:
+On deep dishes (f/D 0.33–0.45) choke feeds win; from f/D 0.5 upwards the W2IMU leads (and, in circular, the N2UO septum), the others follow as out of range:
 
 ![Ranking for a 120 cm solid dish, f/D 0.6, at 2320 MHz: W2IMU dual-mode]({IMG}/s45_ranking_w2imu.jpg)
 
@@ -888,13 +888,14 @@ Load the feed pattern exported from another simulator (**CST .txt**, **HFSS .csv
 
 ## 15. 🌀 Septum feed
 
-The **septum feed** gives **circular polarisation without a hybrid**: a **stepped septum** (a cut metal sheet) splits the guide into two halves, each with its own probe and **N or SMA** connector. One port receives **RHCP**, the other **LHCP**: with the dish, one to transmit and one to receive the EME echo (which comes back with the opposite sense). cm-FeedLab offers three of them, on **23, 13 and 9 cm** (not on 6 and 3 cm):
+The **septum feed** gives **circular polarisation without a hybrid**: a **stepped septum** (a cut metal sheet) splits the guide into two halves, each with its own probe and **N or SMA** connector. One port receives **RHCP**, the other **LHCP**: with the dish, one to transmit and one to receive the EME echo (which comes back with the opposite sense). cm-FeedLab offers four of them, on **23, 13 and 9 cm** (not on 6 and 3 cm):
 
 | Feed | Guide | Suitable f/D | Notes |
 |---|---|---|---|
 | **OK1DFC square septum** | square, side 0.63 λ | 0.35–0.40 | dimensions from OK1DFC's calculation sheet (1296 MHz) scaled with λ; the most built in EME |
 | **OM6AA circular septum** | round, Ø 0.8 λ | 0.35–0.40 (with choke 0.38–0.50) | OM6AA did not publish the steps: OK1DFC proportions taken into a round guide and optimised with openEMS; optional **choke** for shallower dishes |
 | **Square septum with round choke, W1GHZ** | square with choke | 0.33–0.43 | round choke flush with the mouth (W1GHZ) |
+| **N2UO dual-mode circular septum** | round, Ø 0.8 λ, then a cone to the horn Ø 1.32 λ | 0.50–0.60 | dimensions by Marc Franco N2UO at 1296 MHz (guide Ø 184, 5-step septum, horn Ø 304.8) scaled with λ; optimised for f/D 0.55; the package also has the flat patterns of the cone and of the aperture tube (DXF) |
 
 ### 15.1 How to choose it
 
@@ -913,7 +914,7 @@ Once a septum is chosen, cm-FeedLab opens the **🌀 Septum feed** tab. The tabs
 
 ![The 🌀 Septum feed tab: type, frequency, connector, sheets, flange, holes]({IMG}/s64_septum.jpg)
 
-- **Septum feed**: OK1DFC, OM6AA or W1GHZ (you can change it here; the project follows the choice).
+- **Septum feed**: OK1DFC, OM6AA, W1GHZ or N2UO (you can change it here; the project follows the choice).
 - **Frequency**: the one in the sidebar, locked for the project.
 - **Connector**: **N** or **SMA** (proposed according to the band).
 - **Septum sheet (mm)**: proposed according to λ; **Waveguide wall (mm)**: 2.5 mm by default, as for the other feeds.
@@ -968,7 +969,7 @@ In **openEMS results** you load the `results.json` of the two ports (made here, 
 
 ![openEMS simulation of the septum: time estimate and files]({IMG}/s71_septum_oems.jpg)
 
-> **Sources.** OK1DFC, septum calculation sheet (23 cm) and feed page; R. Galuščák OM6AA and P. Hazdra, *Prime-focus circular waveguide feed with septum polarization transformer*; P. Wade W1GHZ, *Septum Polarizers and Feeds*; checks with feed and reflector in one model as asked by Bill KB2SA.
+> **Sources.** OK1DFC, septum calculation sheet (23 cm) and feed page; R. Galuščák OM6AA and P. Hazdra, *Prime-focus circular waveguide feed with septum polarization transformer*; P. Wade W1GHZ, *Septum Polarizers and Feeds*; M. Franco N2UO, *Computer Optimized Dual Mode Circularly Polarized Feedhorn*; checks with feed and reflector in one model as asked by Bill KB2SA.
 
 ## 16. 🕸️ Build the dish
 

@@ -47,10 +47,11 @@ def _ax_by() -> str:
 def _feed_from(js: str) -> septum.SeptumFeed:
     d = json.loads(js)
     ch = d.pop("choke", None)
+    hn = d.pop("horn", None)
     for k in ("lam0", "length", "septum_len", "lam_g"):
         d.pop(k, None)
     d["steps"] = [tuple(s) for s in d["steps"]]
-    return septum.SeptumFeed(**d, choke=septum.Choke(**ch) if ch else None)
+    return septum.SeptumFeed(**d, choke=septum.Choke(**ch) if ch else None, horn=septum.Horn(**hn) if hn else None)
 
 
 def _outline_fig(feed: septum.SeptumFeed):
@@ -94,8 +95,8 @@ def _inputs(S):
     lam = septum.wavelength_mm(f)
     c = st.columns(4)
     sheets = septum.SHEETS
-    t_s = c[0].selectbox("Lamiera del setto (mm)", sheets, index=sheets.index(septum.sheet_for(lam)),
-                         key=f"sep_ts_{f:g}")
+    t_s = c[0].selectbox("Lamiera del setto (mm)", sheets, index=sheets.index(septum.default_septum_t(kind, lam)),
+                         key=f"sep_ts_{f:g}" if kind != "n2uo" else f"sep_ts_n2uo_{f:g}")
     t_w = c[1].selectbox("Parete della guida (mm)", sheets, index=sheets.index(septum.DEFAULT_WALL),
                          key=f"sep_tw_{f:g}")
     choke = None
@@ -452,6 +453,10 @@ def render(S):
                               "avvolgere sul tubo (guida tonda)")
     c[2].download_button("📄 Disegno PDF", _pdf(js, _ax_by()), file_name=f"{name}_disegno.pdf", mime="application/pdf",
                          key="sep_pdf")
+    if feed.horn is not None:                 # N2UO: cone and aperture tube to roll
+        c[1].download_button("📐 Sviluppo tromba DXF", septum_cad.horn_dxf(feed), file_name=f"{name}_tromba_sviluppo.dxf",
+                             mime="application/dxf", key="sep_horn_dev",
+                             help="sviluppo del cono (settore di corona) e del tubo della bocca, a metà parete")
     if c[3].button("🧊 Prepara STEP, STL e tutto il pacchetto", key="sep_pack_go"):
         S["sep_pack_data"] = (js + _ax_by(), _package(js, _ax_by()))
     if S.get("sep_pack_data") and S["sep_pack_data"][0] == js + _ax_by():

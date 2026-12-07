@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "feedlab" / "data" / "septum_ref"
 OUT.mkdir(parents=True, exist_ok=True)
-for kind in ("ok1dfc", "w1ghz", "om6aa"):
+for kind in ("ok1dfc", "w1ghz", "om6aa", "n2uo"):
     src = ROOT / "fdtd" / "results" / f"septum_verify_{kind}_1296_100cpl_p1_results.json"
     d = json.loads(src.read_text())
     keep = {k: v for k, v in d.items() if k not in ("sphere", "Et_re", "Et_im", "Ep_re", "Ep_im", "theta", "phis")}
