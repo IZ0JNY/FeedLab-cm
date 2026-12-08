@@ -1120,7 +1120,7 @@ def render(S, geo, polar_fig, feed_dish=None):
     openems_why.render(st, lang=i18n.get_lang())
     dish = S.dish or wizard.dish_from_prime(600, 0.6)
     t = st.tabs(["① Installazione openEMS", "② Nuova analisi", "③ Simulazioni", "④ Risultati", "⑤ Space mapping",
-                 "⑥ Simulazione feed + parabola", "⑦ Modello STEP (CST)"])
+                 "⑥ Simulazione feed + parabola", "⑦ Modello STEP (CST)", "⑧ Palace (FEM in frequenza)"])
     with t[0]:
         _install_section(S)
     with t[1]:
@@ -1136,6 +1136,9 @@ def render(S, geo, polar_fig, feed_dish=None):
             feed_dish()
     with t[6]:          # a whole feed + dish model from a STEP file, as it is (Bill KB2SA, 2026-12-05)
         _step_section(S)
+    with t[7]:          # frequency-domain FEM with Palace, like the CST F-Solver (Bill KB2SA / Ivan, 2026-12-08)
+        from feedlab import app_palace
+        app_palace.render(S, geo)
 
 
 # ================================================================== 7. STEP model (CST export)

@@ -1,0 +1,35 @@
+name: Palace per Linux/WSL2 (archivio pronto)
+
+# Compila Palace (FEM in frequenza, awslabs) con tools/palace/build_palace.sh e prova l'archivio su un caso
+# piccolo (feed W2IMU 5760 MHz). L'archivio esce come artifact; la release dell'app potrà allegarlo.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/palace/**", ".github/workflows/palace.yml"]
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04          # glibc 2.35: l'archivio gira anche su Ubuntu 22.04/24.04 in WSL2
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Compila e impacchetta Palace (~1 h)
+        run: bash tools/palace/build_palace.sh v0.20.0 /tmp/palace-build
+      - name: Prova su un Ubuntu pulito (24.04, senza librerie installate)
+        run: |
+          docker run --rm -v /tmp/palace-build:/w ubuntu:24.04 bash -c \
+            "cd /tmp && tar xzf /w/palace-*-linux-x86_64.tar.gz && ldd palace/bin/palace-x86_64.bin | grep 'not found' && exit 1 || palace/bin/mpiexec -n 2 palace/bin/palace-x86_64.bin 2>&1 | head -20; true"
+      - name: Prova con un feed vero (mesh Gmsh dall'app)
+        run: |
+          python3 -m pip install -q -r requirements.txt gmsh
+          sudo apt-get install -y -q libglu1-mesa libxcursor1 libxinerama1 libxft2
+          python3 tools/palace/selftest.py /tmp/palace-build/pkg/palace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: palace-linux-x86_64
+          path: /tmp/palace-build/palace-*-linux-x86_64.tar.gz
+          retention-days: 90
