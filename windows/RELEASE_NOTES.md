@@ -1,14 +1,21 @@
-## cm-FeedLab 0.7 beta per Windows e Linux / for Windows and Linux
+## cm-FeedLab 0.8 beta per Windows e Linux / for Windows and Linux
 
 **Versione di prova per i beta tester / Test version for beta testers.** Segnalate i problemi con il pulsante «Segnala un problema» / Please report problems with the «Report a problem» button.
 
-**Installazione / Installation:** Windows: `cm-FeedLab-Setup-0.7.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-0.7-portable.zip` (cartella / folder `cm-FeedLab`, avvio / start `cm-FeedLab.bat`). Linux: `cm-FeedLab-0.7-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
+**Installazione / Installation:** Windows: `cm-FeedLab-Setup-0.8.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-0.8-portable.zip` (cartella / folder `cm-FeedLab`, avvio / start `cm-FeedLab.bat`). Linux: `cm-FeedLab-0.8-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
 
 ![cm-FeedLab: feed 23 e 13 cm](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_23_13cm.jpg)
 
 ![cm-FeedLab: feed 10 GHz](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_10GHz.jpg)
 
 ### 🇮🇹 Novità
+- **🖨️ Anello porta LNB**: nuova scheda per stampare in 3D un anello apribile (due metà con viti) che fissa il feed a collo tondo nel porta LNB della parabola. Si sceglie diametro esterno e altezza, il diametro interno è il collo del feed; STEP e STL, 3D dell'anello sul collo e consiglio del materiale (PETG). Se il collo libero è più corto dell'anello, la scheda dice di quanti mm allungare il collo del feed.
+- **La procedura guidata propone sempre tutti i feed** (W2IMU, VE4MA, Chaparral, KB2SA) a ogni banda e con ogni f/D: prima quelli adatti alla tua parabola, poi gli altri con l'avviso «fuori campo: fatto per f/D …»; poi scegli tu. I septum (23, 13 e 9 cm) sono proposti sia in lineare sia in circolare.
+- **Nuovo feed septum N2UO** (Marc Franco N2UO): guida tonda, setto a 5 gradini e tromba dual-mode, per parabole con f/D intorno a 0,55. Progetto, 3D, DXF di setto, guida e sviluppo della tromba, disegno PDF, STEP/STL, script openEMS e macro CST.
+- **Cambio di lingua corretto**: passando da English a Italiano (per esempio con la portabile su un PC non italiano) non compare più l'errore «KeyError» dopo «Usa questo feed».
+- **Manuali IT/EN**: descritti nei capitoli gli anelli pressori, la frequenza massima della rete, i campi numerici senza Invio, il diametro fino a 15 m, la rotella sui 3D e la tabella delle bande IEEE; capitoli nuovi per il septum N2UO.
+
+Dalla 0.7 / From 0.7:
 - **Anelli pressori per la parabola a rete** (🕸️ Costruisci la parabola): cerchi di tondino davanti alla rete, fissati a ogni costola, che spingono la rete sul profilo giusto e tolgono la parte piatta tra le costole. cm-FeedLab dice quanti metterne (di solito 2 o 3), dove (distanza lungo la costola da segnare), che tondino usare, e quanto scende l'errore della rete; anelli nel 3D, nello schema, nei disegni PDF (nuovo dettaglio E) e nella distinta.
 - **Fino a che frequenza va la tua rete**: con maglia e filo, la frequenza fino a cui la rete è buona (passa ≤ 1 %) e usabile (≤ 3 %), e per ogni banda attenuazione, potenza che passa, perdita di forma e maglia massima. In genere la rete va fino ai 6 cm; ai 3 cm no.
 - **Nome e nominativo**: al primo avvio cm-FeedLab li chiede e li scrive come «Progettato da» in ogni disegno PDF, nei DXF e nei file di progetto; si cambiano col pulsante 👤 della barra laterale.
@@ -71,6 +78,13 @@ Dalla 0.3.1 / From 0.3.1:
 - **Misure vs simulazione**: S11, diagramma di radiazione, Sole e cielo freddo (flusso RSTN 1415, 2695 e 4995 MHz) e guida alla taratura di feed e choke.
 
 ### 🇬🇧 What's new
+- **🖨️ LNB holder ring**: new tab to 3D-print an opening ring (two halves with screws) that clamps a round-neck feed in the dish's LNB holder. You choose outer diameter and height, the inner diameter is the feed neck; STEP and STL, 3D of the ring on the neck and material advice (PETG). If the free neck is shorter than the ring, the tab tells by how many mm to lengthen the feed neck.
+- **The guided procedure always offers every feed** (W2IMU, VE4MA, Chaparral, KB2SA) on every band and with any f/D: first those that suit your dish, then the others with the warning «out of range: made for f/D …»; then you choose. The septum feeds (23, 13 and 9 cm) are offered in both linear and circular polarisation.
+- **New N2UO septum feed** (Marc Franco N2UO): round guide, 5-step septum and dual-mode horn, for dishes with f/D around 0.55. Design, 3D, DXF of septum, guide and horn development, PDF drawing, STEP/STL, openEMS scripts and CST macro.
+- **Language change fixed**: switching from English to Italiano (for example with the portable version on a non-Italian PC) no longer shows a «KeyError» after «Use this feed».
+- **IT/EN manuals**: the chapters now describe the pressing rings, the highest frequency of the mesh, number fields without Enter, the diameter up to 15 m, the mouse wheel on 3D charts and the IEEE band table; new sections for the N2UO septum.
+
+From 0.7:
 - **Pressing rings for the mesh dish** (🕸️ Build the dish): rod hoops in front of the mesh, fixed to every rib, that push the mesh onto the right profile and remove the flat part between the ribs. cm-FeedLab tells you how many to fit (usually 2 or 3), where (the distance to mark along the rib), which rod to use, and how much the mesh error drops; the rings are in the 3D view, the sketch, the PDF drawings (new detail E) and the bill of materials.
 - **Up to what frequency your mesh works**: from mesh size and wire, the frequency up to which the mesh is good (≤ 1 % leaks through) and usable (≤ 3 %), and for each band the attenuation, the power that leaks, the shape loss and the largest mesh. As a rule mesh is fine up to 6 cm, not on 3 cm.
 - **Name and callsign**: at the first start cm-FeedLab asks for them and writes them as «Designed by» on every PDF drawing, in the DXF files and in the project files; change them with the 👤 button in the sidebar.
