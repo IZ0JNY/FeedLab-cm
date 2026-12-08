@@ -8,6 +8,11 @@ VER=${1:-v0.20.0}; W=${2:-/tmp/palace-build}; J=$(nproc)
 sudo apt-get update -q
 sudo apt-get install -y -q build-essential gfortran cmake git pkg-config libmpich-dev mpich \
      libopenblas-dev liblapack-dev patchelf zlib1g-dev
+# Palace 0.20 usa constexpr std::string: serve GCC >= 12 (Ubuntu 22.04 ha GCC 11 di default)
+if [ "$(gcc -dumpversion | cut -d. -f1)" -lt 12 ]; then
+  sudo apt-get install -y -q gcc-12 g++-12 gfortran-12
+  export CC=gcc-12 CXX=g++-12 FC=gfortran-12 MPICH_CC=gcc-12 MPICH_CXX=g++-12 MPICH_FC=gfortran-12 MPICH_F90=gfortran-12
+fi
 mkdir -p "$W" && cd "$W"
 [ -d src ] || git clone -q --depth 1 --branch "$VER" https://github.com/awslabs/palace.git src
 cmake -S src -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$W/install" \
