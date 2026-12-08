@@ -9,7 +9,8 @@
 #>
 param(
   [string]$Version = "",
-  [string]$PyVersion = ""
+  [string]$PyVersion = "",
+  [string]$Edition = ""        # test edition, e.g. "Pro": cm-FeedLab Pro, installed next to cm-FeedLab
 )
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
@@ -71,13 +72,16 @@ openEMS (opzionale, per la deep analysis full-wave): scheda "Full-wave openEMS" 
 Progetto: https://github.com/IZ0JNY/FeedLab-cm
 "@
 
+if ($Edition) { Set-Content -Encoding ascii -NoNewline "$build\app\feedlab\EDITION" $Edition }
+
 # 5. precompile and self-test with the embedded interpreter
 & "$build\python\python.exe" -m compileall -q "$build\app\feedlab" "$build\app\feedlab_x" "$build\app\feedlab_core" | Out-Null
 & "$build\python\python.exe" -m feedlab.desktop --selftest
 if ($LASTEXITCODE -ne 0) { throw "self-test failed" }
 
 # 6. portable zip
-$portable = Join-Path $dist "cm-FeedLab-$Version-portable.zip"
+$stem = if ($Edition) { "cm-FeedLab-$Edition" } else { "cm-FeedLab" }
+$portable = Join-Path $dist "$stem-$Version-portable.zip"
 if (Test-Path $portable) { Remove-Item $portable }
 Compress-Archive -Path $build -DestinationPath $portable -CompressionLevel Optimal
 
@@ -88,7 +92,13 @@ if (-not $iscc) {
                    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe")) { if (Test-Path $p) { $iscc = $p } }
 }
 if ($iscc) {
-  & $iscc "/DMyAppVersion=$Version" "$root\windows\feedlab.iss"
+  if ($Edition) {
+    & $iscc "/DMyAppVersion=$Version" "/DMyAppName=cm-FeedLab $Edition" "/DMyAppDir=cm-FeedLab-$Edition" `
+      "/DMyAppIdGuid=7D3B9A51-4C2E-4F8A-9B6D-0E5F1A2C3D4E" "/DMyAppUserModelID=IZ0JNY.FeedLabCm$Edition" `
+      "$root\windows\feedlab.iss"
+  } else {
+    & $iscc "/DMyAppVersion=$Version" "$root\windows\feedlab.iss"
+  }
   if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
 } else {
   Write-Warning "Inno Setup non trovato: creato solo lo zip portatile."

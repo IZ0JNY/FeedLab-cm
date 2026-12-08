@@ -1,0 +1,47 @@
+name: cm-FeedLab Pro (versione di prova con Palace)
+
+# Installer Windows «cm-FeedLab Pro»: si installa accanto a cm-FeedLab (altra cartella, altri collegamenti).
+# Solo artifact, niente release: è la versione di prova di Ivan prima di pubblicare.
+on:
+  push:
+    branches: ["claude/project-thread-br634i"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-desktop.txt
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+      - name: Build
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path pyproject.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          ./windows/build.ps1 -Version $v -Edition Pro
+      - name: Il programma installato si chiama cm-FeedLab Pro e ha la scheda Palace
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist\cm-FeedLab-Pro-Setup-*.exe | Select-Object -First 1
+          Start-Process -Wait $setup.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/CURRENTUSER"
+          $py = "$env:LOCALAPPDATA\Programs\cm-FeedLab-Pro\python\python.exe"
+          & $py -c "import feedlab, feedlab.palace_local as p, gmsh; print(feedlab.APP_NAME); print(p.checks())"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cm-FeedLab-Pro-Windows
+          path: |
+            dist/cm-FeedLab-Pro-Setup-*.exe
+            dist/cm-FeedLab-Pro-*-portable.zip
+          retention-days: 30

@@ -3,12 +3,12 @@ name: Palace, prova dell'installazione (Linux pulito e Windows con WSL)
 # Dopo la compilazione (palace.yml): installa l'archivio come fa l'app (feedlab.palace_local.install) e simula un feed.
 on:
   workflow_run:
-    workflows: ["Palace per Linux/WSL2 (archivio pronto)"]
+    workflows: ["Palace, Linux di cm-FeedLab per WSL"]
     types: [completed]
   workflow_dispatch:
     inputs:
       run_id:
-        description: "run di palace.yml con l'archivio"
+        description: "run di palace-wsl.yml con gli archivi"
         required: true
 
 permissions:
@@ -52,7 +52,7 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/download-artifact@v4
         with:
-          name: palace-linux-x86_64
+          name: palace-wsl-rootfs
           path: palace-pkg
           run-id: ${{ github.event.inputs.run_id || github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}

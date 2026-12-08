@@ -12,7 +12,17 @@ os.environ.setdefault("FEEDLAB_HOME", str(Path.home() / "feedlab-test-home"))
 from feedlab import efficiency, geometry, openems_sim, palace_local, palace_sim  # noqa: E402
 
 print("prima:", json.dumps(palace_local.find(), default=str), flush=True)
-r = palace_local.install(sys.argv[1], log=lambda m: print("install:", m, flush=True))
+if os.name == "nt":
+    print("controlli:", json.dumps(palace_local.checks(), indent=1, ensure_ascii=False), flush=True)
+try:
+    r = palace_local.install(sys.argv[1], log=lambda m: print("install:", m, flush=True))
+except RuntimeError as e:
+    # i runner GitHub non hanno la virtualizzazione annidata: senza WSL2 si prova WSL1 (solo per la prova)
+    if os.name != "nt" or os.environ.get("FEEDLAB_WSL_VERSION") == "1":
+        raise
+    print("WSL2 non disponibile qui:", e, "-> riprovo con WSL1", flush=True)
+    os.environ["FEEDLAB_WSL_VERSION"] = "1"
+    r = palace_local.install(sys.argv[1], log=lambda m: print("install:", m, flush=True))
 print("dopo:", json.dumps(r, default=str), flush=True)
 assert r["ok"] and r.get("test", {}).get("ok"), r
 geometry.COAX.update(connector="SMA", ports=1)

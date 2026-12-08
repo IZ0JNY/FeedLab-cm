@@ -13,6 +13,12 @@ __version__ = "0.8"
 # same PC: different folders, AppId and shortcuts)
 APP_NAME = "cm-FeedLab"
 APP_DIR = "cm-FeedLab"
+# test editions (Ivan, 2026-12-08: «cm-FeedLab Pro», the version with Palace to try before publishing): the build
+# writes feedlab/EDITION; settings and documents stay those of cm-FeedLab
+_EDF = __import__("pathlib").Path(__file__).with_name("EDITION")
+EDITION = _EDF.read_text(encoding="utf-8").strip() if _EDF.exists() else ""
+if EDITION:
+    APP_NAME = f"cm-FeedLab {EDITION}"
 REPO = "IZ0JNY/FeedLab-cm"
 
 # FeedLab-core, the code shared with mm-FeedLab (package `feedlab_core`): git submodule core/ in the source

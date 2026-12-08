@@ -27,41 +27,68 @@ def _find() -> dict:
     return palace_local.find()
 
 
+@_st.cache_data(show_spinner=False, ttl=60)
+def _checks() -> list:
+    return palace_local.checks()
+
+
+def _install_file(path=None):
+    with st.spinner(i18n.tr("Scarico e preparo Palace (qualche minuto)...")):
+        try:
+            r = palace_local.install(path, log=lambda m: None)
+            _find.clear()
+            _checks.clear()
+            if r.get("ok"):
+                st.success(r["message"])
+            else:
+                st.error(r["message"])
+        except Exception as e:                     # noqa: BLE001
+            st.error(i18n.tr("Installazione non riuscita: {e}").format(e=e))
+
+
 def _install(S):
+    """Guided installation. Windows: checks of the PC, WSL enabled by cm-FeedLab (administrator + restart, the app
+    reopens by itself), then cm-FeedLab's own Linux with Palace imported in WSL. Linux: one archive."""
     f = _find()
     if f["ok"]:
         st.success(f["message"])
         return True
-    st.info(f["message"])
-    if palace_local.IS_WIN and not f.get("wsl", {}).get("distro"):
-        st.markdown(i18n.tr("Palace gira su Linux: su Windows usa **WSL2**, il Linux di Windows 10/11. Si attiva una "
-                            "volta sola: premi il pulsante, conferma la richiesta di Windows (amministratore), "
-                            "aspetta la fine e **riavvia il PC**. Poi torna qui e installa Palace."))
-        if st.button("🐧 Attiva WSL2", key="pal_wsl"):
-            ok = palace_local.start_wsl_install()
-            st.toast(i18n.tr("Richiesta inviata: conferma la finestra di Windows, poi riavvia il PC.") if ok
-                     else i18n.tr("Non sono riuscito ad avviare l'installazione di WSL2."))
-        return False
-    c = st.columns(2)
-    if c[0].button("⬇️ Installa Palace (circa 100 MB)", key="pal_install"):
-        with st.spinner(i18n.tr("Scarico e installo Palace...")):
-            try:
-                r = palace_local.install(log=lambda m: None)
-                _find.clear()
-                st.success(r["message"])
-            except Exception as e:                 # noqa: BLE001
-                st.error(i18n.tr("Installazione non riuscita: {e}").format(e=e))
-    up = c[1].file_uploader("oppure l'archivio già scaricato (palace-…-linux-x86_64.tar.gz)", type=["gz"],
-                            key="pal_tar")
-    if up is not None and c[1].button("Installa da questo archivio", key="pal_install_tar"):
+    if palace_local.IS_WIN:
+        if palace_local.pending() == "after_wsl":
+            st.info(i18n.tr("Bentornato: dopo il riavvio si continua da qui. Se WSL risulta attivo, premi «Installa "
+                            "Palace»."))
+        st.markdown(i18n.tr("**Installazione guidata.** Palace gira su Linux: cm-FeedLab usa il Linux di Windows "
+                            "(WSL) con una sua piccola distribuzione già pronta, senza utenti da creare. I passi:"))
+        rows = _checks()
+        for c in rows:
+            icon = "✅" if c["ok"] else ("⚪" if c["ok"] is None else "❌")
+            st.markdown(f"{icon} **{i18n.tr(c['name'])}** — {c['detail']}")
+            if c["ok"] is False:
+                st.caption("➜ " + i18n.tr(c["fix"]))
+        if st.button("🔄 Ricontrolla", key="pal_recheck"):
+            _checks.clear()
+            _find.clear()
+            st.rerun()
+        wsl_ok = any(c["name"].startswith("WSL") and c["ok"] for c in rows)
+        vt_bad = any(c["name"].startswith("Virtualizzazione") and c["ok"] is False for c in rows)
+        if vt_bad:
+            st.warning(i18n.tr("Prima attiva la virtualizzazione nel BIOS/UEFI (istruzioni sopra), poi ricontrolla."))
+        if not wsl_ok:
+            if st.button("🐧 Attiva WSL (chiede conferma a Windows, poi riavvia il PC)", key="pal_wsl",
+                         disabled=vt_bad):
+                ok = palace_local.start_wsl_install()
+                st.toast(i18n.tr("Conferma la finestra di Windows, aspetta la fine e riavvia: cm-FeedLab si riapre da "
+                                 "solo e continua.") if ok else
+                         i18n.tr("Non sono riuscito ad avviare l'installazione di WSL."))
+            return False
+    if st.button("⬇️ Installa Palace", key="pal_install"):
+        _install_file()
+    pat = "cm-feedlab-wsl-…tar.gz" if palace_local.IS_WIN else "palace-…-linux-x86_64.tar.gz"
+    up = st.file_uploader(i18n.tr("oppure l'archivio già scaricato ({p})").format(p=pat), type=["gz"], key="pal_tar")
+    if up is not None and st.button("Installa da questo archivio", key="pal_install_tar"):
         p = Path(tempfile.gettempdir()) / up.name
         p.write_bytes(up.getvalue())
-        try:
-            r = palace_local.install(p, log=lambda m: None)
-            _find.clear()
-            st.success(r["message"])
-        except Exception as e:                     # noqa: BLE001
-            st.error(i18n.tr("Installazione non riuscita: {e}").format(e=e))
+        _install_file(p)
     return False
 
 

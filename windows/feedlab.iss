@@ -2,26 +2,39 @@
 #ifndef MyAppVersion
   #define MyAppVersion "0.0.0"
 #endif
+; test editions (cm-FeedLab Pro): own name, AppId, folder and shortcuts, installed next to cm-FeedLab
+#ifndef MyAppName
+  #define MyAppName "cm-FeedLab"
+#endif
+#ifndef MyAppIdGuid
+  #define MyAppIdGuid "38C267A2-E8A0-4EB4-BDF2-197896FACF35"
+#endif
+#ifndef MyAppDir
+  #define MyAppDir "cm-FeedLab"
+#endif
+#ifndef MyAppUserModelID
+  #define MyAppUserModelID "IZ0JNY.FeedLabCm"
+#endif
 
 [Setup]
 ; cm-FeedLab: own AppId, folder, registry key and shortcuts, so it lives next to FeedLab
-AppId={{38C267A2-E8A0-4EB4-BDF2-197896FACF35}
-AppName=cm-FeedLab
+AppId={{{#MyAppIdGuid}}
+AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-AppVerName=cm-FeedLab {#MyAppVersion}
+AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher=IZ0JNY
 AppPublisherURL=https://github.com/IZ0JNY/FeedLab-cm
 AppSupportURL=https://github.com/IZ0JNY/FeedLab-cm/issues
-DefaultDirName={localappdata}\Programs\cm-FeedLab
-DefaultGroupName=cm-FeedLab
+DefaultDirName={localappdata}\Programs\{#MyAppDir}
+DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=..\dist
-OutputBaseFilename=cm-FeedLab-Setup-{#MyAppVersion}
+OutputBaseFilename={#MyAppDir}-Setup-{#MyAppVersion}
 SetupIconFile=feedlab.ico
 UninstallDisplayIcon={app}\feedlab.ico
-UninstallDisplayName=cm-FeedLab {#MyAppVersion}
+UninstallDisplayName={#MyAppName} {#MyAppVersion}
 Compression=lzma2/ultra64
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
@@ -34,7 +47,7 @@ DirExistsWarning=no
 VersionInfoVersion={#MyAppVersion}
 VersionInfoCompany=IZ0JNY
 VersionInfoDescription=cm-FeedLab setup - 23/13/9/6/3 cm feed design
-VersionInfoProductName=cm-FeedLab
+VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoCopyright=(c) Ivan De Cesaris IZ0JNY - GPLv3
 LicenseFile=..\LICENSE
@@ -75,12 +88,12 @@ Type: files; Name: "{app}\python\FeedLab.exe"
 Source: "..\build\cm-FeedLab\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\cm-FeedLab"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"; Comment: "{cm:AppComment}"
-Name: "{autoprograms}\cm-FeedLab ({cm:InBrowser})"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop --browser"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"
-Name: "{autodesktop}\cm-FeedLab"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"; Tasks: desktopicon
+Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "{#MyAppUserModelID}"; Comment: "{cm:AppComment}"
+Name: "{autoprograms}\{#MyAppName} ({cm:InBrowser})"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop --browser"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "{#MyAppUserModelID}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "{#MyAppUserModelID}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; Description: "{cm:LaunchProgram,cm-FeedLab}"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: postinstall nowait skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\python"

@@ -32,7 +32,6 @@ IS_WIN = os.name == "nt"
 NO_WINDOW = oel.NO_WINDOW
 REPO_API = "https://api.github.com/repos/IZ0JNY/FeedLab-cm/releases"
 ASSET_RE = re.compile(r"^palace-.*-linux-x86_64\.tar\.gz$")
-WSL_DIR = ".cm-feedlab/palace"                   # inside the WSL home
 
 
 def native_dir() -> Path:
@@ -41,9 +40,22 @@ def native_dir() -> Path:
 
 
 # ------------------------------------------------------------------ WSL (Windows)
+# cm-FeedLab uses its OWN small Linux in WSL (distribution "cmFeedLab", imported from an archive with Palace already
+# inside, /opt/palace): no Microsoft Store, no Linux user to create, nothing to type, and the user's other WSL
+# distributions are not touched. The only manual step is enabling WSL once (administrator + restart).
+DISTRO = "cmFeedLab"
+WSL_ROOT = "/opt/palace"
+ROOTFS_RE = re.compile(r"^cm-feedlab-wsl-.*\.tar\.gz$")
+
+
 def _wsl(args: list[str], timeout: float = 60, input_: str | None = None) -> subprocess.CompletedProcess:
     return subprocess.run(["wsl.exe", *args], capture_output=True, timeout=timeout, input=input_,
                           creationflags=NO_WINDOW)
+
+
+def _sh(cmd: str, timeout: float = 120) -> subprocess.CompletedProcess:
+    """A command inside cm-FeedLab's distribution, as root."""
+    return _wsl(["-d", DISTRO, "-u", "root", "-e", "sh", "-c", cmd], timeout=timeout)
 
 
 def _dec(b: bytes) -> str:
@@ -53,33 +65,104 @@ def _dec(b: bytes) -> str:
     return b.decode("utf-8", "ignore")
 
 
+def _ps(cmd: str, timeout: float = 60) -> str:
+    r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", cmd], capture_output=True,
+                       text=True, timeout=timeout, creationflags=NO_WINDOW)
+    return (r.stdout or "").strip()
+
+
+def distro_dir() -> Path:
+    return Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "cm-FeedLab" / "wsl"
+
+
 def wsl_state() -> dict:
-    """{'present': wsl.exe found, 'distro': default distribution ready (WSL2), 'message': text for the user}."""
+    """{'present': WSL enabled and working, 'distro': cmFeedLab imported, 'version': 1|2, 'message'}"""
     if not IS_WIN:
         return {"present": False, "distro": False, "message": ""}
     if not shutil.which("wsl.exe"):
-        return {"present": False, "distro": False, "message": "WSL non è installato"}
+        return {"present": False, "distro": False, "message": "WSL non è attivo"}
     try:
-        r = _wsl(["-e", "sh", "-c", "uname -m && cat /etc/os-release | head -1"], timeout=120)
-        out = _dec(r.stdout)
-        if r.returncode == 0 and "x86_64" in out:
-            return {"present": True, "distro": True, "message": out.strip().splitlines()[-1]}
-        return {"present": True, "distro": False, "message": (_dec(r.stdout) + _dec(r.stderr)).strip()[:300]}
+        r = _wsl(["--list", "--verbose"], timeout=60)
+        txt = _dec(r.stdout) + _dec(r.stderr)
     except Exception as e:                         # noqa: BLE001
-        return {"present": True, "distro": False, "message": str(e)}
+        return {"present": False, "distro": False, "message": str(e)}
+    if r.returncode != 0 and not re.search(r"NAME\s+STATE", txt):
+        # "no installed distributions" also returns an error code but WSL itself works
+        if re.search(r"no installed distributions|nessuna distribuzione|wsl --install", txt, re.I) is None:
+            return {"present": False, "distro": False, "message": txt.strip()[:300]}
+    m = re.search(r"^\*?\s*%s\s+\S+\s+(\d)" % DISTRO, txt, re.M)
+    return {"present": True, "distro": bool(m), "version": int(m.group(1)) if m else None,
+            "message": ("Linux di cm-FeedLab pronto (WSL%s)" % m.group(1)) if m else "WSL attivo"}
+
+
+def checks() -> list[dict]:
+    """What the Windows PC needs, each with ok / detail / how to fix. Cheap: runs in a few seconds."""
+    out = []
+    if not IS_WIN:
+        return out
+    import platform
+    build = int((platform.version().split(".") + ["0", "0", "0"])[2] or 0)
+    out.append({"name": "Windows 10 (2004 o più recente) o Windows 11", "ok": build >= 19041,
+                "detail": "build %d" % build,
+                "fix": "Aggiorna Windows da Impostazioni → Windows Update (serve almeno la build 19041)."})
+    try:
+        info = json.loads(_ps("$c=Get-CimInstance Win32_ComputerSystem; $p=Get-CimInstance Win32_Processor | "
+                              "Select-Object -First 1; $d=Get-CimInstance Win32_LogicalDisk -Filter \"DeviceID='C:'\"; "
+                              "@{hyp=$c.HypervisorPresent; vt=$p.VirtualizationFirmwareEnabled; "
+                              "ram=$c.TotalPhysicalMemory; free=$d.FreeSpace} | ConvertTo-Json", timeout=60))
+    except Exception:                              # noqa: BLE001
+        info = {}
+    vt = bool(info.get("hyp") or info.get("vt"))
+    out.append({"name": "Virtualizzazione attiva (BIOS/UEFI)", "ok": vt if info else None,
+                "detail": "sì" if vt else ("no" if info else "non verificabile"),
+                "fix": "Riavvia, entra nel BIOS/UEFI (di solito Canc, F2 o F10 all'accensione) e attiva «Intel VT-x», "
+                       "«Intel Virtualization Technology» o «AMD-V / SVM Mode». Salva e riavvia."})
+    ram = float(info.get("ram") or 0) / 2 ** 30
+    out.append({"name": "Memoria RAM", "ok": ram >= 15 if ram else None, "detail": "%.0f GB" % ram if ram else "?",
+                "fix": "Con meno di 16 GB si simula il feed con la maglia «Prova veloce»; per la parabola intera "
+                       "servono 32 GB."})
+    free = float(info.get("free") or 0) / 2 ** 30
+    out.append({"name": "Spazio libero su C:", "ok": free >= 5 if free else None,
+                "detail": "%.0f GB" % free if free else "?",
+                "fix": "Servono circa 1 GB per Linux e Palace più 1–3 GB per ogni simulazione: libera spazio su C:."})
+    st = wsl_state()
+    out.append({"name": "WSL (Linux di Windows)", "ok": st["present"], "detail": st["message"],
+                "fix": "Premi «Attiva WSL», conferma la richiesta di Windows, aspetta la fine e riavvia il PC."})
+    out.append({"name": "Linux di cm-FeedLab con Palace", "ok": st["distro"], "detail": st["message"],
+                "fix": "Premi «Installa Palace»: cm-FeedLab scarica e prepara tutto da solo."})
+    return out
 
 
 def start_wsl_install() -> bool:
-    """Starts `wsl --install -d Ubuntu` as administrator (Windows asks for confirmation). A restart follows."""
+    """Enables WSL as administrator (Windows asks for confirmation); a restart follows. cm-FeedLab reopens by itself
+    after the restart (RunOnce) and continues the installation."""
     if not IS_WIN:
         return False
-    ps = ("Start-Process -Verb RunAs -FilePath wsl.exe -ArgumentList "
-          "'--install','-d','Ubuntu','--no-launch'")
+    ps = ("Start-Process -Verb RunAs -Wait -FilePath wsl.exe -ArgumentList '--install','--no-distribution'")
     try:
         subprocess.Popen(["powershell.exe", "-NoProfile", "-Command", ps], creationflags=NO_WINDOW)
+        oel.save_settings(palace_pending="after_wsl")
+        _reopen_after_restart()
         return True
     except Exception:                              # noqa: BLE001
         return False
+
+
+def _reopen_after_restart() -> None:
+    """HKCU RunOnce: cm-FeedLab opens once at the next logon (where the installation continues)."""
+    try:
+        import winreg
+        py = Path(sys.executable)
+        pyw = py.with_name("pythonw.exe") if py.with_name("pythonw.exe").exists() else py
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\RunOnce", 0,
+                            winreg.KEY_SET_VALUE) as k:
+            winreg.SetValueEx(k, "cm-FeedLab-Palace", 0, winreg.REG_SZ, f'"{pyw}" -m feedlab.desktop')
+    except Exception:                              # noqa: BLE001
+        pass
+
+
+def pending() -> str:
+    return str(oel.load_settings().get("palace_pending") or "")
 
 
 def to_wsl_path(p: str | Path) -> str:
@@ -98,15 +181,15 @@ def find() -> dict:
         st = wsl_state()
         if not st["distro"]:
             return {"ok": False, "where": "", "version": "", "root": "", "wsl": st,
-                    "message": "Serve WSL2 (Linux di Windows): " + st["message"]}
-        r = _wsl(["-e", "sh", "-c", f"cat ~/{WSL_DIR}/VERSION 2>/dev/null && test -x ~/{WSL_DIR}/bin/palace-x86_64.bin"
-                  " && echo $HOME"], timeout=60)
+                    "message": ("WSL attivo, Palace non ancora installato" if st["present"]
+                                else "Serve WSL (Linux di Windows): " + st["message"])}
+        r = _sh(f"cat {WSL_ROOT}/VERSION && test -x {WSL_ROOT}/bin/palace-x86_64.bin", timeout=120)
         out = _dec(r.stdout).split()
-        if r.returncode == 0 and len(out) >= 2:
-            return {"ok": True, "where": "wsl", "version": out[0], "root": f"{out[1]}/{WSL_DIR}", "wsl": st,
-                    "message": "Palace %s in WSL2 (%s)" % (out[0], st["message"])}
+        if r.returncode == 0 and out:
+            return {"ok": True, "where": "wsl", "version": out[0], "root": WSL_ROOT, "wsl": st,
+                    "message": "Palace %s nel Linux di cm-FeedLab (WSL%s)" % (out[0], st.get("version") or "")}
         return {"ok": False, "where": "", "version": "", "root": "", "wsl": st,
-                "message": "WSL2 pronto, Palace non ancora installato"}
+                "message": "Linux di cm-FeedLab presente ma senza Palace: reinstalla"}
     d = Path(os.environ.get("FEEDLAB_PALACE_DIR", native_dir()))
     exe = d / "bin" / "palace-x86_64.bin"
     if exe.exists():
@@ -117,18 +200,20 @@ def find() -> dict:
 
 # ------------------------------------------------------------------ installation
 def latest_asset(timeout: float = 30) -> dict:
-    """The newest release of cm-FeedLab that carries the Palace archive."""
+    """The newest release of cm-FeedLab that carries the Palace archive for this system (pre-releases included:
+    the test versions are pre-releases)."""
+    rx = ROOTFS_RE if IS_WIN else ASSET_RE
     rels = oel._http_json(REPO_API, timeout=timeout)
     for rel in rels:
         for a in rel.get("assets", []):
-            if ASSET_RE.match(a.get("name", "")):
+            if rx.match(a.get("name", "")):
                 return {"tag": rel["tag_name"], "name": a["name"], "url": a["browser_download_url"],
                         "size": a.get("size", 0)}
-    raise RuntimeError("nessuna release di cm-FeedLab con l'archivio di Palace")
+    raise RuntimeError("nessuna release di cm-FeedLab con l'archivio di Palace per questo sistema")
 
 
 def install(tar_path: str | Path | None = None, log=print, progress=None) -> dict:
-    """Downloads (or takes) the archive and unpacks it natively (Linux) or inside WSL2 (Windows), then tests it."""
+    """Linux: unpacks the Palace archive. Windows: imports cm-FeedLab's Linux (archive with Palace inside) in WSL."""
     if tar_path is None:
         a = latest_asset()
         log("Scarico %s (%.0f MB) da %s" % (a["name"], a["size"] / 1e6, a["tag"]))
@@ -138,13 +223,26 @@ def install(tar_path: str | Path | None = None, log=print, progress=None) -> dic
     tar_path = Path(tar_path)
     if IS_WIN:
         st = wsl_state()
-        if not st["distro"]:
-            raise RuntimeError("Serve WSL2: premi «Attiva WSL2», conferma, riavvia il PC e riprova")
-        src = to_wsl_path(tar_path)
-        cmd = f"mkdir -p ~/.cm-feedlab && rm -rf ~/{WSL_DIR} && tar -xzf '{src}' -C ~/.cm-feedlab && cat ~/{WSL_DIR}/VERSION"
-        r = _wsl(["-e", "sh", "-c", cmd], timeout=600)
+        if not st["present"]:
+            raise RuntimeError("WSL non è attivo: premi «Attiva WSL», conferma, riavvia il PC e riprova")
+        if not ROOTFS_RE.match(tar_path.name):
+            raise RuntimeError("su Windows serve l'archivio cm-feedlab-wsl-….tar.gz (Linux con Palace dentro)")
+        if st["distro"]:
+            _wsl(["--unregister", DISTRO], timeout=300)
+        dd = distro_dir()
+        if dd.exists():
+            shutil.rmtree(dd, ignore_errors=True)
+        dd.mkdir(parents=True, exist_ok=True)
+        ver = os.environ.get("FEEDLAB_WSL_VERSION", "2")
+        log("Preparo il Linux di cm-FeedLab (WSL%s)..." % ver)
+        r = _wsl(["--import", DISTRO, str(dd), str(tar_path), "--version", ver], timeout=1800)
+        txt = (_dec(r.stdout) + _dec(r.stderr)).strip()
         if r.returncode != 0:
-            raise RuntimeError("installazione in WSL2 non riuscita: " + (_dec(r.stdout) + _dec(r.stderr))[:400])
+            hint = ""
+            if re.search(r"virtuali|HCS_E_HYPERV|0x80370102|BIOS", txt, re.I):
+                hint = (" — La virtualizzazione è spenta: attivala nel BIOS/UEFI (Intel VT-x o AMD-V/SVM) e riprova.")
+            raise RuntimeError("importazione in WSL non riuscita: " + txt[:400] + hint)
+        oel.save_settings(palace_pending="")
     else:
         d = native_dir()
         if d.exists():
@@ -164,7 +262,7 @@ def install(tar_path: str | Path | None = None, log=print, progress=None) -> dic
 def self_test() -> dict:
     """Palace starts and its MPI works (no simulation)."""
     try:
-        r = _run_shell("bin/mpiexec -n 1 bin/palace-x86_64.bin --help", timeout=120)
+        r = _run_shell("bin/mpiexec -n 1 bin/palace-x86_64.bin --help", timeout=300)
         txt = _dec(r.stdout) + _dec(r.stderr)
         ok = "palace" in txt.lower() or "usage" in txt.lower()
         return {"ok": ok, "message": "Palace parte" if ok else txt[-400:]}
@@ -177,7 +275,7 @@ def _run_shell(cmd: str, timeout: float = 120) -> subprocess.CompletedProcess:
     if not f["ok"]:
         raise RuntimeError(f["message"])
     if f["where"] == "wsl":
-        return _wsl(["-e", "sh", "-c", f"cd ~/{WSL_DIR} && {cmd}"], timeout=timeout)
+        return _sh(f"cd {WSL_ROOT} && {cmd}", timeout=timeout)
     return subprocess.run(["sh", "-c", cmd], cwd=f["root"], capture_output=True, timeout=timeout)
 
 
@@ -201,7 +299,7 @@ def run_palace(jd: str | Path, np_: int = 0, threads: int = 0) -> int:
              f"'{root}/bin/palace-x86_64.bin' palace.json > palace.log 2>&1")
     t0 = time.time()
     if f["where"] == "wsl":
-        cmd = ["wsl.exe", "-e", "sh", "-c", inner.format(dir=to_wsl_path(jd))]
+        cmd = ["wsl.exe", "-d", DISTRO, "-u", "root", "-e", "sh", "-c", inner.format(dir=to_wsl_path(jd))]
         p = subprocess.Popen(cmd, cwd=str(jd), creationflags=NO_WINDOW)
     else:
         p = subprocess.Popen(["sh", "-c", inner.format(dir=str(jd))], cwd=str(jd))
