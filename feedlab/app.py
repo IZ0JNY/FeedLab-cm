@@ -1421,6 +1421,9 @@ with tabs[0]:
                                     on_change=_clamp, **kw)
             else:
                 v = st.number_input(label, None, None, step=step, key=key, on_change=_clamp, **kw)
+            # hidden minimum read by the core page script (feedlab_core/numinput.py, core PR 30): a number still
+            # below it («2» on the way to 240) is not applied while it is being typed (Rainer DF5MO, 8/12/2026)
+            st.markdown(f'<span class="fl-numlim" data-lo="{vlo!r}" hidden></span>', unsafe_allow_html=True)
             if S.get(msg_key):
                 st.warning(S[msg_key], icon="⚠️")
             v = min(max(float(default) / k if v is None else float(v), vlo), vhi)   # a project file out of range
