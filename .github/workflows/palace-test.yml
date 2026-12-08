@@ -1,0 +1,112 @@
+name: Palace, Linux per WSL e prova dell'installazione
+
+# Prende l'ultimo archivio di Palace compilato da palace.yml su questo ramo, ne fa il Linux per WSL
+# (Ubuntu Base 24.04 + /opt/palace, da importare con wsl --import) e prova l'installazione vera come la fa l'app
+# con il codice di FeedLab-core (feedlab_core.palace_local), su Linux pulito e su Windows con WSL.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/palace_test/**", ".github/workflows/palace-test.yml"]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "run di palace.yml con l'archivio (vuoto = l'ultimo riuscito su questo ramo)"
+        required: false
+      core_ref:
+        description: "ramo di FeedLab-core da provare"
+        required: false
+        default: "claude/project-thread-br634i"
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  CORE_REF: ${{ github.event.inputs.core_ref || 'claude/project-thread-br634i' }}
+
+jobs:
+  rootfs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ultimo archivio di Palace
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id="${{ github.event.inputs.run_id }}"
+          if [ -z "$id" ]; then
+            id=$(gh api "repos/${{ github.repository }}/actions/workflows/palace.yml/runs?branch=${{ github.ref_name }}&status=success&per_page=1" --jq '.workflow_runs[0].id')
+          fi
+          [ -n "$id" ] && [ "$id" != "null" ] || { echo "::error::nessuna compilazione riuscita di palace.yml"; exit 1; }
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: palace-linux-x86_64
+          path: palace-pkg
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+      - name: Linux con Palace dentro
+        run: |
+          v=$(basename palace-pkg/palace-*-linux-x86_64.tar.gz | sed 's/palace-\(.*\)-linux-x86_64.tar.gz/\1/')
+          sudo bash tools/palace_test/make_wsl_rootfs.sh palace-pkg/*.tar.gz "feedlab-wsl-palace-$v.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: palace-wsl-rootfs
+          path: feedlab-wsl-*.tar.gz
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        with:
+          name: palace-linux-x86_64
+          path: palace-pkg/*.tar.gz
+          retention-days: 90
+
+  linux:
+    needs: rootfs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: FeedLab-core
+        run: git clone -q --depth 1 --branch "$CORE_REF" https://github.com/IZ0JNY/FeedLab-core.git core-test
+      - uses: actions/download-artifact@v4
+        with:
+          name: palace-linux-x86_64
+          path: palace-pkg
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pacchetti Python
+        run: |
+          sudo apt-get install -y -q libglu1-mesa libxcursor1 libxinerama1 libxft2
+          python -m pip install -q numpy scipy matplotlib plotly gmsh
+      - name: Installa e simula (nessuna libreria di sistema in più)
+        run: python tools/palace_test/install_test_core.py core-test palace-pkg/*.tar.gz
+
+  windows-wsl:
+    needs: rootfs
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: FeedLab-core
+        run: git clone -q --depth 1 --branch "$env:CORE_REF" https://github.com/IZ0JNY/FeedLab-core.git core-test
+      - uses: actions/download-artifact@v4
+        with:
+          name: palace-wsl-rootfs
+          path: palace-pkg
+      - uses: Vampire/setup-wsl@v5
+        with:
+          distribution: Ubuntu-22.04
+      - name: WSL presente
+        run: wsl.exe -e sh -c "uname -a; nproc; free -g"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pacchetti Python
+        run: python -m pip install -q numpy scipy matplotlib plotly gmsh
+      - name: Installa in WSL e simula
+        shell: pwsh
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python tools/palace_test/install_test_core.py core-test (Get-ChildItem palace-pkg\*.tar.gz).FullName
