@@ -42,6 +42,23 @@ python -m pip install --upgrade pip
 python -m pip install --target "$build\python\Lib\site-packages" --no-warn-script-location `
   -r "$root\requirements-desktop.txt" pip setuptools
 if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
+# gmsh (Palace): la DLL sta nei "data" del wheel e con --target non finisce accanto a gmsh.py
+$sp = "$build\python\Lib\site-packages"
+if ((Test-Path "$sp\gmsh.py") -and -not (Get-ChildItem "$sp" -Filter "gmsh*.dll" -ErrorAction SilentlyContinue)) {
+  $dll = Get-ChildItem -Recurse "$build\python" -Filter "gmsh*.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $dll) {
+    $wd = Join-Path $env:TEMP "gmshwhl"; Remove-Item -Recurse -Force $wd -ErrorAction SilentlyContinue
+    $gv = (Get-ChildItem "$sp" -Directory -Filter "gmsh-*.dist-info" | Select-Object -First 1).Name -replace '^gmsh-(.*)\.dist-info$','$1'
+    python -m pip download --no-deps --only-binary=:all: -d $wd "gmsh==$gv"
+    if ($LASTEXITCODE -ne 0) { throw "gmsh wheel download failed" }
+    $whl = Get-ChildItem $wd -Filter "gmsh-*.whl" | Select-Object -First 1
+    Copy-Item $whl.FullName "$wd\g.zip"; Expand-Archive "$wd\g.zip" -DestinationPath "$wd\x"
+    $dll = Get-ChildItem -Recurse "$wd\x" -Filter "gmsh*.dll" | Select-Object -First 1
+  }
+  if (-not $dll) { throw "gmsh DLL not found" }
+  Copy-Item $dll.FullName "$sp\"
+  Write-Host "gmsh DLL: $($dll.Name) -> site-packages"
+}
 
 # 3. the app
 New-Item -ItemType Directory -Force "$build\app" | Out-Null
