@@ -17,7 +17,10 @@ def _w2imu():
 
 
 def test_mesh_and_config(tmp_path):
-    pytest.importorskip("gmsh")
+    try:
+        import gmsh  # noqa: F401
+    except (ImportError, OSError) as e:  # es. libGLU.so.1 mancante sul runner
+        pytest.skip(f"gmsh non disponibile: {e}")
     info = palace_sim.mesh_from_geometry(_w2imu(), tmp_path, div_air=4, div_metal=8, port_h=0.5)
     assert info["n_tets"] > 1000 and len(info["ports"]) == 1 and (tmp_path / "mesh.msh").exists()
     cfg = json.loads(palace_sim.write_config(tmp_path, band=(5.5, 6.0, 11)).read_text())
