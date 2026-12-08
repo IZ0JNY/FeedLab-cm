@@ -24,12 +24,15 @@ P="$W/pkg/palace"; rm -rf "$W/pkg"; mkdir -p "$P/bin" "$P/lib"
 cp "$W/install/bin/palace-x86_64.bin" "$P/bin/"
 cp -r "$W/install/bin/schema" "$P/bin/" 2>/dev/null || true
 cp "$(readlink -f "$(command -v mpiexec.hydra)")" "$P/bin/mpiexec"
+# mpiexec (hydra) starts its helper from its own folder
+HP=$(command -v hydra_pmi_proxy || find /usr -name hydra_pmi_proxy -type f | head -1)
+cp "$(readlink -f "$HP")" "$P/bin/hydra_pmi_proxy"
 # librerie condivise non di sistema (tutto tranne glibc/loader)
-for exe in "$P/bin/palace-x86_64.bin" "$P/bin/mpiexec"; do
+for exe in "$P/bin/palace-x86_64.bin" "$P/bin/mpiexec" "$P/bin/hydra_pmi_proxy"; do
   ldd "$exe" | awk '/=> \//{print $3}' | grep -vE '/(libc|libm|libdl|libpthread|librt|ld-linux)[.-]' \
     | xargs -r -I{} cp -Ln {} "$P/lib/"
 done
-patchelf --set-rpath '$ORIGIN/../lib' "$P/bin/palace-x86_64.bin" "$P/bin/mpiexec"
+patchelf --set-rpath '$ORIGIN/../lib' "$P/bin/palace-x86_64.bin" "$P/bin/mpiexec" "$P/bin/hydra_pmi_proxy"
 for so in "$P"/lib/*.so*; do patchelf --set-rpath '$ORIGIN' "$so" || true; done
 echo "$VER" > "$P/VERSION"
 cp src/LICENSE "$P/LICENSE-Palace" ; cp src/THIRD-PARTY-LICENSES "$P/" 2>/dev/null || true

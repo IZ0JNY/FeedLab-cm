@@ -119,7 +119,7 @@ function PrevDir(var D: String): Boolean;
 var
   K: String;
 begin
-  K := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{38C267A2-E8A0-4EB4-BDF2-197896FACF35}_is1';
+  K := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{{#MyAppIdGuid}}_is1';
   Result := RegQueryStringValue(HKCU, K, 'InstallLocation', D) or RegQueryStringValue(HKLM, K, 'InstallLocation', D);
   if Result then
   begin

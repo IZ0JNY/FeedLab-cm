@@ -5,9 +5,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def _iss() -> str:
+    """feedlab.iss as Inno Setup compiles it for the normal edition: {#MyApp...} replaced by their #define defaults
+    (build.ps1 -Edition Pro passes other values on the command line)."""
+    import re
+    iss = (ROOT / "windows" / "feedlab.iss").read_text(encoding="utf-8-sig")
+    defs = dict(re.findall(r'^\s*#define\s+(\w+)\s+"([^"]*)"', iss, re.M))
+    return re.sub(r"\{#(\w+)\}", lambda m: defs.get(m.group(1), m.group(0)), iss)
+
+
 def test_no_modified_interpreter():
     build = (ROOT / "windows" / "build.ps1").read_text(encoding="utf-8")
-    iss = (ROOT / "windows" / "feedlab.iss").read_text(encoding="utf-8-sig")
+    iss = _iss()
     assert "rcedit-x64.exe" not in build and "& $rcedit" not in build and 'Copy-Item "$build\\python\\pythonw.exe"' not in build
     for line in iss.splitlines():
         if line.startswith(("Name:", "Filename:")) and "Filename:" in line:
@@ -18,7 +27,7 @@ def test_no_modified_interpreter():
 def test_shortcuts_share_the_app_id():
     """Each shortcut carries the AppUserModelID of the program it starts (FeedLab or EMELab)."""
     from feedlab import desktop
-    iss = (ROOT / "windows" / "feedlab.iss").read_text(encoding="utf-8-sig")
+    iss = _iss()
     shortcuts = [l for l in iss.splitlines() if l.startswith('Name: "{auto')]
     assert shortcuts
     for l in shortcuts:
@@ -35,7 +44,7 @@ def test_checksums_published():
 
 def test_installer_does_not_download_openems():
     """openEMS is installed from inside the app (tab Full-wave openEMS), never by the setup."""
-    iss = (ROOT / "windows" / "feedlab.iss").read_text(encoding="utf-8-sig")
+    iss = _iss()
     assert "openems" not in iss.lower()
 
 
@@ -53,7 +62,7 @@ def test_signing_is_optional():
 
 def test_existing_folder_is_reported_and_output_kept():
     """Installing over an existing FeedLab says so (IT/EN) and asks; only python\\ and app\\ are wiped, never output\\."""
-    iss = (ROOT / "windows" / "feedlab.iss").read_text(encoding="utf-8-sig")
+    iss = _iss()
     assert "italian.AlreadyThere=" in iss and "english.AlreadyThere=" in iss
     assert "CustomMessage('AlreadyThere')" in iss and "function InitializeSetup" in iss and "wpReady" in iss
     assert "WizardSilent" in iss                      # silent installs/updates never stop on the question
@@ -64,7 +73,7 @@ def test_existing_folder_is_reported_and_output_kept():
 
 def test_own_identity_next_to_feedlab():
     """cm-FeedLab installs next to FeedLab: another AppId, folder, registry key and taskbar id."""
-    iss = (ROOT / "windows" / "feedlab.iss").read_text(encoding="utf-8-sig")
+    iss = _iss()
     assert "6E3F2A41-9B0C-4E5D-A7C2-2F1E0D5B8C47" not in iss          # FeedLab's AppId
     assert "DefaultDirName={localappdata}\Programs\cm-FeedLab" in iss and 'Subkey: "Software\cm-FeedLab"' in iss
     assert 'AppUserModelID: "IZ0JNY.FeedLabCm"' in iss and "OutputBaseFilename=cm-FeedLab-Setup-" in iss

@@ -33,6 +33,8 @@ jobs:
           ./windows/build.ps1 -Version $v -Edition Pro
       - name: Il programma installato si chiama cm-FeedLab Pro e ha la scheda Palace
         shell: pwsh
+        env:
+          PYTHONIOENCODING: utf-8
         run: |
           $setup = Get-ChildItem dist\cm-FeedLab-Pro-Setup-*.exe | Select-Object -First 1
           Start-Process -Wait $setup.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/CURRENTUSER"
