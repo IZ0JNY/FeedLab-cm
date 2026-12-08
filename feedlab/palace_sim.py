@@ -50,7 +50,12 @@ def status(jd: Path, stage: str, **kw) -> None:
 
 
 def _gmsh():
-    import gmsh
+    try:
+        import gmsh
+    except OSError as e:  # Linux senza libGLU/libXcursor: la libreria gmsh non si carica
+        raise RuntimeError(
+            f"Gmsh non si carica ({e}). Su Linux installa le librerie grafiche: "
+            "sudo apt install libglu1-mesa libxcursor1 libxinerama1 libxft2") from e
     if not gmsh.isInitialized():
         gmsh.initialize(readConfigFiles=False)
     gmsh.option.setNumber("General.Terminal", 0)
