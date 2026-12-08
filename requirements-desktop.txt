@@ -7,3 +7,5 @@ truststore>=0.9
 # connector datasheet read offline (Ingresso coassiale): OCR of scanned drawings/pictures, PDF pages rendered
 rapidocr_onnxruntime>=1.2
 pypdfium2>=4.0
+# Palace (FEM in frequenza, scheda ⑧ del tab openEMS): maglia di tetraedri dal feed o da uno STEP
+gmsh>=4.13

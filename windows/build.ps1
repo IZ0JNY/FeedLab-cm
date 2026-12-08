@@ -9,7 +9,8 @@
 #>
 param(
   [string]$Version = "",
-  [string]$PyVersion = ""
+  [string]$PyVersion = "",
+  [string]$Edition = ""        # test edition, e.g. "Pro": cm-FeedLab Pro, installed next to cm-FeedLab
 )
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
@@ -41,6 +42,23 @@ python -m pip install --upgrade pip
 python -m pip install --target "$build\python\Lib\site-packages" --no-warn-script-location `
   -r "$root\requirements-desktop.txt" pip setuptools
 if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
+# gmsh (Palace): la DLL sta nei "data" del wheel e con --target non finisce accanto a gmsh.py
+$sp = "$build\python\Lib\site-packages"
+if ((Test-Path "$sp\gmsh.py") -and -not (Get-ChildItem "$sp" -Filter "gmsh*.dll" -ErrorAction SilentlyContinue)) {
+  $dll = Get-ChildItem -Recurse "$build\python" -Filter "gmsh*.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $dll) {
+    $wd = Join-Path $env:TEMP "gmshwhl"; Remove-Item -Recurse -Force $wd -ErrorAction SilentlyContinue
+    $gv = (Get-ChildItem "$sp" -Directory -Filter "gmsh-*.dist-info" | Select-Object -First 1).Name -replace '^gmsh-(.*)\.dist-info$','$1'
+    python -m pip download --no-deps --only-binary=:all: -d $wd "gmsh==$gv"
+    if ($LASTEXITCODE -ne 0) { throw "gmsh wheel download failed" }
+    $whl = Get-ChildItem $wd -Filter "gmsh-*.whl" | Select-Object -First 1
+    Copy-Item $whl.FullName "$wd\g.zip"; Expand-Archive "$wd\g.zip" -DestinationPath "$wd\x"
+    $dll = Get-ChildItem -Recurse "$wd\x" -Filter "gmsh*.dll" | Select-Object -First 1
+  }
+  if (-not $dll) { throw "gmsh DLL not found" }
+  Copy-Item $dll.FullName "$sp\"
+  Write-Host "gmsh DLL: $($dll.Name) -> site-packages"
+}
 
 # 3. the app
 New-Item -ItemType Directory -Force "$build\app" | Out-Null
@@ -71,13 +89,16 @@ openEMS (opzionale, per la deep analysis full-wave): scheda "Full-wave openEMS" 
 Progetto: https://github.com/IZ0JNY/FeedLab-cm
 "@
 
+if ($Edition) { Set-Content -Encoding ascii -NoNewline "$build\app\feedlab\EDITION" $Edition }
+
 # 5. precompile and self-test with the embedded interpreter
 & "$build\python\python.exe" -m compileall -q "$build\app\feedlab" "$build\app\feedlab_x" "$build\app\feedlab_core" | Out-Null
 & "$build\python\python.exe" -m feedlab.desktop --selftest
 if ($LASTEXITCODE -ne 0) { throw "self-test failed" }
 
 # 6. portable zip
-$portable = Join-Path $dist "cm-FeedLab-$Version-portable.zip"
+$stem = if ($Edition) { "cm-FeedLab-$Edition" } else { "cm-FeedLab" }
+$portable = Join-Path $dist "$stem-$Version-portable.zip"
 if (Test-Path $portable) { Remove-Item $portable }
 Compress-Archive -Path $build -DestinationPath $portable -CompressionLevel Optimal
 
@@ -88,7 +109,13 @@ if (-not $iscc) {
                    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe")) { if (Test-Path $p) { $iscc = $p } }
 }
 if ($iscc) {
-  & $iscc "/DMyAppVersion=$Version" "$root\windows\feedlab.iss"
+  if ($Edition) {
+    & $iscc "/DMyAppVersion=$Version" "/DMyAppName=cm-FeedLab $Edition" "/DMyAppDir=cm-FeedLab-$Edition" `
+      "/DMyAppIdGuid=7D3B9A51-4C2E-4F8A-9B6D-0E5F1A2C3D4E" "/DMyAppUserModelID=IZ0JNY.FeedLabCm$Edition" `
+      "$root\windows\feedlab.iss"
+  } else {
+    & $iscc "/DMyAppVersion=$Version" "$root\windows\feedlab.iss"
+  }
   if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
 } else {
   Write-Warning "Inno Setup non trovato: creato solo lo zip portatile."

@@ -47,6 +47,13 @@ APPS = {
     "feedlab": dict(main="feedlab_main.py", title="cm-FeedLab — feed per parabole a 23, 13, 9, 6 e 3 cm",
                     app_id="IZ0JNY.FeedLabCm", ico="feedlab.ico", name="cm-FeedLab", emoji="📡"),
 }
+try:                                    # test edition (cm-FeedLab Pro): own name, title and taskbar id
+    from feedlab import APP_NAME as _NAME, EDITION as _ED
+    if _ED:
+        APPS["feedlab"].update(title=APPS["feedlab"]["title"].replace("cm-FeedLab", _NAME), name=_NAME,
+                               app_id="IZ0JNY.FeedLabCm" + _ED)
+except Exception:                       # noqa: BLE001
+    pass
 APP = APPS["feedlab"]
 APP_ID = APP["app_id"]
 
