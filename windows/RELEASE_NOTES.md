@@ -1,3 +1,17 @@
+## cm-FeedLab 1.0 per Windows e Linux / for Windows and Linux
+
+**Installazione / Installation:** Windows: `cm-FeedLab-Setup-1.0.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-1.0-portable.zip` (cartella / folder `cm-FeedLab`, avvio / start `cm-FeedLab.bat`). Linux: `cm-FeedLab-1.0-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
+
+### 🇮🇹 Novità
+- **Zoom nelle viste 3D**: pulsanti 🔍+ / 🔍− nella barra di ogni grafico 3D; la rotella continua a scorrere la pagina.
+- **Crediti**: Rainer DF5MO per il collaudo dell'export CST/FEKO e della piastrina λ/4.
+
+### 🇬🇧 What's new
+- **Zoom in the 3D views**: 🔍+ / 🔍− buttons in the bar of every 3D chart; the mouse wheel still scrolls the page.
+- **Credits**: Rainer DF5MO for testing the CST/FEKO export and the λ/4 plate.
+
+---
+
 ## cm-FeedLab 0.9 beta per Windows e Linux / for Windows and Linux
 
 **Versione di prova per i beta tester / Test version for beta testers.** Segnalate i problemi con il pulsante «Segnala un problema» / Please report problems with the «Report a problem» button.

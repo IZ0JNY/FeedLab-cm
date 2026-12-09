@@ -282,7 +282,7 @@ The window has the **sidebar** on the left and the **tabs** at the top, to be us
 
 **Number fields.** The value you type is taken by itself about one second after the last key: there is no need to press Enter or leave the field. You can type a number **one digit at a time**, even slowly: the field does not jump back while you type (for «450» you see 4, then 45, then 450) and the value is checked only at the end. If you type a value out of range, cm-FeedLab puts the nearest limit in the field and writes a warning below it with the minimum, the maximum and the value used (for example «5000 cm is more than the allowed maximum (1500 cm): set to 1500 cm»). The **?** of every field always gives the allowed values.
 
-**3D charts.** In every 3D view the **mouse wheel** scrolls the page, **Ctrl + wheel** (⌘ + wheel on a Mac) zooms, **dragging** rotates and **🏠** in the chart toolbar goes back to the whole view.
+**3D charts.** In every 3D view the **mouse wheel** scrolls the page, **🔍+ / 🔍−** in the chart toolbar zoom in and out, **dragging** rotates and **🏠** goes back to the whole view.
 
 ### 4.2 The sidebar, field by field
 
@@ -564,7 +564,7 @@ The **G/T (prime focus, W1GHZ 2014 model)** box computes the G/T with receiver N
 
 ![3D pattern of the W2IMU at 2320 MHz]({IMG}/s57_lobe3d.jpg)
 
-**🧊 3D model** shows the solid of the feed in the chosen material, with the **Quarter cut (see the inside)** box. The model is the same as the STEP and STL, with the connector holes. In all 3D views: the **wheel** scrolls the page, **Ctrl + wheel** (⌘ + wheel on a Mac) zooms, **drag** rotates, **🏠** goes back to the whole part.
+**🧊 3D model** shows the solid of the feed in the chosen material, with the **Quarter cut (see the inside)** box. The model is the same as the STEP and STL, with the connector holes. In all 3D views: the **wheel** scrolls the page, **🔍+ / 🔍−** in the chart toolbar zoom in and out, **drag** rotates, **🏠** goes back to the whole part.
 
 ![3D model of the KB2SA at 1296 MHz, quarter cut]({IMG}/s12_model3d.jpg)
 
