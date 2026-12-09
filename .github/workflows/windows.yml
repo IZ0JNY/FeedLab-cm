@@ -206,6 +206,12 @@ jobs:
             dist/SHA256SUMS.txt
             dist/screenshot.png
           retention-days: 30
+      # the installer alone, as a direct .exe (no zip) to download from the run page (Ivan, 9/12/2026)
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/cm-FeedLab-Setup-*.exe
+          archive: false
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: cm-FeedLab-Windows-portable-${{ steps.ver.outputs.version }}
