@@ -359,7 +359,7 @@ def _full_3d(feed):
     elif feed.shape == "round" and feed.seat == "flat":
         st.caption(i18n.tr("Zona spianata (in arancio) sotto ogni flangia: {a:g} × {a:g} mm, profonda {g:.2f} mm, "
                            "restano {w:.2f} mm di parete.").format(a=feed.con.flange, g=si["gap"], w=si["wall_left"]))
-    st.caption("Trascina per ruotare · Ctrl + rotella per lo zoom.")
+    st.caption("Trascina per ruotare · 🔍+ / 🔍− per lo zoom.")
 
 
 @st.cache_data(show_spinner=False, max_entries=20)
