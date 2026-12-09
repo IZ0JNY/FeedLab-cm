@@ -20,6 +20,8 @@ from feedlab import diagnostics as _diag
 from feedlab import i18n
 from feedlab import deep_analysis, explore, geometry, materials, openems_local, openems_sim, spacemap, wizard
 from feedlab.waveguide import wavelength_mm
+from feedlab_core import openems_local as _core_oems   # auto_bindings (core, same install and Python checks)
+from feedlab_core import openems_stop                  # band lock + ⏹️ Ferma while openEMS works (core)
 
 st = i18n.wrap(_st)
 
@@ -97,6 +99,14 @@ def _env_state(S, refresh=False):
             env["own_support"] = openems_local.python_support(info, inst)
             if not env["own_support"]["ok"]:
                 env["others"] = [p for p in openems_local.supported_pythons(inst) if p != own]
+            elif not S.get("oems_auto_bind_tried"):
+                # every new version of cm-FeedLab comes with a fresh Python: the openEMS bindings pip-installed into
+                # the old one are gone. When openEMS is there and its wheels fit, put them back by themselves, once
+                # per session, without asking (Ivan 2026-12-09); otherwise the usual notice and button stay
+                S["oems_auto_bind_tried"] = True
+                with st.spinner(i18n.tr("Collego openEMS a cm-FeedLab (binding Python, una volta dopo ogni "
+                                        "aggiornamento)...")):
+                    env["py"] = _core_oems.auto_bindings(own, inst)
         S["oems_env"] = env
     return S["oems_env"]
 
@@ -450,6 +460,7 @@ def _elevation_panel(S, geo, dish, el: float):
 
 def _new_section(S, geo, dish):
     env = _env_state(S)
+    _stop_bar("oems_stop_new")
     if isinstance(geo, geometry.RectHornGeometry):
         st.warning("L'analisi full-wave automatica copre i feed a simmetria di rotazione (non le trombe rettangolari e diagonali).")
         return
@@ -624,10 +635,17 @@ def _new_section(S, geo, dish):
                 st.code(pv["log"][-6000:] or "…")
 
 
+@_auto("3s")
+def _stop_bar(key):
+    """What openEMS is doing and a well visible ⏹️ Ferma (with confirmation), refreshed by itself (core)."""
+    openems_stop.render_bar(_st, key=key)
+
+
 # ================================================================== 3. jobs
 def _jobs_section(S):
     if st.button("🔄 Aggiorna lo stato", key="oems_jobs_refresh"):
         st.rerun()
+    _stop_bar("oems_stop_jobs")
     jobs = openems_local.list_jobs()
     if any(j["state"] in ("running", "queued") for j in jobs):
         _jobs_live(S)
@@ -665,9 +683,10 @@ def _jobs_list(jobs, kp=""):
                 st.rerun()
         elif j["state"] == "error":
             c[2].markdown(f"<small>{j['error'][:160]}</small>", unsafe_allow_html=True)
+        if j["state"] in ("running", "queued"):      # in sight, not in the ⋯ menu; asks first (core)
+            openems_stop.stop_button(c[3], kp + "stop" + j["name"], lambda d=j["dir"]: openems_local.stop_job(d),
+                                     what="one", state=_st.session_state)
         with c[3].popover("⋯"):
-            if j["state"] in ("running", "queued") and st.button("⏹️ Ferma", key=kp + "stop" + j["name"]):
-                openems_local.stop_job(j["dir"])
             if st.button("📂 Apri cartella", key=kp + "open" + j["name"]):
                 openems_local.open_folder(j["dir"])
             if j["state"] not in ("running", "queued") and st.button("🗑️ Elimina", key=kp + "del" + j["name"]):

@@ -921,6 +921,19 @@ def _apply_project(p: dict):
 from feedlab_x import project as _project_mod  # noqa: E402
 _ax.apply_pending(S, _apply_project, _project_mod.load)   # an example handed over by the other interface
 from feedlab import freqlock as _freqlock  # noqa: E402
+from feedlab_core import openems_stop as _oems_stop  # noqa: E402  band locked + ⏹️ Ferma while openEMS works (core)
+
+
+def _band_lock_live():
+    """Under the band menu while openEMS works: «Simulazione in corso: attendi la fine o fermala» and ⏹️ Ferma.
+    Refreshed every few seconds; when openEMS is done (or stopped) the whole page reruns and the menu is free
+    again (Ivan, 2026-12-09). The plain streamlit (_st): the core writes both languages itself."""
+    if not _oems_stop.render_band_lock(_st, key="band_lock"):
+        _st.rerun()
+
+
+if getattr(_st, "fragment", None):
+    _band_lock_live = _st.fragment(run_every="5s")(_band_lock_live)
 
 with st.sidebar:
     st.title(f"📡 cm-FeedLab {feedlab.__version__}")
@@ -928,11 +941,16 @@ with st.sidebar:
     st.caption("Bande L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY")
     _ax.sidebar(_st, S, i18n.get_lang(), _ax.opener(S, _apply_project, _project_mod.load, True))
     _bands = list(BANDS) + [_OTHER]
+    # a simulation running or waiting in a queue keeps its band: the menu is locked until it ends or is stopped
+    # (the first choice stays free: with no band yet there is nothing to keep)
+    _oems_busy = bool(S.get("band_sel")) and _oems_stop.band_locked()
     band = st.selectbox("Banda", _bands, index=None, placeholder="Seleziona frequenza", key="band_sel",
-                        on_change=_freqlock.changed)
+                        on_change=_freqlock.changed, disabled=_oems_busy)
     if band != _X_LABEL:                  # another band: the 23-6 cm interface takes over (feedlab_main.py)
         st.rerun()
-    _freqlock.sidebar(band, _T)       # the project's frequency is locked once the feed is chosen (Ivan 5/12/2026)
+    if _oems_busy:
+        _band_lock_live()
+    _freqlock.sidebar(band, _T, busy=_oems_busy)   # the project's frequency is locked once the feed is chosen (Ivan 5/12/2026)
     S.f_ghz = BANDS[band]
     _of = S.get("overrides_f")
     if S.f_ghz and _of and abs(S.f_ghz - _of) > 0.005 * _of:
