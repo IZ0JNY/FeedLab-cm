@@ -54,7 +54,8 @@ def _fragment(fn):
 if "lang" not in S:
     S.lang = i18n.default_lang()
 i18n.set_lang(S.lang)
-st.set_page_config(page_title="cm-FeedLab — feed per parabole a 23, 13, 9, 6 e 3 cm", page_icon="📡", layout="wide")
+_FAVICON = Path(__file__).with_name("icon.png")          # aluminium icon (windows/make_icon.py)
+st.set_page_config(page_title="cm-FeedLab — feed per parabole a 23, 13, 9, 6 e 3 cm", page_icon=str(_FAVICON) if _FAVICON.exists() else "📡", layout="wide")
 from feedlab import beta as _beta
 _bst = _beta.status()
 if _bst["expiry"]:                                 # 30-day test builds only (off since 0.4.15)
@@ -958,6 +959,19 @@ def _apply_project(p: dict):
 from feedlab import project as _project_mod  # noqa: E402
 _ax.apply_pending(S, _apply_project, _project_mod.load)   # an example handed over by the other interface
 from feedlab import freqlock as _freqlock  # noqa: E402
+from feedlab_core import openems_stop as _oems_stop  # noqa: E402  band locked + ⏹️ Ferma while openEMS works (core)
+
+
+def _band_lock_live():
+    """Under the band menu while openEMS works: «Simulazione in corso: attendi la fine o fermala» and ⏹️ Ferma.
+    Refreshed every few seconds; when openEMS is done (or stopped) the whole page reruns and the menu is free
+    again (Ivan, 2026-12-09). The plain streamlit (_st): the core writes both languages itself."""
+    if not _oems_stop.render_band_lock(_st, key="band_lock"):
+        _st.rerun()
+
+
+if getattr(_st, "fragment", None):
+    _band_lock_live = _st.fragment(run_every="5s")(_band_lock_live)
 _SMA_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
             '<rect x="1" y="1" width="22" height="22" rx="2.5" fill="#c9ccd1" stroke="#5f646c" stroke-width="1"/>'
             + "".join(f'<circle cx="{x}" cy="{y}" r="1.5" fill="#fff" stroke="#5f646c" stroke-width=".6"/>'
@@ -974,19 +988,25 @@ with st.sidebar:
     st.caption("Bande L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY")
     _ax.sidebar(_st, S, i18n.get_lang(), _ax.opener(S, _apply_project, _project_mod.load, False))
     _bands = list(BANDS) + ["Altra frequenza…"]
+    # a simulation running or waiting in a queue keeps its band: the menu is locked until it ends or is stopped
+    # (the first choice stays free: with no band yet there is nothing to keep)
+    _oems_busy = bool(S.get("band_sel")) and _oems_stop.band_locked()
     band = st.selectbox("Banda", _bands, index=None, placeholder="Seleziona frequenza", key="band_sel",
-                        on_change=_freqlock.changed)
+                        on_change=_freqlock.changed, disabled=_oems_busy)
     if band is None:
         S.f_ghz = None
     elif band == "Altra frequenza…":
         # any frequency 1200-9500 MHz, also a non-standard one (Ivan: «tipo 8400 MHz»)
         S.f_ghz = st.number_input("Frequenza (MHz)", F_MIN_GHZ * 1000, F_MAX_GHZ * 1000,
                                   float(S.get("f_other_mhz") or 1296.0), 1.0, format="%.1f", key="f_other_mhz", on_change=_freqlock.changed,
+                                  disabled=_oems_busy,
                                   help="qualsiasi frequenza da 1200 a 9500 MHz, anche fuori dalle bande "
                                        "(es. 8400 MHz). La banda 3 cm è nell'elenco") / 1000.0
     else:
         S.f_ghz = BANDS[band]
-    _freqlock.sidebar(band, _T)       # the project's frequency is locked once the feed is chosen (Ivan 5/12/2026)
+    if _oems_busy:
+        _band_lock_live()
+    _freqlock.sidebar(band, _T, busy=_oems_busy)   # the project's frequency is locked once the feed is chosen (Ivan 5/12/2026)
     _of = S.get("overrides_f")
     if S.f_ghz and _of and abs(S.f_ghz - _of) > 0.005 * _of:
         # another band: the dimensions of the old one (an opened project, the user's edits) never stay with the new

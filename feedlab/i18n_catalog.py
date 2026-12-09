@@ -10,6 +10,8 @@ ENTRIES = [
     ('Superficie', 'Surface'),
     ('📂 Parabola in uso: {k} · D {D:.0f} cm · f/D {fd:.3f} (dal progetto aperto). Cambia i campi qui sotto per cambiarla.',
      '📂 Dish in use: {k} · D {D:.0f} cm · f/D {fd:.3f} (from the open project). Change the fields below to change it.'),
+    # start-up window (feedlab/splash.py, Ivan 9/12/2026)
+    ('Illuminatori per bande centimetriche · 1.3–10 GHz', 'Centimetre-wave feeds · 1.3–10 GHz'),
     # cm-FeedLab: tab «Anello porta LNB» (3D-printed adapter ring, texts in feedlab_core.lnb_ring, Ivan 7/12/2026)
     ('🖨️ Anello porta LNB', '🖨️ LNB holder ring'),
     # cm-FeedLab: tab «Costruisci la parabola» (mesh dish on radial ribs, Ivan 6/12/2026)
@@ -2802,6 +2804,8 @@ ENTRIES = [
     ('Python di cm-FeedLab', "cm-FeedLab's Python"),
     ('nessuna', 'none'),
     ('Installa i binding Python in cm-FeedLab', 'Install the Python bindings into cm-FeedLab'),
+    ('Collego openEMS a cm-FeedLab (binding Python, una volta dopo ogni aggiornamento)...',
+     'Connecting openEMS to cm-FeedLab (Python bindings, once after every update)...'),
     ('pip install delle wheel di openEMS…', 'pip install of the openEMS wheels…'),
     ('Installazione non riuscita: aggiorna openEMS con la procedura qui sotto (le versioni recenti includono le wheel per Python 3.13).', 'Installation failed: update openEMS with the procedure below (recent versions include wheels for Python 3.13).'),
     ('Procedura guidata di installazione', 'Guided installation'),
