@@ -94,16 +94,17 @@ def keep():
     _S().pop("_freq_refused", None)
 
 
-def sidebar(band, T) -> None:
+def sidebar(band, T, busy: bool = False) -> None:
     """In the sidebar, right after the frequency: the refusal notice and its two buttons, then the lock of the
-    frequency now in use (only while a feed is chosen). T is the interface's translate-and-format function."""
+    frequency now in use (only while a feed is chosen). T is the interface's translate-and-format function.
+    busy: openEMS is at work (core openems_stop): «Ricomincia» waits until it ends or is stopped."""
     S = _S()
     rq = S.get("_freq_refused")
     if rq:
         st.warning(T("La frequenza del progetto è bloccata: resta {f}. Per passare a {n} riparti dalla Procedura "
                      "guidata (il feed scelto si perde).", f=label(band, S.get("f_other_mhz")),
                      n=label(rq.get("band") or "—", rq.get("mhz"))))
-        st.button("🧭 Ricomincia dalla procedura guidata", on_click=restart, width="stretch")
+        st.button("🧭 Ricomincia dalla procedura guidata", on_click=restart, width="stretch", disabled=busy)
         st.button("Tieni questa frequenza", on_click=keep, width="stretch")
     if chosen() and band is not None:
         S["f_lock"] = {"band": band, "mhz": S.get("f_other_mhz") if band == OTHER_F else None}

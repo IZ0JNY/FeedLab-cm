@@ -1683,6 +1683,8 @@ ENTRIES = [
     ('Python di cm-FeedLab', "cm-FeedLab's Python"),
     ('nessuna', 'none'),
     ('Installa i binding Python in cm-FeedLab', 'Install the Python bindings into cm-FeedLab'),
+    ('Collego openEMS a cm-FeedLab (binding Python, una volta dopo ogni aggiornamento)...',
+     'Connecting openEMS to cm-FeedLab (Python bindings, once after every update)...'),
     ('pip install delle wheel di openEMS…', 'pip install of the openEMS wheels…'),
     ('Installazione non riuscita: aggiorna openEMS con la procedura qui sotto (le versioni recenti includono le wheel per Python 3.13).', 'Installation failed: update openEMS with the procedure below (recent versions include wheels for Python 3.13).'),
     ('Procedura guidata di installazione', 'Guided installation'),
