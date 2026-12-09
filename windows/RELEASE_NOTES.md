@@ -1,14 +1,18 @@
-## cm-FeedLab 0.9 beta per Windows e Linux / for Windows and Linux
+## cm-FeedLab 1.0 beta per Windows e Linux / for Windows and Linux
 
 **Versione di prova per i beta tester / Test version for beta testers.** Segnalate i problemi con il pulsante «Segnala un problema» / Please report problems with the «Report a problem» button.
 
-**Installazione / Installation:** Windows: `cm-FeedLab-Setup-0.9.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-0.9-portable.zip` (cartella / folder `cm-FeedLab`, avvio / start `cm-FeedLab.bat`). Linux: `cm-FeedLab-0.9-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
+**Installazione / Installation:** Windows: `cm-FeedLab-Setup-1.0.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-1.0-portable.zip` (cartella / folder `cm-FeedLab`, avvio / start `cm-FeedLab.bat`). Linux: `cm-FeedLab-1.0-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
 
 ![cm-FeedLab: feed 23 e 13 cm](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_23_13cm.jpg)
 
 ![cm-FeedLab: feed 10 GHz](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_10GHz.jpg)
 
 ### 🇮🇹 Novità
+- **Icona nuova anche su Windows**: dopo l'aggiornamento dalla 0.8 i collegamenti e la barra delle applicazioni mostravano ancora l'icona vecchia, perché Windows la teneva in memoria (cache) con lo stesso nome di file. Ora ogni versione ha il suo file di icona e l'installer fa aggiornare le icone a Windows: si vede subito l'icona in alluminio.
+- **Zoom dei grafici**: Ctrl + rotella (⌘ + rotella su Mac) ora zooma tutti i grafici, anche quelli 2D (sezione del feed, vista dalla bocca, lobi, S11…), attorno al punto del mouse, senza ingrandire la finestra; la rotella da sola scorre la pagina. Se un grafico resta zoomato su un quadratino (come la «Vista dalla bocca» del KB2SA) torna intero da solo; doppio clic o 🏠 lo riportano sempre al grafico intero.
+
+Dalla 0.9 / From 0.9:
 - **Finestra di avvio nuova** col Chaparral 9 cm in alluminio, come mm-FeedLab (rame); anche l'**icona** ora è in alluminio.
 - **openEMS al lavoro**: mentre una simulazione gira la banda resta bloccata (menu Banda, «Altra frequenza» e «Ricomincia dalla procedura guidata» disabilitati) e sotto il menu c'è **⏹️ Ferma**; Ferma chiede conferma, anche in cima a ② Nuova analisi e in ③ Simulazioni. A fine simulazione si sblocca da solo. Vale anche a 3 cm.
 - **openEMS si collega da solo**: al primo uso cm-FeedLab rimette i binding Python di openEMS senza dover premere il pulsante.
@@ -87,6 +91,10 @@ Dalla 0.3.1 / From 0.3.1:
 - **Misure vs simulazione**: S11, diagramma di radiazione, Sole e cielo freddo (flusso RSTN 1415, 2695 e 4995 MHz) e guida alla taratura di feed e choke.
 
 ### 🇬🇧 What's new
+- **New icon on Windows too**: after upgrading from 0.8 the shortcuts and the taskbar still showed the old icon, because Windows kept it in its cache under the same file name. Now every version has its own icon file and the installer makes Windows refresh its icons: the aluminium icon shows at once.
+- **Chart zoom**: Ctrl + wheel (⌘ + wheel on a Mac) now zooms every chart, 2D ones too (feed section, view from the mouth, patterns, S11…), around the mouse point, without enlarging the window; the wheel alone scrolls the page. A chart left zoomed on a tiny square (like the KB2SA «View from the mouth») goes back to the whole chart by itself; double click or 🏠 always bring the whole chart back.
+
+From 0.9:
 - **New start window** with the 9 cm Chaparral in aluminium, like mm-FeedLab (copper); the **icon** is now aluminium too.
 - **openEMS at work**: while a simulation runs the band stays locked (Band menu, «Other frequency» and «Start again from the guided procedure» disabled) and **⏹️ Stop** is under the menu; Stop asks for confirmation, also at the top of ② New analysis and in ③ Simulations. When the simulation ends everything unlocks by itself. Also on 3 cm.
 - **openEMS connects by itself**: on first use cm-FeedLab restores the openEMS Python bindings without pressing the button.

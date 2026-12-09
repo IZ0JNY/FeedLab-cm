@@ -23,7 +23,18 @@ def test_shortcuts_share_the_app_id():
     assert shortcuts
     for l in shortcuts:
         app = desktop.APPS["feedlab"]
-        assert f'AppUserModelID: "{app["app_id"]}"' in l and app["ico"] in l
+        assert f'AppUserModelID: "{app["app_id"]}"' in l and 'IconFilename: "{app}\\cm-FeedLab-{#MyAppVersion}.ico"' in l
+
+
+def test_icon_file_name_changes_with_the_version():
+    """Windows caches icons by file name: the 0.9 kept showing the 0.8 icon after an upgrade."""
+    iss = (ROOT / "windows" / "feedlab.iss").read_text(encoding="utf-8-sig")
+    ps = (ROOT / "windows" / "build.ps1").read_text(encoding="utf-8")
+    assert '"$build\\cm-FeedLab-$Version.ico"' in ps
+    assert 'UninstallDisplayIcon={app}\\cm-FeedLab-{#MyAppVersion}.ico' in iss
+    assert 'Type: files; Name: "{app}\\feedlab.ico"' in iss and 'Type: files; Name: "{app}\\cm-FeedLab-*.ico"' in iss
+    assert "ie4uinit.exe" in iss and "ChangesAssociations=yes" in iss
+    assert "feedlab.ico\"" not in iss.split("[Icons]")[1].split("[Run]")[0]
 
 
 

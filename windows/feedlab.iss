@@ -20,7 +20,9 @@ PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=..\dist
 OutputBaseFilename=cm-FeedLab-Setup-{#MyAppVersion}
 SetupIconFile=feedlab.ico
-UninstallDisplayIcon={app}\feedlab.ico
+UninstallDisplayIcon={app}\cm-FeedLab-{#MyAppVersion}.ico
+; new icon: Explorer refreshes its icons at the end of the install
+ChangesAssociations=yes
 UninstallDisplayName=cm-FeedLab {#MyAppVersion}
 Compression=lzma2/ultra64
 SolidCompression=yes
@@ -70,16 +72,22 @@ Type: files; Name: "{autoprograms}\cm-FeedLab (nel browser).lnk"
 Type: files; Name: "{autoprograms}\cm-FeedLab (in the browser).lnk"
 ; launcher of versions up to 0.4.10 (modified copy of pythonw.exe): no longer used
 Type: files; Name: "{app}\python\FeedLab.exe"
+; icon of a previous version: every version has its own icon file name (cm-FeedLab-<ver>.ico), so Windows does
+; not show the old icon from its cache on the shortcuts and the taskbar
+Type: files; Name: "{app}\feedlab.ico"
+Type: files; Name: "{app}\cm-FeedLab-*.ico"
 
 [Files]
 Source: "..\build\cm-FeedLab\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\cm-FeedLab"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"; Comment: "{cm:AppComment}"
-Name: "{autoprograms}\cm-FeedLab ({cm:InBrowser})"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop --browser"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"
-Name: "{autodesktop}\cm-FeedLab"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; IconFilename: "{app}\feedlab.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"; Tasks: desktopicon
+Name: "{autoprograms}\cm-FeedLab"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; IconFilename: "{app}\cm-FeedLab-{#MyAppVersion}.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"; Comment: "{cm:AppComment}"
+Name: "{autoprograms}\cm-FeedLab ({cm:InBrowser})"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop --browser"; WorkingDir: "{app}\app"; IconFilename: "{app}\cm-FeedLab-{#MyAppVersion}.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"
+Name: "{autodesktop}\cm-FeedLab"; Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; IconFilename: "{app}\cm-FeedLab-{#MyAppVersion}.ico"; AppUserModelID: "IZ0JNY.FeedLabCm"; Tasks: desktopicon
 
 [Run]
+; Windows 10/11: refresh the icon cache, so shortcuts and taskbar show the new icon at once
+Filename: "{sys}\ie4uinit.exe"; Parameters: "-show"; Flags: runhidden waituntilterminated skipifdoesntexist
 Filename: "{app}\python\pythonw.exe"; Parameters: "-m feedlab.desktop"; WorkingDir: "{app}\app"; Description: "{cm:LaunchProgram,cm-FeedLab}"; Flags: postinstall nowait skipifsilent
 
 [UninstallDelete]

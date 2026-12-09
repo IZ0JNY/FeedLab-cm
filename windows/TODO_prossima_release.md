@@ -1,8 +1,8 @@
-# cm-FeedLab — modifiche per la prossima release (dopo la 0.9)
+# cm-FeedLab — modifiche per la prossima release (dopo la 1.0)
 
-Elenco delle modifiche già unite in `main` dopo la release **v0.9** (9/12/2026) e non ancora pubblicate.
+Elenco delle modifiche già unite in `main` dopo la release **v1.0** (9/12/2026) e non ancora pubblicate.
 Si pubblicano alzando la versione in `pyproject.toml` e `feedlab/__init__.py` (vedi «Come si pubblica» in fondo).
-Ogni voce dice cosa cambia, perché e come è stata provata. Le voci della 0.9 sono nelle note di release
+Ogni voce dice cosa cambia, perché e come è stata provata. Le voci della 1.0 sono nelle note di release
 (`windows/RELEASE_NOTES.md`).
 
 | # | Modifica | Stato |

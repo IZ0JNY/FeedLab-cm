@@ -669,20 +669,10 @@ def _page_js(flag: str, body: str):
 
 
 def _wheel_js():
-    """3D views (all of them): the mouse wheel scrolls the page, Ctrl + wheel (⌘ + wheel on a Mac) zooms the view
-    (Ivan, 2026-12-03: scrolling the page over a 3D zoomed it into the part). The 🏠 button of the plotly toolbar
-    goes back to the whole part at 90 %. One listener on the page, before plotly sees the event."""
-    _page_js("__flWheel2", r"""  D.addEventListener('wheel', e => {
-    const gd = e.target && e.target.closest && e.target.closest('.js-plotly-plot');
-    const fl = gd && gd._fullLayout, ids = fl && fl._subplots && fl._subplots.gl3d;
-    if (!ids || !ids.length) return;
-    const zoom = e.ctrlKey || e.metaKey;
-    if (gd._context && gd._context._scrollZoom) gd._context._scrollZoom.gl3d = zoom;
-    for (const id of ids) { const sc = fl[id] && fl[id]._scene; if (sc && sc.camera) sc.camera.enableWheel = zoom; }
-    if (zoom) e.preventDefault();            // zoom the view, not the browser page
-    else e.stopImmediatePropagation();       // plotly never sees it: the page scrolls
-  }, {capture: true, passive: false});
-""")
+    """Every chart: the mouse wheel scrolls the page, Ctrl + wheel (⌘ + wheel on a Mac) zooms the chart under the
+    mouse, 3D and 2D (Ivan, 2026-12-03 and 9/12); a 2D range that collapses is put back. See feedlab/zoom_js.py."""
+    from feedlab import zoom_js
+    _page_js(zoom_js.FLAG, zoom_js.JS)
 
 
 def _zoom_hint(where=st):

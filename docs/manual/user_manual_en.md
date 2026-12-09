@@ -68,6 +68,7 @@ With a **septum feed**, steps 3–7 are all done in the **🌀 Septum feed** tab
 | **0.7** (7/12/2026) | **pressing rings** and highest frequency of the mesh for the mesh dish; **name and callsign** («Designed by») on drawings, DXF and projects; **📘 Open example**; tutorial 4 (§19.4) feed + dish with openEMS or CST; diameter up to 15 m with a warning on out-of-range values; number fields without Enter; mouse wheel on 3D charts; septum only on 23, 13 and 9 cm; Credits with the IEEE bands |
 | **0.8** (8/12/2026) | new **🖨️ LNB holder ring** tab (3D-printed opening ring to clamp the feed in the LNB holder); the guided procedure **always offers every feed**, first the suitable ones and then the others with a warning; new **N2UO septum feed**; English → Italian language change without errors; manuals completed with the 0.7 features |
 | **0.9** (9/12/2026) | **start window** with the 9 cm Chaparral in aluminium and aluminium icon; while openEMS works the **band is locked** and **⏹️ Stop** asks for confirmation; openEMS bindings connected by themselves; **digit-by-digit number fields**; the guided procedure uses the dish of the open example; N2UO septum with the openEMS results at 100 cells/λ; **new manual** IT/EN |
+| **1.0** (9/12/2026) | aluminium icon also on the Windows shortcuts and taskbar after an upgrade; Ctrl + wheel zooms 2D charts too |
 
 ### 1.5 3 cm: mm-FeedLab 1.1.0 inside cm-FeedLab
 
