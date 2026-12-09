@@ -1174,7 +1174,7 @@ from feedlab_core import view3d as _view3d  # noqa: E402  every 3D: free rotatio
 _view3d.patch_streamlit()
 with st.sidebar:
     _components.html(_view3d.wheel_html(), height=0)
-    _components.html(_view3d.zoom_html(), height=0)
+    _components.html(_view3d.zoom_html(i18n.get_lang()), height=0)
 
 tabs = st.tabs(["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🌐 Lobo 3D",
                 "🧊 Modello 3D", "Ingresso coassiale", "📄 Disegno & STEP",
