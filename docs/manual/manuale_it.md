@@ -68,6 +68,7 @@ Con un **feed septum** i passi 3–7 si fanno tutti nella scheda **🌀 Feed sep
 | **0.7** (7/12/2026) | **anelli pressori** e frequenza massima della rete nella parabola a rete; **nome e nominativo** («Progettato da») in disegni, DXF e progetti; **📘 Apri esempio**; tutorial 4 (§19.4) feed + parabola con openEMS o CST; diametro fino a 15 m con avviso sui valori fuori limite; campi numerici senza Enter; rotella sui 3D; septum solo a 23, 13 e 9 cm; Credits con le bande IEEE |
 | **0.8** (8/12/2026) | nuova scheda **🖨️ Anello porta LNB** (anello apribile stampato in 3D per fissare il feed nel porta LNB); la procedura guidata propone **sempre tutti i feed**, prima gli adatti e poi gli altri con l'avviso; nuovo **feed septum N2UO**; cambio di lingua inglese → italiano senza errori; manuali completati con le novità della 0.7 |
 | **0.9** (9/12/2026) | **finestra di avvio** col Chaparral 9 cm in alluminio e icona in alluminio; mentre openEMS lavora **banda bloccata** e **⏹️ Ferma** con conferma; binding openEMS collegati da soli; **campi numerici cifra per cifra**; la procedura guidata usa la parabola dell'esempio aperto; septum N2UO con i risultati openEMS a 100 celle/λ; **manuale nuovo** IT/EN |
+| **1.0** (9/12/2026) | **zoom nelle viste 3D** coi pulsanti **🔍+ / 🔍−** nella barra del grafico (la rotella scorre la pagina); **Crediti**: Rainer DF5MO e Zdenek OK1DFC, stessi collaboratori di mm-FeedLab |
 
 ### 1.5 I 3 cm: mm-FeedLab 1.1.0 dentro cm-FeedLab
 
@@ -282,7 +283,7 @@ La finestra ha la **barra laterale** a sinistra e le **schede** in alto, da usar
 
 **Campi numerici.** Il valore che scrivi viene preso da solo circa un secondo dopo l'ultimo tasto: non serve premere Invio né uscire dal campo. Puoi scrivere un numero **una cifra alla volta**, anche lentamente: il campo non torna indietro mentre scrivi (per «450» vedi 4, poi 45, poi 450) e il valore è controllato solo alla fine. Se scrivi un valore fuori dai limiti, cm-FeedLab mette nel campo il limite più vicino e sotto scrive un avviso con il minimo, il massimo e il valore usato (per esempio «5000 cm è più del massimo ammesso (1500 cm): ho messo 1500 cm»). Il **?** di ogni campo dice sempre i valori ammessi.
 
-**Grafici 3D.** In tutte le viste 3D la **rotella** scorre la pagina, **Ctrl + rotella** (⌘ + rotella su Mac) fa lo zoom, **trascinando** si ruota e **🏠** nella barra del grafico torna alla vista intera.
+**Grafici 3D.** In tutte le viste 3D la **rotella** scorre la pagina, **🔍+ / 🔍−** nella barra del grafico ingrandiscono e rimpiccioliscono, **trascinando** si ruota e **🏠** torna alla vista intera.
 
 ### 4.2 La barra laterale, campo per campo
 
@@ -564,7 +565,7 @@ Il riquadro **G/T (prime focus, modello W1GHZ 2014)** calcola il G/T con NF del 
 
 ![Lobo 3D del W2IMU a 2320 MHz]({IMG}/s57_lobe3d.jpg)
 
-**🧊 Modello 3D** mostra il solido del feed nel materiale scelto, con la casella **Sezione a quarto (vedi l'interno)**. Il modello è lo stesso dello STEP e dell'STL, con i fori del connettore. In tutte le viste 3D: **rotella** scorre la pagina, **Ctrl + rotella** (⌘ + rotella su Mac) fa lo zoom, **trascina** ruota, **🏠** torna al pezzo intero.
+**🧊 Modello 3D** mostra il solido del feed nel materiale scelto, con la casella **Sezione a quarto (vedi l'interno)**. Il modello è lo stesso dello STEP e dell'STL, con i fori del connettore. In tutte le viste 3D: **rotella** scorre la pagina, **🔍+ / 🔍−** nella barra del grafico ingrandiscono e rimpiccioliscono, **trascina** ruota, **🏠** torna al pezzo intero.
 
 ![Modello 3D del KB2SA a 1296 MHz, sezione a quarto]({IMG}/s12_model3d.jpg)
 

@@ -6,6 +6,8 @@ contain numbers). Longer phrases win over shorter ones, so a sentence and its wo
 """
 
 ENTRIES = [
+    ('feedback sulle meccaniche dei feed', 'feedback on the mechanical design of the feeds'),
+    ("collaudo dell'export per CST e FEKO e della piastrina λ/4", 'testing of the CST and FEKO export and of the λ/4 plate'),
     # wizard: the fields hold the opened project's dish (Ivan, 9/12/2026)
     ('Superficie', 'Surface'),
     ('📂 Parabola in uso: {k} · D {D:.0f} cm · f/D {fd:.3f} (dal progetto aperto). Cambia i campi qui sotto per cambiarla.',
@@ -321,7 +323,7 @@ ENTRIES = [
     ('in due metà (cucite)', 'in two halves (sewn)'),
     ('interi', 'whole'),
     ('Parabola in 3D', 'Dish in 3D'),
-    ('(trascina per ruotarla, Ctrl + rotella per lo zoom)', '(drag to rotate it, Ctrl + wheel to zoom)'),
+    ('(trascina per ruotarla, 🔍+ / 🔍− per lo zoom)', '(drag to rotate it, 🔍+ / 🔍− to zoom)'),
     ('Schema quotato', 'Dimensioned sketch'),
     ('Vista frontale: ', 'Front view: '),
     ('Sezione laterale (misure in cm)', 'Side section (dimensions in cm)'),
@@ -579,7 +581,7 @@ ENTRIES = [
     ('Vista 3D completa non disponibile (manca OpenCascade): resta la vista semplice qui sopra.', 'Complete 3D view not available (OpenCascade missing): the simple view above remains.'),
     ('Adattatore a sella (in blu) sotto ogni flangia: {a:g} × {a:g} mm, {c:.1f} mm al centro e {e:.2f} mm ai bordi, alluminio; STEP e STL nel pacchetto completo.', 'Saddle adapter (blue) under each flange: {a:g} × {a:g} mm, {c:.1f} mm at the centre and {e:.2f} mm at the edges, aluminium; STEP and STL in the complete package.'),
     ('Zona spianata (in arancio) sotto ogni flangia: {a:g} × {a:g} mm, profonda {g:.2f} mm, restano {w:.2f} mm di parete.', 'Flat spot (orange) under each flange: {a:g} × {a:g} mm, {g:.2f} mm deep, {w:.2f} mm of wall left.'),
-    ('Trascina per ruotare · Ctrl + rotella per lo zoom.', 'Drag to rotate · Ctrl + wheel to zoom.'),
+    ('Trascina per ruotare · 🔍+ / 🔍− per lo zoom.', 'Drag to rotate · 🔍+ / 🔍− to zoom.'),
     ('Risultati di riferimento non disponibili.', 'Reference results not available.'),
     ("openEMS a 100 celle/λ, {name} come lo progetta FeedLab a 1296 MHz, porta 1 (la porta 2 dà l'altra polarizzazione con gli stessi numeri). Le misure scalano con λ: valgono anche a 13 e 9 cm.", 'openEMS at 100 cells/λ, {name} as FeedLab designs it at 1296 MHz, port 1 (port 2 gives the other polarisation with the same numbers). The dimensions scale with λ: they also hold at 13 and 9 cm.'),
     ('peggiore nel ±2 %: {v:.1f} dB', 'worst in ±2 %: {v:.1f} dB'),
@@ -2125,7 +2127,7 @@ ENTRIES = [
     ("per tenere fori e lamature all'interno", 'to keep holes and counterbores inside'),
     ('Feed con la base forata (3D, ruotabile)', 'Feed with the drilled base (3D, rotatable)'),
     ("Feed: in basso la base (faccia verso la piastrina, z = 0) con fori e lamature, in alto l'apertura", 'Feed: the base at the bottom (face towards the plate, z = 0) with holes and counterbores, the aperture on top'),
-    ('Ruota la vista col mouse e usa la rotellina per avvicinarti alla base. STEP/STL e disegno PDF (foglio della flangia) riportano gli stessi fori.', 'Rotate the view with the mouse and use the wheel to zoom in on the base. STEP/STL and the PDF drawing (flange sheet) show the same holes.'),
+    ('Ruota la vista col mouse e usa 🔍+ / 🔍− nella barra del grafico per avvicinarti alla base. STEP/STL e disegno PDF (foglio della flangia) riportano gli stessi fori.', 'Rotate the view with the mouse and use 🔍+ / 🔍− in the chart bar to zoom in on the base. STEP/STL and the PDF drawing (flange sheet) show the same holes.'),
     ('🔄 Controlla aggiornamenti', '🔄 Check for updates'),
     ("chiede a GitHub se c'è una versione più nuova", 'asks GitHub whether a newer version exists'),
     ('Impossibile contattare GitHub ({e}). Controlla la connessione o scarica da {url}', 'Cannot reach GitHub ({e}). Check the connection or download from {url}'),
@@ -3352,8 +3354,8 @@ ENTRIES = [
      "Suitable Pythons already on this PC (the guided installation uses them by itself):"),
     # 3D detail of the plate – feed coupling (0.4.34)
     ("🔍 Dettaglio 3D dell'accoppiamento piastrina – feed", '🔍 3D detail of the plate – feed coupling'),
-    ("Flangia della guida, piastrina e base del feed montate e tagliate a metà attraverso i fori. Filettature dei fori e viti sono disegnate col passo vero: in arancione (viti grigie) quelle che fissano feed e piastrina alla guida d'onda esterna, in magenta (viti viola) quelle che tengono la piastrina sul feed. Gli assi tratteggiati attraversano tutti i pezzi, così si vede subito se un foro non coincide. Trascina per ruotare; Ctrl + rotella (⌘ + rotella su Mac) per ingrandire.",
-     'Waveguide flange, plate and feed base assembled and cut in half through the holes. Hole threads and screws are drawn with their true pitch: in orange (grey screws) the ones fixing feed and plate to the external waveguide, in magenta (purple screws) the ones holding the plate on the feed. The dashed axes cross every part, so a hole that does not line up shows at once. Drag to rotate; Ctrl + wheel (⌘ + wheel on a Mac) to zoom.'),
+    ("Flangia della guida, piastrina e base del feed montate e tagliate a metà attraverso i fori. Filettature dei fori e viti sono disegnate col passo vero: in arancione (viti grigie) quelle che fissano feed e piastrina alla guida d'onda esterna, in magenta (viti viola) quelle che tengono la piastrina sul feed. Gli assi tratteggiati attraversano tutti i pezzi, così si vede subito se un foro non coincide. Trascina per ruotare; 🔍+ / 🔍− nella barra del grafico per ingrandire.",
+     'Waveguide flange, plate and feed base assembled and cut in half through the holes. Hole threads and screws are drawn with their true pitch: in orange (grey screws) the ones fixing feed and plate to the external waveguide, in magenta (purple screws) the ones holding the plate on the feed. The dashed axes cross every part, so a hole that does not line up shows at once. Drag to rotate; 🔍+ / 🔍− in the chart bar to zoom.'),
     ('Sezione', 'Section'),
     ('Nessuna sezione (pezzi interi)', 'No section (whole parts)'),
     ('Sezione attraverso i fori della flangia', 'Section through the flange holes'),
@@ -3362,7 +3364,7 @@ ENTRIES = [
     ('Punto di vista', 'Point of view'),
     ('Da sotto (lato guida: lamature della piastrina)', 'From below (waveguide side: plate counterbores)'),
     ("Dall'alto", 'From above'),
-    ('la vista si può sempre ruotare col mouse (trascina) e ingrandire con Ctrl + rotella (⌘ + rotella su Mac)', 'the view can always be rotated with the mouse (drag) and zoomed with Ctrl + wheel (⌘ + wheel on a Mac)'),
+    ('la vista si può sempre ruotare col mouse (trascina) e ingrandire coi pulsanti 🔍+ / 🔍− della barra del grafico', 'the view can always be rotated with the mouse (drag) and zoomed with the 🔍+ / 🔍− buttons of the chart bar'),
     ('🔲 Disegno della piastrina λ/4 (PDF)', '🔲 Drawing of the λ/4 plate (PDF)'),
     ('Viti e pin', 'Screws and pins'),
     ('spegnile per vedere le filettature interne dei fori', 'turn them off to see the internal threads of the holes'),

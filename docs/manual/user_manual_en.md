@@ -68,6 +68,7 @@ With a **septum feed**, steps 3–7 are all done in the **🌀 Septum feed** tab
 | **0.7** (7/12/2026) | **pressing rings** and highest frequency of the mesh for the mesh dish; **name and callsign** («Designed by») on drawings, DXF and projects; **📘 Open example**; tutorial 4 (§19.4) feed + dish with openEMS or CST; diameter up to 15 m with a warning on out-of-range values; number fields without Enter; mouse wheel on 3D charts; septum only on 23, 13 and 9 cm; Credits with the IEEE bands |
 | **0.8** (8/12/2026) | new **🖨️ LNB holder ring** tab (3D-printed opening ring to clamp the feed in the LNB holder); the guided procedure **always offers every feed**, first the suitable ones and then the others with a warning; new **N2UO septum feed**; English → Italian language change without errors; manuals completed with the 0.7 features |
 | **0.9** (9/12/2026) | **start window** with the 9 cm Chaparral in aluminium and aluminium icon; while openEMS works the **band is locked** and **⏹️ Stop** asks for confirmation; openEMS bindings connected by themselves; **digit-by-digit number fields**; the guided procedure uses the dish of the open example; N2UO septum with the openEMS results at 100 cells/λ; **new manual** IT/EN |
+| **1.0** (9/12/2026) | **3D zoom** with the **🔍+ / 🔍−** buttons in the chart bar (the wheel scrolls the page); **Credits**: Rainer DF5MO and Zdenek OK1DFC, the same contributors as mm-FeedLab |
 
 ### 1.5 3 cm: mm-FeedLab 1.1.0 inside cm-FeedLab
 
@@ -282,7 +283,7 @@ The window has the **sidebar** on the left and the **tabs** at the top, to be us
 
 **Number fields.** The value you type is taken by itself about one second after the last key: there is no need to press Enter or leave the field. You can type a number **one digit at a time**, even slowly: the field does not jump back while you type (for «450» you see 4, then 45, then 450) and the value is checked only at the end. If you type a value out of range, cm-FeedLab puts the nearest limit in the field and writes a warning below it with the minimum, the maximum and the value used (for example «5000 cm is more than the allowed maximum (1500 cm): set to 1500 cm»). The **?** of every field always gives the allowed values.
 
-**3D charts.** In every 3D view the **mouse wheel** scrolls the page, **Ctrl + wheel** (⌘ + wheel on a Mac) zooms, **dragging** rotates and **🏠** in the chart toolbar goes back to the whole view.
+**3D charts.** In every 3D view the **mouse wheel** scrolls the page, **🔍+ / 🔍−** in the chart toolbar zoom in and out, **dragging** rotates and **🏠** goes back to the whole view.
 
 ### 4.2 The sidebar, field by field
 
@@ -564,7 +565,7 @@ The **G/T (prime focus, W1GHZ 2014 model)** box computes the G/T with receiver N
 
 ![3D pattern of the W2IMU at 2320 MHz]({IMG}/s57_lobe3d.jpg)
 
-**🧊 3D model** shows the solid of the feed in the chosen material, with the **Quarter cut (see the inside)** box. The model is the same as the STEP and STL, with the connector holes. In all 3D views: the **wheel** scrolls the page, **Ctrl + wheel** (⌘ + wheel on a Mac) zooms, **drag** rotates, **🏠** goes back to the whole part.
+**🧊 3D model** shows the solid of the feed in the chosen material, with the **Quarter cut (see the inside)** box. The model is the same as the STEP and STL, with the connector holes. In all 3D views: the **wheel** scrolls the page, **🔍+ / 🔍−** in the chart toolbar zoom in and out, **drag** rotates, **🏠** goes back to the whole part.
 
 ![3D model of the KB2SA at 1296 MHz, quarter cut]({IMG}/s12_model3d.jpg)
 

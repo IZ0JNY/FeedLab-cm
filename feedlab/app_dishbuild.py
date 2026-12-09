@@ -345,7 +345,7 @@ def render(S):
                "(Otoshi, come KB2SA). «Perdita della forma»: Ruze sull'errore della rete tra le costole"
                + (", con gli anelli pressori." if d.press_r else "."))
 
-    st.markdown("**Parabola in 3D** (trascina per ruotarla, Ctrl + rotella per lo zoom)")
+    st.markdown("**Parabola in 3D** (trascina per ruotarla, 🔍+ / 🔍− per lo zoom)")
     st.plotly_chart(db.fig_3d(d), width="stretch", key="db_3d")
     st.markdown("**Schema quotato**")
     st.plotly_chart(db.fig_2d(d), width="stretch", key="db_2d")
@@ -416,11 +416,12 @@ def render(S):
                    f"bloccata sulle costole ({db.fix_note(d)}): il calcolo dell'errore la considera dritta da costola "
                    f"a costola.")
         gf = go.Figure()
-        gf.add_trace(go.Scatter(x=list(g["half"] + d.gore_overlap_mm) + list(-(g["half"] + d.gore_overlap_mm))[::-1],
-                                y=list(g["y"]) + list(g["y"])[::-1], fill="toself", mode="lines",
+        # lying down (length along x): standing up, a long narrow gore was a thin sliver in a wide frame (9/12)
+        gf.add_trace(go.Scatter(y=list(g["half"] + d.gore_overlap_mm) + list(-(g["half"] + d.gore_overlap_mm))[::-1],
+                                x=list(g["y"]) + list(g["y"])[::-1], fill="toself", mode="lines",
                                 line=dict(color="#7f8c8d"), fillcolor="rgba(149,165,166,0.3)", hoverinfo="skip"))
         gf.update_layout(height=260, margin=dict(l=10, r=10, t=10, b=10), showlegend=False,
-                         yaxis=dict(scaleanchor="x", title="mm"), xaxis=dict(title="mm"))
+                         yaxis=dict(scaleanchor="x", title="mm", constrain="domain"), xaxis=dict(title="mm", constrain="domain"))
         st.plotly_chart(gf, width="stretch", key="db_gore")
 
     st.subheader("Dettagli costruttivi")

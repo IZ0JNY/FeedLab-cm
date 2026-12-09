@@ -55,7 +55,8 @@ Copy-Item -Recurse "$root\docs" "$build\app\docs"
 Remove-Item -Recurse -Force "$build\app\docs\manual\img", "$build\app\docs\manual\tools", "$build\app\docs\web", "$build\app\docs\manual\FeedLab_Manuale_IT.pdf" -ErrorAction SilentlyContinue
 Copy-Item "$root\feedlab_main.py", "$root\README.md", "$root\LICENSE" "$build\app\"
 Copy-Item "$root\LICENSE" "$build\LICENSE.txt"
-Copy-Item "$root\windows\feedlab.ico" "$build\"
+# a new icon file name for every version: Windows caches icons by file name (shortcuts, taskbar)
+Copy-Item "$root\windows\feedlab.ico" "$build\cm-FeedLab-$Version.ico"
 Get-ChildItem -Recurse -Directory -Filter "__pycache__" "$build\app" | Remove-Item -Recurse -Force
 
 # 4. launchers. The Python interpreters are used exactly as published by python.org, with the Python
