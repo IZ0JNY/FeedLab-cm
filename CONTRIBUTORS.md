@@ -14,6 +14,7 @@ Formato / Format: `Nome, NOMINATIVO — contributo / contribution (versione / ve
 - **Luis CT1DMK** — feedback e prove / feedback and testing (0.4.32)
 - **Barry VE4MA** — feedback sulla 0.4.34 (sezione a quarto della tromba diagonale, nota OE2IGL sulle prime focus, flangia WR-22 rotonda nel 3D) / feedback on 0.4.34 (quarter cut of the diagonal horn, OE2IGL note on prime-focus dishes, round WR-22 flange in the 3D model) (0.4.35)
 - **Bill KB2SA** — modello feed + parabola insieme, G/T in funzione dell'elevazione, codice ANTC e tabelle / feed + dish in one model, G/T against elevation, ANTC code and tables (0.2.0)
+- **Rainer DF5MO** — collaudo dell'export per CST e FEKO e della piastrina λ/4 / testing of the CST and FEKO export and of the λ/4 plate
 
 ## Fonti / Sources
 Gli autori dei metodi, degli articoli e dei dati usati da FeedLab sono citati nel `README.md` (sezione *Crediti e licenze

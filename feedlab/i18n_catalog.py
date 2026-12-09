@@ -6,6 +6,7 @@ contain numbers). Longer phrases win over shorter ones, so a sentence and its wo
 """
 
 ENTRIES = [
+    ("collaudo dell'export per CST e FEKO e della piastrina λ/4", 'testing of the CST and FEKO export and of the λ/4 plate'),
     # wizard: the fields hold the opened project's dish (Ivan, 9/12/2026)
     ('Superficie', 'Surface'),
     ('📂 Parabola in uso: {k} · D {D:.0f} cm · f/D {fd:.3f} (dal progetto aperto). Cambia i campi qui sotto per cambiarla.',

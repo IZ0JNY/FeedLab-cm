@@ -21,6 +21,7 @@ CONTRIBUTORS: list[tuple[str, str]] = [
     ("Barry VE4MA", "feedback sulla 0.4.34: sezione a quarto della tromba diagonale, nota OE2IGL sulle parabole "
                     "prime focus, flangia WR-22 rotonda nel modello 3D (0.4.35)"),
     ("Bill KB2SA", "modello feed + parabola insieme, G/T in funzione dell'elevazione, codice ANTC e tabelle (0.2.0)"),
+    ("Rainer DF5MO", "collaudo dell'export per CST e FEKO e della piastrina λ/4"),
 ]
 
 # bands of cm-FeedLab with their IEEE Std 521-2019 letter designation, as in the Credits of mm-FeedLab
