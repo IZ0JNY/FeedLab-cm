@@ -68,6 +68,7 @@ Con un **feed septum** i passi 3–7 si fanno tutti nella scheda **🌀 Feed sep
 | **0.7** (7/12/2026) | **anelli pressori** e frequenza massima della rete nella parabola a rete; **nome e nominativo** («Progettato da») in disegni, DXF e progetti; **📘 Apri esempio**; tutorial 4 (§19.4) feed + parabola con openEMS o CST; diametro fino a 15 m con avviso sui valori fuori limite; campi numerici senza Enter; rotella sui 3D; septum solo a 23, 13 e 9 cm; Credits con le bande IEEE |
 | **0.8** (8/12/2026) | nuova scheda **🖨️ Anello porta LNB** (anello apribile stampato in 3D per fissare il feed nel porta LNB); la procedura guidata propone **sempre tutti i feed**, prima gli adatti e poi gli altri con l'avviso; nuovo **feed septum N2UO**; cambio di lingua inglese → italiano senza errori; manuali completati con le novità della 0.7 |
 | **0.9** (9/12/2026) | **finestra di avvio** col Chaparral 9 cm in alluminio e icona in alluminio; mentre openEMS lavora **banda bloccata** e **⏹️ Ferma** con conferma; binding openEMS collegati da soli; **campi numerici cifra per cifra**; la procedura guidata usa la parabola dell'esempio aperto; septum N2UO con i risultati openEMS a 100 celle/λ; **manuale nuovo** IT/EN |
+| **1.0** (9/12/2026) | **zoom nelle viste 3D** coi pulsanti **🔍+ / 🔍−** nella barra del grafico (la rotella scorre la pagina); **Crediti**: Rainer DF5MO e Zdenek OK1DFC, stessi collaboratori di mm-FeedLab |
 
 ### 1.5 I 3 cm: mm-FeedLab 1.1.0 dentro cm-FeedLab
 

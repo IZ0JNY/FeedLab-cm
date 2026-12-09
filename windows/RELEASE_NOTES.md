@@ -4,11 +4,11 @@
 
 ### 🇮🇹 Novità
 - **Zoom nelle viste 3D**: pulsanti 🔍+ / 🔍− nella barra di ogni grafico 3D; la rotella continua a scorrere la pagina.
-- **Crediti**: Rainer DF5MO per il collaudo dell'export CST/FEKO e della piastrina λ/4.
+- **Crediti**: Rainer DF5MO e Zdenek OK1DFC.
 
 ### 🇬🇧 What's new
 - **Zoom in the 3D views**: 🔍+ / 🔍− buttons in the bar of every 3D chart; the mouse wheel still scrolls the page.
-- **Credits**: Rainer DF5MO for testing the CST/FEKO export and the λ/4 plate.
+- **Credits**: Rainer DF5MO and Zdenek OK1DFC.
 
 ---
 
