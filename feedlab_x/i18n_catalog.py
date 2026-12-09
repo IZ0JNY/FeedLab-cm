@@ -6,6 +6,9 @@ contain numbers). Longer phrases win over shorter ones, so a sentence and its wo
 """
 
 ENTRIES = [
+    # wizard: the opened project's dish while nothing is chosen in the catalogue (as mm-FeedLab, Ivan 9/12/2026)
+    ('📂 Parabola in uso: {k} · D {D:.0f} mm · f/D {fd:.3f} (dal progetto aperto). Sceglila qui sopra per cambiarla.',
+     '📂 Dish in use: {k} · D {D:.0f} mm · f/D {fd:.3f} (from the open project). Choose another one above to change it.'),
     # tab «Anello porta LNB» (3D-printed adapter ring, texts in feedlab_core.lnb_ring, Ivan 7/12/2026)
     ('🖨️ Anello porta LNB', '🖨️ LNB holder ring'),
     # cm-FeedLab (3 cm interface)
