@@ -1449,6 +1449,8 @@ with tabs[0]:
             v = min(max(float(default) / k if v is None else float(v), vlo), vhi)   # a project file out of range
             return k * v
 
+        _pl = S.get("proj_loaded")
+        _in_use = st.empty()      # «Parabola in uso … (dal progetto aperto)», filled once the fields below gave the dish
         dish = None
         dk = st.radio("Tipo di parabola", ["Primo fuoco", "Offset"], horizontal=True, key="dish_kind",
                       help="Su 23, 13 e 9 cm quasi tutte le parabole EME sono a primo fuoco; le offset si usano "
@@ -1530,6 +1532,13 @@ with tabs[0]:
                                    "molto illuminata, più spillover")
     if dish is not None:
         S.dish = dish                            # the dish chosen here drives every other tab
+        if _pl and S.f_ghz and abs(float(_pl["f"]) - S.f_ghz) <= 0.005 * S.f_ghz:
+            # the fields hold the opened project's dish (_seed_dish_widgets), the one the sidebar shows: the
+            # procedure says so, as mm-FeedLab (Ivan, 9/12/2026)
+            _in_use.success(_T("📂 Parabola in uso: {k} · D {D:.0f} cm · f/D {fd:.3f} (dal progetto aperto). "
+                               "Cambia i campi qui sotto per cambiarla.",
+                               k="offset" if dish.kind == "offset" else i18n.tr("primo fuoco"), D=dish.D_mm / 10,
+                               fd=dish.fD))
     with c3:
         st.subheader("Parabola")
         if dish is None or not S.f_ghz:

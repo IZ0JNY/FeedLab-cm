@@ -907,6 +907,7 @@ def _apply_project(p: dict):
     S["overrides_f"] = f                 # the project's dimensions belong to its frequency (see the band change)
     S["proj_loaded"] = {"name": i.get("feed_name") or i["feed_kind"], "f": f, "by": _ax.author.project_designer(p)}
     S.pop("band_reset", None)
+    S["dish_from_project"] = True        # the wizard shows this dish until another one is chosen there (as mm-FeedLab)
     S["material_sel"] = i.get("material") or DEFAULT_MATERIAL
     if i.get("wr_wg"):
         S[f"wr_wg_{'_'.join(_sug(f))}"] = i["wr_wg"]
@@ -1247,6 +1248,15 @@ with tabs[0]:
                 else:
                     dp = st.number_input("Profondità (mm)", 1.0, 5000.0, 197.0)
                     dish = wizard.dish_from_prime(D, depth=dp)
+        if dish is not None:
+            S.pop("dish_from_project", None)            # a dish chosen here replaces the opened project's one
+        elif S.get("dish_from_project") and S.get("dish") is not None:
+            # nothing chosen in the catalogue yet: the dish in use is the opened project's (example or file), the
+            # same one the sidebar shows — the procedure says so instead of «Seleziona parabola» (Ivan, 9/12/2026)
+            dish = S.dish
+            st.success(_T("📂 Parabola in uso: {k} · D {D:.0f} mm · f/D {fd:.3f} (dal progetto aperto). "
+                          "Sceglila qui sopra per cambiarla.",
+                          k="offset" if dish.kind == "offset" else "prime focus", D=dish.D_mm, fd=dish.fD))
     with c2:
         pol = st.radio("Polarizzazione", ["Lineare", "Circolare"], horizontal=True)
         prio = st.radio("Obiettivo", ["Massimo guadagno (TX/terrestre)", "Massimo G/T (RX, EME, sole)",
