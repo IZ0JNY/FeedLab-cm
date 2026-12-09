@@ -85,7 +85,7 @@ def _rings_bg() -> str:
             pts.append(f"{cx + r * math.sin(th):.1f},{cy - r * math.cos(th):.1f}")
         parts.append(f'<polygon points="{" ".join(pts)}" fill="#8cc4f0" fill-opacity="{op / 4:.3f}" stroke="#8cc4f0" '
                      f'stroke-opacity="{op:.2f}" stroke-width="2"/>')
-    return f'<svg class="bg" viewBox="0 0 1200 1040" xmlns="http://www.w3.org/2000/svg">{"".join(parts)}</svg>'
+    return f'<svg class="bg" viewBox="0 0 1200 1040" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">{"".join(parts)}</svg>'
 
 
 def cover_html(lang: str, quick: bool = False) -> str:
@@ -100,11 +100,11 @@ def cover_html(lang: str, quick: bool = False) -> str:
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><style>
 @page {{ size: A4; margin: 0; }}
 * {{ box-sizing: border-box; }}
-html, body {{ margin: 0; padding: 0; }}
+html, body {{ margin: 0; padding: 0; overflow: hidden; }}
 body {{ width: 210mm; height: 297mm; overflow: hidden; font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif;
   color: #f4efe4; position: relative;
   background: radial-gradient(ellipse 75% 48% at 50% 31%, {c['bg1']} 0%, {c['bg2']} 52%, #0b0d12 100%); }}
-.bg {{ position: absolute; left: -20mm; top: -12mm; width: 250mm; height: 217mm; }}
+.bg {{ position: absolute; left: 0; top: 0; width: 210mm; height: 200mm; }}
 .top {{ position: absolute; left: 15mm; right: 15mm; top: 13mm; display: flex; justify-content: space-between;
   align-items: center; font-size: 9pt; letter-spacing: .14em; text-transform: uppercase; color: {c['s2']}; }}
 .top .pill {{ border: 1px solid rgba(140,196,240,.55); color: {c['ac']}; padding: 1.3mm 3.6mm; border-radius: 10mm;
@@ -117,8 +117,7 @@ body {{ width: 210mm; height: 297mm; overflow: hidden; font-family: "Segoe UI", 
   letter-spacing: .04em; }}
 .name {{ position: absolute; left: 0; right: 0; top: 157mm; text-align: center; font-size: 46pt; font-weight: 300;
   letter-spacing: .04em; line-height: 1; }}
-.name b {{ font-weight: 700; letter-spacing: .08em; background: linear-gradient(180deg, {c['lt']} 0%, {c['ac']} 45%, {c['dk']} 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent; }}
+.name b {{ font-weight: 700; letter-spacing: .08em; color: {c['ac']}; }}
 .kicker {{ position: absolute; left: 0; right: 0; top: 176mm; text-align: center; font-size: 11pt; color: {c['s1']};
   letter-spacing: .02em; }}
 .title {{ position: absolute; left: 0; right: 0; top: 186mm; text-align: center; }}
