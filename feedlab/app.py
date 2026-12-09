@@ -668,23 +668,6 @@ def _page_js(flag: str, body: str):
                      "P.document.head.appendChild(s); })();</script>", height=0)
 
 
-def _wheel_js():
-    """3D views (all of them): the mouse wheel scrolls the page, Ctrl + wheel (⌘ + wheel on a Mac) zooms the view
-    (Ivan, 2026-12-03: scrolling the page over a 3D zoomed it into the part). The 🏠 button of the plotly toolbar
-    goes back to the whole part at 90 %. One listener on the page, before plotly sees the event."""
-    _page_js("__flWheel2", r"""  D.addEventListener('wheel', e => {
-    const gd = e.target && e.target.closest && e.target.closest('.js-plotly-plot');
-    const fl = gd && gd._fullLayout, ids = fl && fl._subplots && fl._subplots.gl3d;
-    if (!ids || !ids.length) return;
-    const zoom = e.ctrlKey || e.metaKey;
-    if (gd._context && gd._context._scrollZoom) gd._context._scrollZoom.gl3d = zoom;
-    for (const id of ids) { const sc = fl[id] && fl[id]._scene; if (sc && sc.camera) sc.camera.enableWheel = zoom; }
-    if (zoom) e.preventDefault();            // zoom the view, not the browser page
-    else e.stopImmediatePropagation();       // plotly never sees it: the page scrolls
-  }, {capture: true, passive: false});
-""")
-
-
 def _zoom_hint(where=st):
     where.caption(_view3d.HINT.get(i18n.get_lang(), _view3d.HINT["it"]))
 
@@ -2419,7 +2402,7 @@ with tabs[2], contextlib.suppress(_Skip):
 
 
 # ---------------------------------------------------------------- assembly: feed + matching plate → waveguide
-# plotly's own wheel zoom off (see _wheel_js: the wheel scrolls the page, Ctrl + wheel zooms)
+# plotly's own wheel zoom off (core view3d: the wheel scrolls the page, 🔍+ / 🔍− zoom)
 _NO_WHEEL = {"scrollZoom": False}
 
 

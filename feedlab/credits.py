@@ -22,6 +22,7 @@ CONTRIBUTORS: list[tuple[str, str]] = [
                     "prime focus, flangia WR-22 rotonda nel modello 3D (0.4.35)"),
     ("Bill KB2SA", "modello feed + parabola insieme, G/T in funzione dell'elevazione, codice ANTC e tabelle (0.2.0)"),
     ("Rainer DF5MO", "collaudo dell'export per CST e FEKO e della piastrina λ/4"),
+    ("Zdenek OK1DFC", "feedback sulle meccaniche dei feed"),
 ]
 
 # bands of cm-FeedLab with their IEEE Std 521-2019 letter designation, as in the Credits of mm-FeedLab
