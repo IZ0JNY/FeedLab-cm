@@ -54,7 +54,8 @@ def _fragment(fn):
 if "lang" not in S:
     S.lang = i18n.default_lang()
 i18n.set_lang(S.lang)
-st.set_page_config(page_title="cm-FeedLab — feed per parabole a 23, 13, 9, 6 e 3 cm", page_icon="📡", layout="wide")
+_FAVICON = Path(__file__).with_name("icon.png")          # aluminium icon (windows/make_icon.py)
+st.set_page_config(page_title="cm-FeedLab — feed per parabole a 23, 13, 9, 6 e 3 cm", page_icon=str(_FAVICON) if _FAVICON.exists() else "📡", layout="wide")
 from feedlab import beta as _beta
 _bst = _beta.status()
 if _bst["expiry"]:                                 # 30-day test builds only (off since 0.4.15)

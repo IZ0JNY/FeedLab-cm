@@ -6,6 +6,8 @@ contain numbers). Longer phrases win over shorter ones, so a sentence and its wo
 """
 
 ENTRIES = [
+    # start-up window (feedlab/splash.py, Ivan 9/12/2026)
+    ('Illuminatori per bande centimetriche · 1.3–10 GHz', 'Centimetre-wave feeds · 1.3–10 GHz'),
     # cm-FeedLab: tab «Anello porta LNB» (3D-printed adapter ring, texts in feedlab_core.lnb_ring, Ivan 7/12/2026)
     ('🖨️ Anello porta LNB', '🖨️ LNB holder ring'),
     # cm-FeedLab: tab «Costruisci la parabola» (mesh dish on radial ribs, Ivan 6/12/2026)
