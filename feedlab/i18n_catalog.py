@@ -1065,9 +1065,8 @@ ENTRIES = [
     ('Ingresso coassiale: connettore {con}, sonda Ø {d:.1f} mm lunga {l:.1f} mm a {z:.1f} mm dal fondo, porta concentrata da 50 Ω tra parete e sonda{p2}. S11 è quello visto dal connettore.', 'Coaxial input: {con} connector, probe Ø {d:.1f} mm, {l:.1f} mm long, {z:.1f} mm from the backshort, 50 Ω lumped port between wall and probe{p2}. S11 is the one seen from the connector.'),
     ('; la seconda sonda è chiusa su 50 Ω', '; the second probe is terminated in 50 Ω'),
     # cm-FeedLab (23/13/9/6/3 cm)
-    ('cm-FeedLab — feed per parabole a 23, 13, 9, 6 e 3 cm', 'cm-FeedLab — dish feeds for 23, 13, 9, 6 and 3 cm'),
-    ('Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm', 'Dish feed design for 23, 13, 9, 6 and 3 cm'),
-    ('Bande L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY', 'L, S, C and X bands · 1.2–10.4 GHz · Software designed by Ivan IZ0JNY'),
+    ('Laboratorio di progetto feed/illuminatori  \nper le bande centimetriche', 'Feed/Illuminator Design LAB  \nfor centimetre-wave bands'),
+    ('1,2–10,4 GHz · Software progettato da Ivan IZ0JNY', '1.2–10.4 GHz · Software designed by Ivan IZ0JNY'),
     ('La frequenza del progetto è bloccata: resta {f}. Per passare a {n} riparti dalla Procedura guidata (il feed scelto si perde).', "The project's frequency is locked: it stays {f}. To move to {n} start again from the Guided procedure (the chosen feed is dropped)."),
     ('🧭 Ricomincia dalla procedura guidata', '🧭 Start again from the guided procedure'),
     ('Tieni questa frequenza', 'Keep this frequency'),

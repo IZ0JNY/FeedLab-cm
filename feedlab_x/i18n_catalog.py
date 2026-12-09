@@ -12,9 +12,8 @@ ENTRIES = [
     # tab «Anello porta LNB» (3D-printed adapter ring, texts in feedlab_core.lnb_ring, Ivan 7/12/2026)
     ('🖨️ Anello porta LNB', '🖨️ LNB holder ring'),
     # cm-FeedLab (3 cm interface)
-    ('cm-FeedLab — feed per parabole a 23, 13, 9, 6 e 3 cm', 'cm-FeedLab — dish feeds for 23, 13, 9, 6 and 3 cm'),
-    ('Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm', 'Dish feed design for 23, 13, 9, 6 and 3 cm'),
-    ('Bande L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY', 'L, S, C and X bands · 1.2–10.4 GHz · Software designed by Ivan IZ0JNY'),
+    ('Laboratorio di progetto feed/illuminatori  \nper le bande centimetriche', 'Feed/Illuminator Design LAB  \nfor centimetre-wave bands'),
+    ('1,2–10,4 GHz · Software progettato da Ivan IZ0JNY', '1.2–10.4 GHz · Software designed by Ivan IZ0JNY'),
     ('La frequenza del progetto è bloccata: resta {f}. Per passare a {n} riparti dalla Procedura guidata (il feed scelto si perde).', "The project's frequency is locked: it stays {f}. To move to {n} start again from the Guided procedure (the chosen feed is dropped)."),
     ('🧭 Ricomincia dalla procedura guidata', '🧭 Start again from the guided procedure'),
     ('Tieni questa frequenza', 'Keep this frequency'),
