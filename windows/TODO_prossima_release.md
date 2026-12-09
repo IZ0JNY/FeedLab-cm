@@ -8,6 +8,7 @@ Ogni voce dice cosa cambia, perché e come è stata provata. Le voci della 0.8 s
 | # | Modifica | Stato |
 |---|---|---|
 | 1 | Feed septum N2UO: riferimento openEMS a 100 celle/λ nell'app (PR 41) | in `main` quando la PR 41 è unita, da pubblicare |
+| 2 | Manuali IT/EN: copertina col Chaparral 9 cm della finestra di avvio, capitoli aggiornati a `main` | in `main` quando la PR è unita, da pubblicare |
 
 ---
 
@@ -20,6 +21,20 @@ quelli a 30 celle/λ. I file dei risultati sono già nella 0.8.
 **Perché.** La run a 100 celle/λ è finita dopo che la build della 0.8 era partita.
 
 **Come è provato.** Vedi la PR 41.
+
+---
+
+## 2. Manuali IT/EN rifatti con la nuova copertina
+
+**Cosa cambia.** `docs/manual/`: copertina nello stile della finestra di avvio (PR 45), col render del Chaparral
+9 cm (3,4 GHz) in alluminio (`img/cover/chaparral_alu.png`), «cm» in azzurro come nella finestra; nei capitoli:
+§3.8 finestra di avvio, campi numerici cifra per cifra (PR 44), banda bloccata e ⏹️ Ferma con conferma durante
+openEMS e binding Python rimessi da soli (PR 46, §12.1–12.3, §4.2, FAQ), N2UO nei riepiloghi; schermate nuove
+IT/EN s96–s99 (Ferma, N2UO, anello porta LNB aperto). PDF IT e EN rigenerati (103 pagine).
+
+**Perché.** Ivan, 9/12: «un manuale fatto bene di FeedLab cm con la nuova immagine di avvio in copertina».
+
+**Come è provato.** `python docs/manual/build_manual.py it en`; pagine controllate a vista.
 
 ---
 

@@ -7,7 +7,7 @@ Versione {VERSION} · Software progettato da Ivan De Cesaris, IZ0JNY
 
 cm-FeedLab progetta il **feed** (l'illuminatore che sta nel fuoco della parabola) per le bande radioamatoriali basse delle microonde, dove si fa quasi tutto l'EME: **23 cm, 13 cm, 9 cm e 6 cm**, più una **frequenza libera da 1200 a 9500 MHz**, e dalla 0.4 i **3 cm (10368 MHz)**, dove il programma diventa **mm-FeedLab 1.1.0** (vedi 1.5). Fino alla 0.3.1 si chiamava **FeedLab LSC**. È il fratello per le bande basse di **mm-FeedLab** (che copre 10–134 GHz): stesso metodo, ma feed, parabole, costruzione e simulazioni pensati per queste lunghezze d'onda, dove la parabola è grande, spesso a rete, e il feed è fatto di tubo e lamiera con un connettore N o SMA.
 
-Dalla **0.6** cm-FeedLab progetta anche i **feed septum** a polarizzazione circolare (OK1DFC, OM6AA, W1GHZ: due connettori, uno per RHCP e uno per LHCP) e ti aiuta a **costruire da te la parabola a rete** su costole radiali, con la dima da tracciare, il mozzo, la rete tagliata a spicchi e la distinta.
+Dalla **0.6** cm-FeedLab progetta anche i **feed septum** a polarizzazione circolare (OK1DFC, OM6AA, W1GHZ e, dalla 0.8, N2UO: due connettori, uno per RHCP e uno per LHCP) e ti aiuta a **costruire da te la parabola a rete** su costole radiali, con la dima da tracciare, il mozzo, la rete tagliata a spicchi e la distinta.
 
 Il programma mette insieme le regole di progetto pubblicate (W1GHZ, VE4MA, WD5AGO, KB2SA, OE2IGL), un simulatore rapido che risponde in pochi secondi e, quando serve, **openEMS**, un simulatore full-wave gratuito che cm-FeedLab installa e pilota da solo. Per chi usa **CST Studio Suite** prepara anche la macro con feed e parabola.
 
@@ -248,6 +248,10 @@ Con **Più tardi** i disegni escono senza nome e la finestra si riapre all'avvio
 
 Il pulsante **📘 Apri esempio**, in alto nella barra laterale, apre un feed di esempio per ogni banda (1296, 2320, 3400, 5760 e 10368 MHz), con la sua parabola, efficienza, guadagno e G/T. Gli esempi non sono nell'installer: cm-FeedLab li scarica in quel momento dalla cartella `esempi` del repository GitHub, così si aggiornano senza installare una versione nuova. Serve la connessione a Internet; senza, cm-FeedLab lo dice e dà l'indirizzo della cartella. Ogni esempio porta il nominativo del suo autore. L'esempio sostituisce il progetto aperto; quello a 10368 MHz passa da solo all'interfaccia dei 3 cm (§1.5).
 
+### 3.8 La finestra di avvio
+
+Mentre il programma si prepara (qualche secondo, di più al primo avvio dopo l'installazione) compare la **finestra di avvio**: il feed **Chaparral a 9 cm (3,4 GHz) in alluminio**, lo stesso della copertina di questo manuale, il nome **cm-FeedLab** con «cm» in azzurro, il sottotitolo *Illuminatori per bande centimetriche · 1.3–10 GHz* e il solutore full-wave, **openEMS** (FDTD). È la stessa finestra di mm-FeedLab, che mostra un feed in rame. Quando l'interfaccia è pronta la finestra lascia il posto al programma; se il server non parte, al posto di «avvio in corso…» compare il messaggio d'errore con la cartella del log (§4.5).
+
 ## 4. Lo schermo e la barra laterale
 
 ![cm-FeedLab all'avvio: barra laterale a sinistra, schede in alto, nessuna banda scelta]({IMG}/s01_start.jpg)
@@ -268,14 +272,14 @@ La finestra ha la **barra laterale** a sinistra e le **schede** in alto, da usar
 | 🖥️ **Full-wave openEMS** | installazione, analisi, risultati, feed + parabola | §12 |
 | 📦 **Output di progetto** | documenti, prezzo, officine, progetti | §13 |
 | 🧪 **Misure vs simulazione** | S11, diagramma, Sole e cielo freddo, lobo esterno | §14 |
-| 🌀 **Feed septum** | feed septum OK1DFC, OM6AA, W1GHZ: misure, connettori, setto da tagliare, 3D, openEMS | §15 |
+| 🌀 **Feed septum** | feed septum OK1DFC, OM6AA, W1GHZ, N2UO: misure, connettori, setto da tagliare, 3D, openEMS | §15 |
 | 🕸️ **Costruisci la parabola** | parabola a rete su costole: dima, mozzo, rete, pesi, vento, DXF e PDF | §16 |
 | 🖨️ **Anello porta LNB** | anello adattatore stampato in 3D per fissare il feed nel porta LNB: STEP, STL, materiale | §17 |
 | ℹ️ **Credits** | autore, licenza, contributori, fonti | §18 |
 
 **All'avvio non c'è nessuna banda scelta**: finché non scegli frequenza, parabola e feed, le schede dicono cosa manca e dove sceglierlo. Così nessun risultato nasce da un valore che non hai deciso tu. Il **materiale** parte invece da alluminio 6082/6061 T6, il più usato per questi feed.
 
-**Campi numerici.** Il valore che scrivi viene preso da solo circa un secondo dopo l'ultimo tasto: non serve premere Invio né uscire dal campo. Se scrivi un valore fuori dai limiti, cm-FeedLab mette nel campo il limite più vicino e sotto scrive un avviso con il minimo, il massimo e il valore usato (per esempio «5000 cm è più del massimo ammesso (1500 cm): ho messo 1500 cm»). Il **?** di ogni campo dice sempre i valori ammessi.
+**Campi numerici.** Il valore che scrivi viene preso da solo circa un secondo dopo l'ultimo tasto: non serve premere Invio né uscire dal campo. Puoi scrivere un numero **una cifra alla volta**, anche lentamente: il campo non torna indietro mentre scrivi (per «450» vedi 4, poi 45, poi 450) e il valore è controllato solo alla fine. Se scrivi un valore fuori dai limiti, cm-FeedLab mette nel campo il limite più vicino e sotto scrive un avviso con il minimo, il massimo e il valore usato (per esempio «5000 cm è più del massimo ammesso (1500 cm): ho messo 1500 cm»). Il **?** di ogni campo dice sempre i valori ammessi.
 
 **Grafici 3D.** In tutte le viste 3D la **rotella** scorre la pagina, **Ctrl + rotella** (⌘ + rotella su Mac) fa lo zoom, **trascinando** si ruota e **🏠** nella barra del grafico torna alla vista intera.
 
@@ -287,7 +291,7 @@ La finestra ha la **barra laterale** a sinistra e le **schede** in alto, da usar
 |---|---|---|
 | **📡 cm-FeedLab {VERSION}** | nome e versione | citala quando segnali un problema |
 | **📘 Apri esempio** | un feed di esempio per ogni banda, scaricato dal repository GitHub | §3.7 |
-| **Banda** | frequenza di lavoro | **1296 MHz (23 cm)**, **2320 MHz (13 cm)**, **2304 MHz (13 cm, USA)**, **3400 MHz (9 cm)**, **5760 MHz (6 cm)**, **10368 MHz (3 cm**, mm-FeedLab 1.1.0, §1.5), oppure **Altra frequenza…**. Scelto il feed, la frequenza resta bloccata (§1.6) |
+| **Banda** | frequenza di lavoro | **1296 MHz (23 cm)**, **2320 MHz (13 cm)**, **2304 MHz (13 cm, USA)**, **3400 MHz (9 cm)**, **5760 MHz (6 cm)**, **10368 MHz (3 cm**, mm-FeedLab 1.1.0, §1.5), oppure **Altra frequenza…**. Scelto il feed, la frequenza resta bloccata (§1.6). **Mentre openEMS lavora** il menu è grigio anche prima: vedi §12.3 |
 | **Frequenza (MHz)** | compare con «Altra frequenza…» | **1200–9500 MHz**, per esempio 8400 MHz |
 | **λ** | lunghezza d'onda nello spazio libero, in cm | tutti i valori «in λ» si riferiscono a questa |
 | **Parabola / Feed** | riepilogo della parabola (tipo, D in cm, f/D, angolo di apertura) e del feed scelto | compaiono dopo la scelta |
@@ -710,11 +714,13 @@ cm-FeedLab funziona anche senza openEMS: le altre schede usano il simulatore rap
 
 Su **Windows** la procedura guidata scarica l'ultima versione ufficiale da GitHub (circa 100 MB), la estrae in una cartella dell'utente (senza diritti di amministratore), imposta `OPENEMS_INSTALL_PATH`, installa i binding Python nel Python di cm-FeedLab e lancia una simulazione di prova. Sorgente: **Scarica da GitHub**, **Zip già scaricato** oppure **Già installato in una cartella**. **🔎 Mostra l'ultima versione disponibile** e **⬇️ Installa openEMS** fanno il resto. Su **Linux/macOS** installa openEMS dal gestore di pacchetti o compilalo, poi indica la cartella.
 
+**Binding Python da soli.** Se openEMS è installato ma i suoi binding Python non sono collegati al Python di cm-FeedLab (per esempio dopo un aggiornamento di cm-FeedLab), la prima volta che apri la scheda cm-FeedLab li rimette da solo: compare per qualche secondo «Collego openEMS a cm-FeedLab (binding Python, una volta dopo ogni aggiornamento)…». Lo fa una volta per sessione; se non ci riesce restano l'avviso e il pulsante per installarli a mano.
+
 ### 12.2 ② Nuova analisi
 
 ![Nuova analisi: tipo, banda, mesh]({IMG}/s24_openems_new.jpg)
 
-In testa il feed che verrà simulato (tipo, frequenza, Ø apertura, lunghezza).
+In testa il feed che verrà simulato (tipo, frequenza, Ø apertura, lunghezza). Se una simulazione è già in corso, sopra a tutto compare la riga **⏳ openEMS sta lavorando** (feed, avanzamento, tempo che resta) con **⏹️ Ferma la simulazione** (§12.3).
 
 | Campo | Significato |
 |---|---|
@@ -741,7 +747,13 @@ La tabella stima **celle (M)**, **RAM** e **durata** (nell'esempio KB2SA a 23 cm
 
 ### 12.3 ③ Simulazioni
 
-Elenco delle simulazioni con stato (in coda, in corso, completata, errore, ferma), avanzamento e ultime righe del log. Per ognuna: **⏹️ Ferma**, **📂 Apri cartella**, **🗑️ Elimina**, **📊 Vedi i risultati**. **🔄 Aggiorna lo stato** rilegge tutto.
+Elenco delle simulazioni con stato (in coda, in corso, completata, errore, ferma), avanzamento e ultime righe del log. Per ognuna: **⏹️ Ferma** (subito visibile sulla riga della simulazione in corso), e nel menu **⋯** **📂 Apri cartella**, **🗑️ Elimina**, **📊 Vedi i risultati**. **🔄 Aggiorna lo stato** rilegge tutto.
+
+![③ Simulazioni con openEMS al lavoro: banda bloccata nella barra laterale e conferma prima di fermare]({IMG}/s96_oems_stop.jpg)
+
+**Fermare una simulazione.** In cima a ② e ③, finché openEMS lavora, c'è la riga **⏳ openEMS sta lavorando** con feed, percentuale e tempo che resta, e il pulsante rosso **⏹️ Ferma la simulazione**. Ogni Ferma chiede conferma (**Fermare openEMS?** per il pulsante in cima, **Fermare questa simulazione?** per quello di una riga): i risultati della simulazione in corso vanno persi. **⏹️ Sì, ferma** la interrompe, **↩️ No, continua** la lascia andare. Una simulazione fermata resta nell'elenco con lo stato *ferma*: la puoi eliminare o rilanciare da ②.
+
+**La banda è bloccata mentre openEMS lavora.** La simulazione usa la geometria e la frequenza del progetto aperto: cambiarle a metà renderebbe i risultati impossibili da leggere. Per questo, finché una simulazione è in corso, nella barra laterale il menu **Banda**, **Altra frequenza** e **🧭 Ricomincia dalla procedura guidata** sono grigi e sotto compare l'avviso **⏳ Simulazione in corso: attendi la fine o fermala**, con lo stesso **⏹️ Ferma la simulazione**. L'avviso si aggiorna da solo ogni pochi secondi: quando openEMS finisce, o quando lo fermi, la banda si sblocca senza fare nulla. Le altre schede si usano normalmente.
 
 ### 12.4 ④ Risultati
 
@@ -933,6 +945,8 @@ Sotto i dati, un riquadro spiega **come lavora cm-FeedLab sul septum**: le simul
 ![Il 3D semplice e la tabella: guida, setto, gradini, sonde, taglio della guida, viteria]({IMG}/s65_septum2.jpg)
 
 La tabella accanto al 3D riassume frequenza, guida (lato interno o Ø, parete), lunghezza, lamiera del setto, sonde (Ø, lunghezza, distanza dal fondo), frequenza di taglio della guida, le misure di ogni gradino e la **Viteria** (per esempio 8 viti ISO 4762 M3 × 5 mm a brugola, inox A2).
+
+![Il feed septum N2UO a 1296 MHz: guida tonda Ø 184 mm, setto a 5 gradini e tromba dual-mode, per f/D 0,50–0,60]({IMG}/s97_septum_n2uo.jpg)
 
 ### 15.3 Il feed completo in 3D
 
@@ -1130,6 +1144,8 @@ Un **anello adattatore stampato in 3D** che si chiude attorno al collo del feed:
 - **Altezza**: quanto è lungo il collare lungo il feed (di solito 20–30 mm, proposto 25 mm).
 - Il **diametro interno** non si imposta: è il **collo del feed**, cioè il cilindro esterno più sottile del corpo (la guida d'ingresso dietro alla tromba o al choke). La scheda mostra il suo Ø e il tratto libero più lungo, lontano dal connettore N/SMA.
 
+![La scheda 🖨️ Anello porta LNB a 5760 MHz (W2IMU, esempio a 6 cm): collo del feed Ø 44,56 mm, anello da 65 mm, chiusura con 2 viti M3 × 20 mm e 2 dadi]({IMG}/s98_lnb_ring.jpg)
+
 Se il diametro esterno non è più grande del collo, la scheda lo rifiuta: serve un porta LNB più grande. Se il **collo libero è più corto dell'anello**, la scheda dice di **allungare il collo del feed** di quanti millimetri servono (guida d'ingresso, scheda 📐 Progetto feed).
 
 ### 17.2 L'anello apribile
@@ -1141,6 +1157,8 @@ L'anello è diviso in **due metà** lungo un diametro, così si monta sul collo 
 - Con la parete troppo sottile per le viti: due metà lisce, le tiene chiuse il morsetto del porta LNB.
 
 Il **3D** mostra il feed con l'anello sul collo (al centro del tratto libero), con viti, dadi e connettori; **Mostra l'anello aperto** allontana le due metà. Nella parabola l'anello si fa scorrere sul collo finché il centro di fase del feed è nel fuoco.
+
+![Mostra l'anello aperto: le due metà staccate, con viti e dadi, sul collo del feed]({IMG}/s99_lnb_open.jpg)
 
 ### 17.3 File e materiale
 
@@ -1323,7 +1341,7 @@ Con **Altra frequenza…** e per esempio **8400 MHz** tutto funziona come sulle 
 
 **Il connettore che ho comprato non è tra quelli proposti.** Scegli **Altra** e scrivi le quote A–F, oppure carica il datasheet e controlla i valori letti.
 
-**Non riesco a cambiare banda.** Scelto il feed, la frequenza del progetto è bloccata (§1.6): usa **🧭 Ricomincia dalla procedura guidata**.
+**Non riesco a cambiare banda.** Scelto il feed, la frequenza del progetto è bloccata (§1.6): usa **🧭 Ricomincia dalla procedura guidata**. Se anche quel pulsante è grigio, openEMS sta simulando: aspetta la fine o premi **⏹️ Ferma la simulazione** (§12.3).
 
 **cm-FeedLab mi dice se la mia parabola autocostruita regge il vento?** No: dà solo una stima del carico del vento. Telaio, palo e plinto li verifica un esperto di strutture (§16.7).
 
