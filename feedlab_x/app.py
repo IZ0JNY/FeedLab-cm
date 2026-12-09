@@ -76,7 +76,7 @@ def _fragment(fn):
 if "lang" not in S:
     S.lang = i18n.default_lang()
 i18n.set_lang(S.lang)
-st.set_page_config(page_title="cm-FeedLab — feed per parabole a 23, 13, 9, 6 e 3 cm", page_icon="📡", layout="wide")
+st.set_page_config(page_title="cm-FeedLab — Laboratorio di Progettazione di feed/illuminatori a microonde", page_icon="📡", layout="wide")
 from feedlab_x import beta as _beta
 _bst = _beta.status()
 if _bst["expiry"]:                                 # 30-day test builds only (off since 0.4.15)
@@ -928,8 +928,8 @@ if getattr(_st, "fragment", None):
 
 with st.sidebar:
     st.title(f"📡 cm-FeedLab {feedlab.__version__}")
-    st.subheader("Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm")
-    st.caption("Bande L, S, C e X · 1,2–10,4 GHz · Software progettato da Ivan IZ0JNY")
+    st.subheader("Laboratorio di progetto feed/illuminatori  \nper le bande centimetriche")
+    st.caption("1,2–10,4 GHz · Software progettato da Ivan IZ0JNY")
     _ax.sidebar(_st, S, i18n.get_lang(), _ax.opener(S, _apply_project, _project_mod.load, True))
     _bands = list(BANDS) + [_OTHER]
     # a simulation running or waiting in a queue keeps its band: the menu is locked until it ends or is stopped
