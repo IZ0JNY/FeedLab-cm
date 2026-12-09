@@ -686,8 +686,7 @@ def _wheel_js():
 
 
 def _zoom_hint(where=st):
-    where.caption("Rotella: scorre la pagina · Ctrl + rotella (⌘ + rotella su Mac): zoom · trascina: ruota · "
-                  "🏠 nella barra del grafico: torna al pezzo intero")
+    where.caption(_view3d.HINT.get(i18n.get_lang(), _view3d.HINT["it"]))
 
 def _section_hover_js():
     """Links the dimension fields on the left with the axial section: the mouse over a field lights up its
@@ -1188,8 +1187,11 @@ button[data-baseweb="tab"][aria-selected="true"] {box-shadow:inset 0 -3px 0 curr
 [data-testid="stMain"] [data-testid="stExpander"] details {border:1.5px solid rgba(128,128,128,.75) !important}
 </style>""", unsafe_allow_html=True)
 
+from feedlab_core import view3d as _view3d  # noqa: E402  every 3D: free rotation, wheel scrolls, 🔍+ / 🔍− (core)
+_view3d.patch_streamlit()
 with st.sidebar:
-    _wheel_js()
+    _components.html(_view3d.wheel_html(), height=0)
+    _components.html(_view3d.zoom_html(), height=0)
 
 tabs = st.tabs(["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🌐 Lobo 3D",
                 "🧊 Modello 3D", "Ingresso coassiale", "📄 Disegno & STEP",
