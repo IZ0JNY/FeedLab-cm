@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_page_scripts_live_in_the_page():
     for app in ("feedlab/app.py", "feedlab_x/app.py"):
         src = (ROOT / app).read_text(encoding="utf-8")
-        assert '_page_js("__flWheel2"' in src, app
+        # 23–6 cm: core view3d zoom buttons (wheel scrolls the page); 3 cm: Ctrl + wheel script
+        assert ('_page_js("__flWheel2"' in src) or ("_view3d.zoom_html()" in src), app
         assert '_page_js("__flAxial2"' in src, app
         assert "__flWheelInit" not in src and "__flAxialInit" not in src, app

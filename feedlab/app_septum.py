@@ -65,7 +65,8 @@ def _outline_fig(feed: septum.SeptumFeed):
         fig.add_annotation(x=zz + 0.5 * L, y=h, text=f"{L:.1f} × {h:.1f}", showarrow=False, yshift=10,
                            font=dict(size=11))
         zz += L
-    fig.update_layout(height=300, margin=dict(l=10, r=10, t=10, b=10), showlegend=False,
+    # true proportions: 300 px high made the septum a small drawing in the middle of a wide frame (9/12)
+    fig.update_layout(height=480, margin=dict(l=10, r=10, t=10, b=10), showlegend=False,
                       xaxis=dict(title="dal fondo (mm)", constrain="domain"),
                       yaxis=dict(title="altezza dalla parete (mm)", scaleanchor="x", scaleratio=1))
     return fig

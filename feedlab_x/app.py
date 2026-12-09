@@ -3427,6 +3427,8 @@ with tabs[11], contextlib.suppress(_Skip):
 # ---------------------------------------------------------------- adapter ring for the LNB holder (Ivan 7/12/2026)
 with tabs[12], contextlib.suppress(_Skip):
     from feedlab_core import lnb_ring as _lnbr
+    from feedlab import lnb_fit as _lnbfit
+    _lnbfit.install()
     _need()
     _geo_r = current_geometry()
     _lnbr.render(st, _geo_r, lambda: cad.profile_mesh(_geo_r, n_phi=96), WORK / "lnb_ring",
