@@ -45,14 +45,18 @@ def python_exe() -> str:
 # shows their icon), icon file and name used in messages
 APPS = {
     "feedlab": dict(main="feedlab_main.py", title="cm-FeedLab — Laboratorio di Progettazione di feed/illuminatori a microonde",
-                    app_id="IZ0JNY.FeedLabCm", ico="feedlab.ico", name="cm-FeedLab", emoji="📡"),
+                    app_id="IZ0JNY.FeedLabCm", ico="feedlab.ico", name="cm-FeedLab", emoji="📡",
+                    # installed/portable icon: a new file name for every version (cm-FeedLab-<ver>.ico), so
+                    # Windows does not keep showing the previous version's icon from its icon cache
+                    ico_glob="cm-FeedLab-*.ico"),
 }
 APP = APPS["feedlab"]
 APP_ID = APP["app_id"]
 
 
 def icon_path() -> Path | None:
-    for p in (ROOT.parent / APP["ico"], ROOT / "windows" / APP["ico"]):
+    versioned = sorted(ROOT.parent.glob(APP["ico_glob"]), key=lambda p: p.stat().st_mtime, reverse=True)
+    for p in (*versioned, ROOT.parent / APP["ico"], ROOT / "windows" / APP["ico"]):
         if p.exists():
             return p
     return None

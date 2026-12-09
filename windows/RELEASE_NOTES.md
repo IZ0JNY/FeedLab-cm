@@ -4,11 +4,15 @@
 
 ### 🇮🇹 Novità
 - **Zoom nelle viste 3D**: pulsanti 🔍+ / 🔍− nella barra di ogni grafico 3D; la rotella continua a scorrere la pagina.
-- **Crediti**: Rainer DF5MO e Zdenek OK1DFC.
+- **Crediti**: Rainer DF5MO per il collaudo dell'export CST/FEKO e della piastrina λ/4, Zdenek OK1DFC per il feedback sulle meccaniche dei feed (stessa lista di mm-FeedLab).
+- **Icona sul desktop di Windows**: il collegamento ora mostra l'icona nuova in alluminio (prima Windows teneva quella vecchia in cache).
+- **Grafici più leggibili**: anello porta LNB 3D inquadrato per intero, spicchi della rete in orizzontale, disegno del septum più grande.
 
 ### 🇬🇧 What's new
 - **Zoom in the 3D views**: 🔍+ / 🔍− buttons in the bar of every 3D chart; the mouse wheel still scrolls the page.
-- **Credits**: Rainer DF5MO and Zdenek OK1DFC.
+- **Credits**: Rainer DF5MO for testing the CST/FEKO export and the λ/4 plate, Zdenek OK1DFC for feedback on the feed mechanics (same list as mm-FeedLab).
+- **Windows desktop icon**: the shortcut now shows the new aluminium icon (Windows used to keep the old one in its cache).
+- **Clearer charts**: LNB holder ring 3D framed in full, mesh gores drawn horizontally, larger septum drawing.
 
 ---
 
