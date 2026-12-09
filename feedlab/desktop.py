@@ -263,6 +263,11 @@ def main(argv=None) -> int:
             patch_downloads()
             title = i18n.tr(APP["title"])
             loading = i18n.tr(LOADING).replace("@NAME@", APP["name"]).replace("@EMOJI@", APP["emoji"])
+            try:                                     # rendered feed, name and solver (feedlab/splash.py)
+                from feedlab import splash
+                loading = splash.html(APP["name"], i18n.tr)
+            except Exception as e:                   # noqa: BLE001  never block the start for the picture
+                print("splash non disponibile:", e, file=sys.stderr)
             window = webview.create_window(title, html=loading, width=1440, height=920, min_size=(900, 600))
 
             def load():
