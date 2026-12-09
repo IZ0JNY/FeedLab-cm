@@ -1430,6 +1430,13 @@ with tabs[0]:
             return k * v
 
         dish = None
+        _pl = S.get("proj_loaded")
+        if _pl and S.f_ghz and abs(float(_pl["f"]) - S.f_ghz) <= 0.005 * S.f_ghz:
+            # the fields below hold the opened project's dish (_seed_dish_widgets), the one the sidebar shows:
+            # the procedure says where it comes from (Ivan, 9/12/2026)
+            st.info(_T("📂 Parabola dal progetto aperto ({name}): i campi qui sotto sono i suoi, puoi cambiarli.",
+                       name=_pl["name"]))
+        dish = None
         dk = st.radio("Tipo di parabola", ["Primo fuoco", "Offset"], horizontal=True, key="dish_kind",
                       help="Su 23, 13 e 9 cm quasi tutte le parabole EME sono a primo fuoco; le offset si usano "
                            "soprattutto a 6 cm")
