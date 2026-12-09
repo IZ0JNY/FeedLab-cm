@@ -2,7 +2,8 @@
 
     python docs/manual/build_manual.py [it en]
 
-Cover (HTML, 3D renders of FeedLab's feeds in img/cover/, docs/manual/tools/make_cover.py) + contents with page
+Cover (HTML in the style of the start-up window: the aluminium Chaparral 9 cm, img/cover/chaparral_alu.png, and
+the 3D renders of docs/manual/tools/make_cover.py) + contents with page
 numbers + body (Markdown → HTML with python-markdown), printed to PDF by headless Chromium (Playwright for Node)
 and joined with pypdf. Screenshots in img/<lang>/ (docs/manual/tools/make_screens.py). The version is read from
 feedlab.__version__
@@ -35,27 +36,25 @@ TITLES = {"it": "Manuale d’uso", "en": "User Manual"}
 QUICK = {"src": "guida_rapida_it.md", "title": "Guida rapida", "pdf": "cm-FeedLab_Guida_rapida_IT.pdf"}
 
 COVER_TXT = {
-    "it": dict(kicker="Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm",
+    "it": dict(series="Manuale · Edizione italiana", kicker="Illuminatori per parabole a 23, 13, 9, 6 e 3 cm",
                title="Manuale d’uso", band="1,2 – 10,4 GHz",
-               lead="Dalla parabola al feed finito: parabola piena o a rete, scelta e progetto del feed, ingresso "
-                    "coassiale N o SMA, disegni PDF, STEP e STL, prezzo e officine, feed e parabola insieme in "
-                    "openEMS e CST, G/T in funzione dell’elevazione col metodo ANTC.",
-               hero="KB2SA, un choke profondo · 1296 MHz · sezione a quarto dal modello 3D di cm-FeedLab",
-               plate="Fori del connettore N: quote dalla scheda Ingresso coassiale",
-               names=["W2IMU · 13 cm", "VE4MA · 23 cm", "Chaparral · 9 cm", "KB2SA · 6 cm"],
-               thumbs=["w2imu", "lsc_ve4ma", "lsc_chaparral", "kb2sa"], hero_img="hero_kb2sa", plate_img="connector_drawing",
+               lead="Dalla parabola al feed finito: scelta e progetto del feed, feed septum, ingresso coassiale N o "
+                    "SMA, disegni, STEP e STL, feed e parabola in openEMS e CST, G/T con l’elevazione, la parabola "
+                    "a rete da costruire e l’anello porta LNB.",
+               hero="Chaparral · 9 cm · 3,4 GHz · alluminio · il feed della finestra di avvio di cm-FeedLab",
+               names=["KB2SA · 23 cm", "VE4MA · 23 cm", "W2IMU · 13 cm", "KB2SA · 6 cm"],
+               thumbs=["hero_kb2sa", "lsc_ve4ma", "w2imu", "kb2sa"], hero_img="chaparral_alu",
                version="Versione", author="Software progettato da Ivan De Cesaris, IZ0JNY",
                license="Software libero GNU GPL v3 · github.com/IZ0JNY/FeedLab-cm",
                toc="Indice", page="pag."),
-    "en": dict(kicker="Feed design for dishes on 23, 13, 9, 6 and 3 cm",
+    "en": dict(series="Manual · English edition", kicker="Feeds for dishes on 23, 13, 9, 6 and 3 cm",
                title="User Manual", band="1.2 – 10.4 GHz",
-               lead="From the dish to the finished feed: solid or mesh dish, feed choice and design, N or SMA "
-                    "coaxial input, septum feeds, drawings, STEP and STL, feed and dish in openEMS and CST, "
-                    "G/T against elevation, and your own mesh dish.",
-               hero="KB2SA, one deep choke · 1296 MHz · quarter section from cm-FeedLab's 3D model",
-               plate="Holes of the N connector: dimensions from the Coaxial input tab",
-               names=["W2IMU · 13 cm", "VE4MA · 23 cm", "Chaparral · 9 cm", "KB2SA · 6 cm"],
-               thumbs=["w2imu", "lsc_ve4ma", "lsc_chaparral", "kb2sa"], hero_img="hero_kb2sa", plate_img="connector_drawing_en",
+               lead="From the dish to the finished feed: feed choice and design, septum feeds, N or SMA coaxial "
+                    "input, drawings, STEP and STL, feed and dish in openEMS and CST, G/T against elevation, your "
+                    "own mesh dish and the LNB holder ring.",
+               hero="Chaparral · 9 cm · 3.4 GHz · aluminium · the feed of cm-FeedLab’s start-up window",
+               names=["KB2SA · 23 cm", "VE4MA · 23 cm", "W2IMU · 13 cm", "KB2SA · 6 cm"],
+               thumbs=["hero_kb2sa", "lsc_ve4ma", "w2imu", "kb2sa"], hero_img="chaparral_alu",
                version="Version", author="Software designed by Ivan De Cesaris, IZ0JNY",
                license="Free software GNU GPL v3 · github.com/IZ0JNY/FeedLab-cm",
                toc="Contents", page="p."),
@@ -63,95 +62,91 @@ COVER_TXT = {
 
 NAVY, NAVY2, GOLD, MIST, STEEL = "#12324f", "#0a1f33", "#f2a900", "#e8eef4", "#7f95ab"
 
-LOGO_SVG = f"""<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-<rect x="4" y="4" width="92" height="92" rx="20" fill="{NAVY}" stroke="{STEEL}" stroke-width="1.2"/>
-<path d="M{16 + 1.25 * 0.38 ** 2 * 100:.2f},12 Q-3,50 {16 + 1.25 * 0.38 ** 2 * 100:.2f},88 L{16 + 1.25 * 0.38 ** 2 * 100 + 5:.2f},88
- Q19,50 {16 + 1.25 * 0.38 ** 2 * 100 + 5:.2f},12 Z" fill="{MIST}"/>
-<line x1="37" y1="13" x2="78" y2="50" stroke="{STEEL}" stroke-width="1.6"/>
-<line x1="37" y1="87" x2="78" y2="50" stroke="{STEEL}" stroke-width="1.6"/>
-<polygon points="66,39 66,61 80,54.5 80,45.5" fill="{GOLD}"/>
-<rect x="80" y="47" width="7" height="6" fill="{GOLD}"/>
-</svg>"""
+# colours of the cover: the start-up window of cm-FeedLab (feedlab/splash.py, PR 45), aluminium and the light blue of «cm»
+SPL = {"bg1": "#182a3d", "bg2": "#0c131b", "lt": "#eef6ff", "ac": "#8cc4f0", "dk": "#4a7fae", "s1": "#b9cde0",
+       "s2": "#93a8bb"}
 
 
-def _polar_bg() -> str:
-    """Faint polar grid and two radiation lobes: the background motif of the cover."""
+def _rings_bg() -> str:
+    """Faint polar grid and two feed patterns behind the Chaparral: the background motif of the cover."""
     import math
-    cx, cy = 560, 470
+    cx, cy = 600, 520
     parts = []
-    for r in (90, 180, 270, 360, 450, 540):
-        parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1.2"/>')
+    for r in (110, 220, 330, 440, 550):
+        parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#8cc4f0" stroke-opacity="0.075" stroke-width="1.3"/>')
     for a in range(0, 360, 15):
-        x, y = cx + 560 * math.cos(math.radians(a)), cy + 560 * math.sin(math.radians(a))
-        parts.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>')
-    for q, op in ((2.2, 0.20), (5.0, 0.12)):          # cos^q feed patterns, pointing up
+        x, y = cx + 600 * math.cos(math.radians(a)), cy + 600 * math.sin(math.radians(a))
+        parts.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" stroke="#8cc4f0" stroke-opacity="0.04" stroke-width="1"/>')
+    for q, op in ((2.2, 0.16), (5.0, 0.10)):          # cos^q feed patterns, pointing up
         pts = []
         for i in range(0, 181):
             th = math.radians(i - 90)
-            r = 520 * max(math.cos(th), 0) ** q
+            r = 560 * max(math.cos(th), 0) ** q
             pts.append(f"{cx + r * math.sin(th):.1f},{cy - r * math.cos(th):.1f}")
-        parts.append(f'<polygon points="{" ".join(pts)}" fill="{GOLD}" fill-opacity="{op / 3:.3f}" stroke="{GOLD}" '
+        parts.append(f'<polygon points="{" ".join(pts)}" fill="#8cc4f0" fill-opacity="{op / 4:.3f}" stroke="#8cc4f0" '
                      f'stroke-opacity="{op:.2f}" stroke-width="2"/>')
-    return f'<svg class="bg" viewBox="0 0 1120 1000" xmlns="http://www.w3.org/2000/svg">{"".join(parts)}</svg>'
+    return f'<svg class="bg" viewBox="0 0 1200 1040" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">{"".join(parts)}</svg>'
 
 
 def cover_html(lang: str, quick: bool = False) -> str:
+    """Cover in the style of the start-up window: the aluminium Chaparral 9 cm on dark blue, «cm» in light blue."""
     t = dict(COVER_TXT[lang])
     if quick:
         t["title"] = QUICK["title"]
     img = (HERE / "img" / "cover").as_uri()
     thumbs = "".join(f'<figure><div class="tb"><img src="{img}/{f}.png"></div><figcaption>{n}</figcaption></figure>'
-                     for f, n in zip(t.get("thumbs", ["corrugated", "ve4ma", "chaparral", "skobelev", "pickett"]),
-                                     t["names"]))
+                     for f, n in zip(t["thumbs"], t["names"]))
+    c = SPL
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><style>
 @page {{ size: A4; margin: 0; }}
 * {{ box-sizing: border-box; }}
-html, body {{ margin: 0; padding: 0; }}
+html, body {{ margin: 0; padding: 0; overflow: hidden; }}
 body {{ width: 210mm; height: 297mm; overflow: hidden; font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif;
-  color: #fff; background: radial-gradient(ellipse at 70% 38%, #1c4a72 0%, {NAVY} 45%, {NAVY2} 100%); position: relative; }}
-.bg {{ position: absolute; left: 0; top: 18mm; width: 210mm; height: 188mm; }}
-.top {{ position: absolute; left: 16mm; right: 16mm; top: 16mm; display: flex; align-items: center; gap: 6mm; }}
-.logo {{ width: 27mm; height: 27mm; flex: none; }}
-.brand {{ font-size: 50pt; font-weight: 700; letter-spacing: -1px; line-height: 1; }}
-.brand span {{ color: {GOLD}; }}
-.kicker {{ font-size: 11pt; color: {MIST}; margin-top: 2mm; letter-spacing: .3px; }}
-.rule {{ position: absolute; left: 16mm; top: 50mm; width: 60mm; height: 1.4mm; background: {GOLD}; border-radius: 1mm; }}
-.title {{ position: absolute; left: 16mm; top: 58mm; width: 88mm; }}
-.title h1 {{ font-size: 34pt; margin: 0; font-weight: 700; line-height: 1.05; }}
-.title .band {{ font-size: 18pt; color: {GOLD}; font-weight: 600; margin-top: 3mm; }}
-.title p {{ font-size: 10.5pt; line-height: 1.5; color: {MIST}; margin-top: 7mm; }}
-.hero {{ position: absolute; right: 10mm; top: 60mm; height: 128mm; width: 92mm; display: flex; justify-content: center; }}
-.hero img {{ max-width: 100%; max-height: 100%; object-fit: contain; align-self: center; filter: drop-shadow(0 6mm 7mm rgba(0,0,0,.55)); }}
-.herocap {{ position: absolute; right: 12mm; top: 194mm; width: 98mm; text-align: center; font-size: 8pt; color: {STEEL}; }}
-.ver {{ position: absolute; left: 16mm; top: 122mm; }}
-.ver .pill {{ display: inline-block; border: 1px solid {GOLD}; color: {GOLD}; padding: 1.6mm 4mm; border-radius: 10mm;
-  font-size: 11pt; font-weight: 600; }}
-.plate {{ position: absolute; left: 16mm; top: 134mm; width: 70mm; height: 63mm; background: #fff; border-radius: 2mm;
-  border-top: 1.2mm solid {GOLD}; padding: 2.5mm; transform: rotate(-2deg); box-shadow: 0 3mm 6mm rgba(0,0,0,.5); }}
-.plate img {{ width: 100%; height: 100%; object-fit: contain; }}
-.platecap {{ position: absolute; left: 16mm; top: 199mm; width: 74mm; font-size: 7.5pt; color: {STEEL}; }}
-.strip {{ position: absolute; left: 12mm; right: 12mm; top: 210mm; display: flex; gap: 3.5mm; }}
+  color: #f4efe4; position: relative;
+  background: radial-gradient(ellipse 75% 48% at 50% 31%, {c['bg1']} 0%, {c['bg2']} 52%, #0b0d12 100%); }}
+.bg {{ position: absolute; left: 0; top: 0; width: 210mm; height: 200mm; }}
+.top {{ position: absolute; left: 15mm; right: 15mm; top: 13mm; display: flex; justify-content: space-between;
+  align-items: center; font-size: 9pt; letter-spacing: .14em; text-transform: uppercase; color: {c['s2']}; }}
+.top .pill {{ border: 1px solid rgba(140,196,240,.55); color: {c['ac']}; padding: 1.3mm 3.6mm; border-radius: 10mm;
+  letter-spacing: .08em; font-weight: 600; }}
+.hero {{ position: absolute; left: 0; right: 0; top: 25mm; height: 116mm; display: flex; justify-content: center; }}
+.hero img {{ height: 100%; filter: drop-shadow(0 7mm 9mm rgba(0,0,0,.6)); }}
+.glow {{ position: absolute; left: 55mm; width: 100mm; top: 137mm; height: 9mm; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 70%); }}
+.herocap {{ position: absolute; left: 0; right: 0; top: 145mm; text-align: center; font-size: 7.8pt; color: {c['s2']};
+  letter-spacing: .04em; }}
+.name {{ position: absolute; left: 0; right: 0; top: 157mm; text-align: center; font-size: 46pt; font-weight: 300;
+  letter-spacing: .04em; line-height: 1; }}
+.name b {{ font-weight: 700; letter-spacing: .08em; color: {c['ac']}; }}
+.kicker {{ position: absolute; left: 0; right: 0; top: 176mm; text-align: center; font-size: 11pt; color: {c['s1']};
+  letter-spacing: .02em; }}
+.title {{ position: absolute; left: 0; right: 0; top: 186mm; text-align: center; }}
+.title h1 {{ display: inline-block; font-size: 25pt; margin: 0; font-weight: 600; color: #fff; padding: 0 0 2.2mm 0;
+  border-bottom: 1.1mm solid {c['ac']}; letter-spacing: .02em; }}
+.title .band {{ font-size: 12.5pt; color: {c['ac']}; font-weight: 600; margin-top: 3mm; letter-spacing: .06em; }}
+.lead {{ position: absolute; left: 27mm; right: 27mm; top: 212mm; text-align: center; font-size: 9.4pt; line-height: 1.5;
+  color: {c['s1']}; }}
+.strip {{ position: absolute; left: 17mm; right: 17mm; top: 235mm; display: flex; gap: 4mm; }}
 .strip figure {{ margin: 0; flex: 1; }}
-.strip .tb {{ height: 40mm; border-radius: 3mm; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
-  display: flex; align-items: center; justify-content: center; padding: 3mm; }}
-.strip img {{ max-height: 100%; max-width: 100%; filter: drop-shadow(0 2mm 2mm rgba(0,0,0,.45)); }}
-.strip figcaption {{ text-align: center; font-size: 8pt; color: {MIST}; margin-top: 2mm; }}
-.foot {{ position: absolute; left: 0; right: 0; bottom: 0; height: 30mm; background: rgba(0,0,0,.28);
-  border-top: 1.2mm solid {GOLD}; padding: 7mm 16mm 0 16mm; display: flex; justify-content: space-between; }}
-.foot .a {{ font-size: 11pt; font-weight: 600; }}
-.foot .b {{ font-size: 8.5pt; color: {STEEL}; margin-top: 1.5mm; }}
+.strip .tb {{ height: 26mm; border-radius: 3mm; background: rgba(140,196,240,.06); border: 1px solid rgba(140,196,240,.18);
+  display: flex; align-items: center; justify-content: center; padding: 2.5mm; }}
+.strip img {{ max-height: 100%; max-width: 100%; filter: drop-shadow(0 1.5mm 2mm rgba(0,0,0,.5)); }}
+.strip figcaption {{ text-align: center; font-size: 7.5pt; color: {c['s2']}; margin-top: 1.5mm; }}
+.foot {{ position: absolute; left: 0; right: 0; bottom: 0; height: 22mm; background: rgba(0,0,0,.32);
+  border-top: 0.8mm solid rgba(140,196,240,.55); padding: 5.5mm 15mm 0 15mm; display: flex; justify-content: space-between; }}
+.foot .a {{ font-size: 10.5pt; font-weight: 600; color: #fff; }}
+.foot .b {{ font-size: 8.3pt; color: {c['s2']}; margin-top: 1.2mm; }}
 .foot .r {{ text-align: right; }}
 </style></head><body>
-{_polar_bg()}
-<div class="top"><div class="logo">{LOGO_SVG}</div>
-<div><div class="brand"><span>cm-</span>Feed<span>Lab</span></div><div class="kicker">{t['kicker']}</div></div></div>
-<div class="rule"></div>
-<div class="title"><h1>{t['title']}</h1><div class="band">{t['band']}</div><p>{t['lead']}</p></div>
-<div class="ver"><span class="pill">{t['version']} {__version__}</span></div>
-<div class="hero"><img src="{img}/{t.get('hero_img', 'hero_w2imu')}.png"></div>
+{_rings_bg()}
+<div class="top"><span>{t['series']}</span><span class="pill">{t['version']} {__version__}</span></div>
+<div class="hero"><img src="{img}/{t['hero_img']}.png"></div>
+<div class="glow"></div>
 <div class="herocap">{t['hero']}</div>
-<div class="plate"><img src="{img}/{t.get('plate_img', 'plate_drawing')}.png"></div>
-<div class="platecap">{t['plate']}</div>
+<div class="name"><b>cm</b>-FeedLab</div>
+<div class="kicker">{t['kicker']}</div>
+<div class="title"><h1>{t['title']}</h1><div class="band">{t['band']}</div></div>
+<div class="lead">{t['lead']}</div>
 <div class="strip">{thumbs}</div>
 <div class="foot"><div><div class="a">{t['author']}</div><div class="b">{t['license']}</div></div>
 <div class="r"><div class="a">cm-FeedLab {__version__}</div><div class="b">© 2026 IZ0JNY</div></div></div>

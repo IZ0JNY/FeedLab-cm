@@ -1,14 +1,23 @@
-## cm-FeedLab 0.8 beta per Windows e Linux / for Windows and Linux
+## cm-FeedLab 0.9 beta per Windows e Linux / for Windows and Linux
 
 **Versione di prova per i beta tester / Test version for beta testers.** Segnalate i problemi con il pulsante «Segnala un problema» / Please report problems with the «Report a problem» button.
 
-**Installazione / Installation:** Windows: `cm-FeedLab-Setup-0.8.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-0.8-portable.zip` (cartella / folder `cm-FeedLab`, avvio / start `cm-FeedLab.bat`). Linux: `cm-FeedLab-0.8-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
+**Installazione / Installation:** Windows: `cm-FeedLab-Setup-0.9.exe` (senza diritti di amministratore / no admin rights) oppure / or `cm-FeedLab-0.9-portable.zip` (cartella / folder `cm-FeedLab`, avvio / start `cm-FeedLab.bat`). Linux: `cm-FeedLab-0.9-x86_64.AppImage` (`chmod +x`, poi doppio clic / then double-click).
 
 ![cm-FeedLab: feed 23 e 13 cm](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_23_13cm.jpg)
 
 ![cm-FeedLab: feed 10 GHz](https://raw.githubusercontent.com/IZ0JNY/FeedLab-cm/main/docs/img/readme/feed_10GHz.jpg)
 
 ### 🇮🇹 Novità
+- **Finestra di avvio nuova** col Chaparral 9 cm in alluminio, come mm-FeedLab (rame); anche l'**icona** ora è in alluminio.
+- **openEMS al lavoro**: mentre una simulazione gira la banda resta bloccata (menu Banda, «Altra frequenza» e «Ricomincia dalla procedura guidata» disabilitati) e sotto il menu c'è **⏹️ Ferma**; Ferma chiede conferma, anche in cima a ② Nuova analisi e in ③ Simulazioni. A fine simulazione si sblocca da solo. Vale anche a 3 cm.
+- **openEMS si collega da solo**: al primo uso cm-FeedLab rimette i binding Python di openEMS senza dover premere il pulsante.
+- **Campi numerici cifra per cifra**: un numero si scrive una cifra alla volta senza che il campo torni indietro o salti al minimo (segnalato da Rainer DF5MO).
+- **Procedura guidata con l'esempio aperto**: dopo «📘 Apri esempio» la procedura usa la parabola del progetto e lo dice («📂 Parabola in uso: … (dal progetto aperto)»), invece di chiedere di nuovo «Seleziona parabola».
+- **Septum N2UO**: la scheda 🌀 Feed septum mostra i risultati openEMS a 100 celle/λ (S11 −18,6 dB, isolamento 35,3 dB, AR 0,28 dB).
+- **Manuali IT/EN nuovi** (103 pagine): copertina col Chaparral della finestra di avvio, capitoli su finestra di avvio, Ferma openEMS e banda bloccata, campi cifra per cifra, septum N2UO e anello porta LNB.
+
+Dalla 0.8 / From 0.8:
 - **🖨️ Anello porta LNB**: nuova scheda per stampare in 3D un anello apribile (due metà con viti) che fissa il feed a collo tondo nel porta LNB della parabola. Si sceglie diametro esterno e altezza, il diametro interno è il collo del feed; STEP e STL, 3D dell'anello sul collo e consiglio del materiale (PETG). Se il collo libero è più corto dell'anello, la scheda dice di quanti mm allungare il collo del feed.
 - **La procedura guidata propone sempre tutti i feed** (W2IMU, VE4MA, Chaparral, KB2SA) a ogni banda e con ogni f/D: prima quelli adatti alla tua parabola, poi gli altri con l'avviso «fuori campo: fatto per f/D …»; poi scegli tu. I septum (23, 13 e 9 cm) sono proposti sia in lineare sia in circolare.
 - **Nuovo feed septum N2UO** (Marc Franco N2UO): guida tonda, setto a 5 gradini e tromba dual-mode, per parabole con f/D intorno a 0,55. Progetto, 3D, DXF di setto, guida e sviluppo della tromba, disegno PDF, STEP/STL, script openEMS e macro CST.
@@ -78,6 +87,15 @@ Dalla 0.3.1 / From 0.3.1:
 - **Misure vs simulazione**: S11, diagramma di radiazione, Sole e cielo freddo (flusso RSTN 1415, 2695 e 4995 MHz) e guida alla taratura di feed e choke.
 
 ### 🇬🇧 What's new
+- **New start window** with the 9 cm Chaparral in aluminium, like mm-FeedLab (copper); the **icon** is now aluminium too.
+- **openEMS at work**: while a simulation runs the band stays locked (Band menu, «Other frequency» and «Start again from the guided procedure» disabled) and **⏹️ Stop** is under the menu; Stop asks for confirmation, also at the top of ② New analysis and in ③ Simulations. When the simulation ends everything unlocks by itself. Also on 3 cm.
+- **openEMS connects by itself**: on first use cm-FeedLab restores the openEMS Python bindings without pressing the button.
+- **Number fields digit by digit**: a number can be typed one digit at a time without the field jumping back or to its minimum (reported by Rainer DF5MO).
+- **Guided procedure with an open example**: after «📘 Open example» the procedure uses the project's dish and says so («📂 Dish in use: … (from the open project)») instead of asking «Select dish» again.
+- **N2UO septum**: the 🌀 Septum feed tab shows the openEMS results at 100 cells/λ (S11 −18.6 dB, isolation 35.3 dB, AR 0.28 dB).
+- **New IT/EN manuals** (103 pages): cover with the start-window Chaparral, chapters on the start window, openEMS Stop and band lock, digit-by-digit fields, N2UO septum and LNB holder ring.
+
+From 0.8:
 - **🖨️ LNB holder ring**: new tab to 3D-print an opening ring (two halves with screws) that clamps a round-neck feed in the dish's LNB holder. You choose outer diameter and height, the inner diameter is the feed neck; STEP and STL, 3D of the ring on the neck and material advice (PETG). If the free neck is shorter than the ring, the tab tells by how many mm to lengthen the feed neck.
 - **The guided procedure always offers every feed** (W2IMU, VE4MA, Chaparral, KB2SA) on every band and with any f/D: first those that suit your dish, then the others with the warning «out of range: made for f/D …»; then you choose. The septum feeds (23, 13 and 9 cm) are offered in both linear and circular polarisation.
 - **New N2UO septum feed** (Marc Franco N2UO): round guide, 5-step septum and dual-mode horn, for dishes with f/D around 0.55. Design, 3D, DXF of septum, guide and horn development, PDF drawing, STEP/STL, openEMS scripts and CST macro.

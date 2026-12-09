@@ -7,7 +7,7 @@ Version {VERSION} · Software designed by Ivan De Cesaris, IZ0JNY
 
 cm-FeedLab designs the **feed** (the illuminator at the focus of the dish) for the low microwave amateur bands, where most EME is done: **23 cm, 13 cm, 9 cm and 6 cm**, plus a **free frequency from 1200 to 9500 MHz**, and since 0.4 the **3 cm band (10368 MHz)**, where the program becomes **mm-FeedLab 1.1.0** (see 1.5). Up to 0.3.1 it was called **FeedLab LSC**. It is the low-band sibling of **mm-FeedLab** (10–134 GHz): same method, but feeds, dishes, construction and simulations made for these wavelengths, where the dish is large, often mesh, and the feed is made of tube and sheet metal with an N or SMA connector.
 
-Since **0.6** cm-FeedLab also designs **septum feeds** for circular polarisation (OK1DFC, OM6AA, W1GHZ: two connectors, one for RHCP and one for LHCP) and helps you **build your own mesh dish** on radial ribs, with the template to draw, the hub, the mesh cut into gores and the bill of materials.
+Since **0.6** cm-FeedLab also designs **septum feeds** for circular polarisation (OK1DFC, OM6AA, W1GHZ and, since 0.8, N2UO: two connectors, one for RHCP and one for LHCP) and helps you **build your own mesh dish** on radial ribs, with the template to draw, the hub, the mesh cut into gores and the bill of materials.
 
 The program brings together the published design rules (W1GHZ, VE4MA, WD5AGO, KB2SA, OE2IGL), a fast simulator that answers in a few seconds and, when needed, **openEMS**, a free full-wave simulator that cm-FeedLab installs and drives by itself. For **CST Studio Suite** users it also prepares the macro with feed and dish.
 
@@ -67,6 +67,7 @@ With a **septum feed**, steps 3–7 are all done in the **🌀 Septum feed** tab
 | **0.6** (6/12/2026) | **septum feeds** in the feed list and in the guided procedure on 23, 13 and 9 cm, with their own **🌀 Septum feed** tab (the tabs of the normal feeds stay locked), 3D of the complete feed with connectors, screws and nuts, saddle adapter for the OM6AA, reference openEMS results and estimated simulation time; **SMA or N connector** and **screws and nuts** for every feed; new **🕸️ Build the dish** tab (mesh dish on ribs) |
 | **0.7** (7/12/2026) | **pressing rings** and highest frequency of the mesh for the mesh dish; **name and callsign** («Designed by») on drawings, DXF and projects; **📘 Open example**; tutorial 4 (§19.4) feed + dish with openEMS or CST; diameter up to 15 m with a warning on out-of-range values; number fields without Enter; mouse wheel on 3D charts; septum only on 23, 13 and 9 cm; Credits with the IEEE bands |
 | **0.8** (8/12/2026) | new **🖨️ LNB holder ring** tab (3D-printed opening ring to clamp the feed in the LNB holder); the guided procedure **always offers every feed**, first the suitable ones and then the others with a warning; new **N2UO septum feed**; English → Italian language change without errors; manuals completed with the 0.7 features |
+| **0.9** (9/12/2026) | **start window** with the 9 cm Chaparral in aluminium and aluminium icon; while openEMS works the **band is locked** and **⏹️ Stop** asks for confirmation; openEMS bindings connected by themselves; **digit-by-digit number fields**; the guided procedure uses the dish of the open example; N2UO septum with the openEMS results at 100 cells/λ; **new manual** IT/EN |
 
 ### 1.5 3 cm: mm-FeedLab 1.1.0 inside cm-FeedLab
 
@@ -248,6 +249,10 @@ With **Later** the drawings come out without a name and the window opens again a
 
 The **📘 Open example** button, at the top of the sidebar, opens an example feed for every band (1296, 2320, 3400, 5760 and 10368 MHz), with its dish, efficiency, gain and G/T. The examples are not in the installer: cm-FeedLab downloads them at that moment from the `esempi` folder of the GitHub repository, so they are updated without installing a new version. An Internet connection is needed; without one, cm-FeedLab says so and gives the address of the folder. Every example carries its author's callsign. The example replaces the open project; the 10368 MHz one switches by itself to the 3 cm interface (§1.5).
 
+### 3.8 The start-up window
+
+While the program gets ready (a few seconds, longer at the first start after installing) the **start-up window** appears: the **9 cm (3.4 GHz) Chaparral feed in aluminium**, the same as on the cover of this manual, the name **cm-FeedLab** with «cm» in light blue, the subtitle *Centimetre-wave feeds · 1.3–10 GHz* and the full-wave solver, **openEMS** (FDTD). It is the same window as mm-FeedLab's, which shows a copper feed. When the interface is ready the window gives way to the program; if the server does not start, the error message with the log folder appears instead of «starting…» (§4.5).
+
 ## 4. The screen and the sidebar
 
 ![cm-FeedLab at start: sidebar on the left, tabs at the top, no band chosen]({IMG}/s01_start.jpg)
@@ -268,14 +273,14 @@ The window has the **sidebar** on the left and the **tabs** at the top, to be us
 | 🖥️ **Full-wave openEMS** | installation, analysis, results, feed + dish | §12 |
 | 📦 **Project outputs** | documents, price, workshops, projects | §13 |
 | 🧪 **Measurements vs simulation** | S11, pattern, sun and cold sky, external pattern | §14 |
-| 🌀 **Septum feed** | OK1DFC, OM6AA, W1GHZ septum feeds: dimensions, connectors, septum to cut, 3D, openEMS | §15 |
+| 🌀 **Septum feed** | OK1DFC, OM6AA, W1GHZ, N2UO septum feeds: dimensions, connectors, septum to cut, 3D, openEMS | §15 |
 | 🕸️ **Build the dish** | mesh dish on ribs: template, hub, mesh, weights, wind, DXF and PDF | §16 |
 | 🖨️ **LNB holder ring** | 3D-printed adapter ring to clamp the feed in the LNB holder: STEP, STL, material | §17 |
 | ℹ️ **Credits** | author, licence, contributors, sources | §18 |
 
 **At start no band is chosen**: until you choose frequency, dish and feed, the tabs tell what is missing and where to choose it. So no result comes from a value you did not decide. The **material**, instead, starts as aluminium 6082/6061 T6, the most used for these feeds.
 
-**Number fields.** The value you type is taken by itself about one second after the last key: there is no need to press Enter or leave the field. If you type a value out of range, cm-FeedLab puts the nearest limit in the field and writes a warning below it with the minimum, the maximum and the value used (for example «5000 cm is more than the allowed maximum (1500 cm): set to 1500 cm»). The **?** of every field always gives the allowed values.
+**Number fields.** The value you type is taken by itself about one second after the last key: there is no need to press Enter or leave the field. You can type a number **one digit at a time**, even slowly: the field does not jump back while you type (for «450» you see 4, then 45, then 450) and the value is checked only at the end. If you type a value out of range, cm-FeedLab puts the nearest limit in the field and writes a warning below it with the minimum, the maximum and the value used (for example «5000 cm is more than the allowed maximum (1500 cm): set to 1500 cm»). The **?** of every field always gives the allowed values.
 
 **3D charts.** In every 3D view the **mouse wheel** scrolls the page, **Ctrl + wheel** (⌘ + wheel on a Mac) zooms, **dragging** rotates and **🏠** in the chart toolbar goes back to the whole view.
 
@@ -287,7 +292,7 @@ The window has the **sidebar** on the left and the **tabs** at the top, to be us
 |---|---|---|
 | **📡 cm-FeedLab {VERSION}** | name and version | quote it when you report a problem |
 | **📘 Open example** | an example feed for every band, downloaded from the GitHub repository | §3.7 |
-| **Band** | working frequency | **1296 MHz (23 cm)**, **2320 MHz (13 cm)**, **2304 MHz (13 cm, USA)**, **3400 MHz (9 cm)**, **5760 MHz (6 cm)**, **10368 MHz (3 cm**, mm-FeedLab 1.1.0, §1.5), or **Other frequency…**. Once the feed is chosen, the frequency is locked (§1.6) |
+| **Band** | working frequency | **1296 MHz (23 cm)**, **2320 MHz (13 cm)**, **2304 MHz (13 cm, USA)**, **3400 MHz (9 cm)**, **5760 MHz (6 cm)**, **10368 MHz (3 cm**, mm-FeedLab 1.1.0, §1.5), or **Other frequency…**. Once the feed is chosen, the frequency is locked (§1.6). **While openEMS is running** the menu is greyed out even before that: see §12.3 |
 | **Frequency (MHz)** | appears with «Other frequency…» | **1200–9500 MHz**, for example 8400 MHz |
 | **λ** | free-space wavelength, in cm | all values «in λ» refer to it |
 | **Dish / Feed** | summary of the dish (type, D in cm, f/D, opening angle) and of the chosen feed | appear after the choice |
@@ -710,11 +715,13 @@ cm-FeedLab works without openEMS too: the other tabs use the fast simulator. At 
 
 On **Windows** the guided installation downloads the latest official version from GitHub (about 100 MB), extracts it in a user folder (no administrator rights), sets `OPENEMS_INSTALL_PATH`, installs the Python bindings in cm-FeedLab's Python and runs a test simulation. Source: **Download from GitHub**, **Zip already downloaded** or **Already installed in a folder**. **🔎 Show the latest available version** and **⬇️ Install openEMS** do the rest. On **Linux/macOS** install openEMS from the package manager or build it, then give the folder.
 
+**Python bindings by themselves.** If openEMS is installed but its Python bindings are not linked to cm-FeedLab's Python (for example after updating cm-FeedLab), the first time you open the tab cm-FeedLab puts them back by itself: «Connecting openEMS to cm-FeedLab (Python bindings, once after every update)…» shows for a few seconds. It does this once per session; if it fails, the warning and the button to install them by hand stay.
+
 ### 12.2 ② New analysis
 
 ![New analysis: kind, band, mesh]({IMG}/s24_openems_new.jpg)
 
-At the top, the feed that will be simulated (type, frequency, aperture Ø, length).
+At the top, the feed that will be simulated (type, frequency, aperture Ø, length). If a simulation is already running, the line **⏳ openEMS is working** (feed, progress, time left) with **⏹️ Stop the simulation** comes first (§12.3).
 
 | Field | Meaning |
 |---|---|
@@ -741,7 +748,13 @@ The table estimates **cells (M)**, **RAM** and **duration** (in the example KB2S
 
 ### 12.3 ③ Simulations
 
-List of the simulations with status (queued, running, completed, error, stopped), progress and last lines of the log. For each: **⏹️ Stop**, **📂 Open folder**, **🗑️ Delete**, **📊 See the results**. **🔄 Refresh status** reads everything again.
+List of the simulations with status (queued, running, completed, error, stopped), progress and last lines of the log. For each: **⏹️ Stop** (in plain sight on the line of the running simulation), and in the **⋯** menu **📂 Open folder**, **🗑️ Delete**, **📊 See the results**. **🔄 Refresh status** reads everything again.
+
+![③ Simulations with openEMS running: band locked in the sidebar and confirmation before stopping]({IMG}/s96_oems_stop.jpg)
+
+**Stopping a simulation.** At the top of ② and ③, while openEMS is running, there is the line **⏳ openEMS is working** with feed, percentage and time left, and the red **⏹️ Stop the simulation** button. Every Stop asks for confirmation (**Stop openEMS?** for the button at the top, **Stop this simulation?** for the one on a line): the results of the running simulation are lost. **⏹️ Yes, stop** interrupts it, **↩️ No, keep it running** lets it go on. A stopped simulation stays in the list with the status *stopped*: you can delete it or start it again from ②.
+
+**The band is locked while openEMS is running.** The simulation uses the geometry and the frequency of the open project: changing them halfway would make the results impossible to read. So, while a simulation is running, in the sidebar the **Band** menu, **Other frequency** and **🧭 Start again from the guided procedure** are greyed out and the warning **⏳ Simulation running: wait for it to finish or stop it** appears below, with the same **⏹️ Stop the simulation**. The warning refreshes by itself every few seconds: when openEMS ends, or when you stop it, the band unlocks with nothing to do. The other tabs work as usual.
 
 ### 12.4 ④ Results
 
@@ -931,6 +944,8 @@ Under the data, a box explains **how cm-FeedLab handles the septum**: the fast s
 ![The simple 3D and the table: guide, septum, steps, probes, guide cut-off, screws]({IMG}/s65_septum2.jpg)
 
 The table next to the 3D sums up frequency, guide (inner side or Ø, wall), length, septum sheet, probes (Ø, length, distance from the back), guide cut-off frequency, the dimensions of every step and the **Screws** (for example 8 ISO 4762 M3 × 5 mm socket head cap screws, stainless A2).
+
+![The N2UO septum feed at 1296 MHz: round guide Ø 184 mm, 5-step septum and dual-mode horn, for f/D 0.50–0.60]({IMG}/s97_septum_n2uo.jpg)
 
 ### 15.3 The complete feed in 3D
 
@@ -1128,6 +1143,8 @@ A **3D-printed adapter ring** that closes around the neck of the feed, so the fe
 - **Height**: how long the collar is along the feed (usually 20–30 mm, 25 mm proposed).
 - The **inner diameter** is not set: it is the **feed neck**, that is the thinnest outer cylinder of the body (the input guide behind the horn or the choke). The tab shows its Ø and the longest free stretch, away from the N/SMA connector.
 
+![The 🖨️ LNB holder ring tab at 5760 MHz (W2IMU, the 6 cm example): feed neck Ø 44.56 mm, 65 mm ring, closed with 2 M3 × 20 mm screws and 2 nuts]({IMG}/s98_lnb_ring.jpg)
+
 If the outer diameter is not larger than the neck, the tab refuses it: you need a larger LNB holder. If the **free neck is shorter than the ring**, the tab tells you to **make the feed neck longer** by the millimetres needed (input guide, 📐 Feed design tab).
 
 ### 17.2 The opening ring
@@ -1139,6 +1156,8 @@ The ring is split in **two halves** along a diameter, so it fits on the neck wit
 - With a wall too thin for screws: two plain halves, held closed by the LNB holder's clamp.
 
 The **3D** shows the feed with the ring on its neck (in the middle of the free stretch), with screws, nuts and connectors; **Show the ring open** moves the two halves apart. On the dish you slide the ring along the neck until the feed's phase centre is at the focus.
+
+![Show the ring open: the two halves apart, with screws and nuts, on the feed neck]({IMG}/s99_lnb_open.jpg)
 
 ### 17.3 Files and material
 
@@ -1321,7 +1340,7 @@ With **Other frequency…** and for example **8400 MHz** everything works as on 
 
 **The connector I bought is not among those proposed.** Choose **Other** and enter the dimensions A–F, or load the datasheet and check the values read.
 
-**I cannot change the band.** The project frequency is locked once the feed is chosen (§1.6): use **🧭 Start again from the guided procedure**.
+**I cannot change the band.** The project frequency is locked once the feed is chosen (§1.6): use **🧭 Start again from the guided procedure**. If that button is greyed out too, openEMS is simulating: wait for the end or press **⏹️ Stop the simulation** (§12.3).
 
 **Can cm-FeedLab tell me whether my home-made dish withstands the wind?** No: it gives only an estimate of the wind load. Frame, mast and foundation must be checked by a structural engineer (§16.7).
 
