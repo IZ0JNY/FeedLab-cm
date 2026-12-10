@@ -1122,6 +1122,8 @@ ENTRIES = [
     ("Il feed si alimenta con una sonda coassiale: un connettore N, SMA o 7/16 DIN avvitato sulla parete della guida d'ingresso, con il pin (o un tondino saldato al pin) che entra nella guida. Il fondo della guida è chiuso da una piastra piana (backshort). cm-FeedLab calcola dove fare i fori e li mette nel modello 3D, nello STEP/STL e nel disegno PDF.", 'The feed is driven by a coaxial probe: an N, SMA or 7/16 DIN connector screwed on the wall of the input guide, its pin (or a rod soldered to the pin) going into the guide. The back of the guide is closed by a flat plate (backshort). cm-FeedLab works out where to drill and puts the holes in the 3D model, the STEP/STL files and the PDF drawing.'),
     ('Connettore', 'Connector'),
     ('N su 23, 13 e 9 cm (potenza, robustezza); SMA comune su 6 cm e per i soli ricevitori; 7/16 DIN (flangia 32 mm) su 23, 13 e 9 cm', 'N on 23, 13 and 9 cm (power, strength); SMA is common on 6 cm and for receive-only feeds; 7/16 DIN (32 mm flange) on 23, 13 and 9 cm'),
+    ('Isolante', 'Insulator'),
+    ('Contatto centrale (femmina)', 'Centre contact (female)'),
     ('flangia 32 mm, fori 24,7 mm, foro di montaggio Ø 16 mm', '32 mm flange, holes 24.7 mm apart, Ø 16 mm mounting hole'),
     ('flangia 32 mm, fori 24,77 mm, 0-7,5 GHz', '32 mm flange, holes 24.77 mm apart, 0-7.5 GHz'),
     ('flangia 31,75 mm, coppa a saldare, 0-7,5 GHz', '31.75 mm flange, solder cup, 0-7.5 GHz'),
