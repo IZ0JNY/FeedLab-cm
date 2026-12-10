@@ -2778,7 +2778,7 @@ def _rx_chain_section(geo, lau):
 
 _DS_TYPES = ["pdf", "png", "jpg", "jpeg", "bmp", "tif", "tiff", "webp"]
 _CU_LIMITS = {"flange": (5.0, 60.0), "spacing": (3.0, 55.0), "fix_hole": (1.0, 8.0), "tap_drill": (0.8, 7.0),
-              "ptfe_diam": (1.0, 14.0), "pin_diam": (0.3, 6.0)}
+              "ptfe_diam": (1.0, 20.0), "pin_diam": (0.3, 8.0)}
 _CU_NAMES = {"flange": "A · Lato flangia", "spacing": "B · Interasse fori", "fix_hole": "C · Ø fori di fissaggio",
              "ptfe_diam": "D · Ø foro centrale (PTFE)", "pin_diam": "E · Ø pin", "screw": "F · Vite"}
 
@@ -2927,7 +2927,7 @@ def _coax_seat_section(geo, lau):
                     _diag.log_exc("saddle adapter STEP/STL")
                     st.warning(i18n.tr("STEP/STL dell'adattatore non disponibili."))
         if S.get("coax_saddle_step"):
-            nm = f"adattatore_sella_{lau.connector}_{d_out:.0f}mm"
+            nm = f"adattatore_sella_{lau.connector.replace('/', '-')}_{d_out:.0f}mm"
             c2.download_button("Scarica .stp", S["coax_saddle_step"], file_name=nm + ".stp", mime="model/step",
                                key="coax_saddle_dl_step")
             c2.download_button("Scarica .stl", S["coax_saddle_stl"], file_name=nm + ".stl", mime="model/stl",
@@ -2970,16 +2970,16 @@ with tabs[6], contextlib.suppress(_Skip):
                 f'{i18n.tr("Ingresso coassiale")}</h2>', unsafe_allow_html=True)
     from feedlab import probe as _probe
     geo = current_geometry()
-    st.caption("Il feed si alimenta con una sonda coassiale: un connettore N o SMA avvitato sulla parete della guida "
+    st.caption("Il feed si alimenta con una sonda coassiale: un connettore N, SMA o 7/16 DIN avvitato sulla parete della guida "
                "d'ingresso, con il pin (o un tondino saldato al pin) che entra nella guida. Il fondo della guida è "
                "chiuso da una piastra piana (backshort). cm-FeedLab calcola dove fare i fori e li mette nel modello "
                "3D, nello STEP/STL e nel disegno PDF.")
     k1, k2 = st.columns(2)
-    _cons = list(_probe.CONNECTORS)
+    _cons = _probe.connectors_for(S.f_ghz)
     if S.get("coax_con") not in _cons:
         S["coax_con"] = _probe.default_connector(S.f_ghz)
-    k1.radio("Connettore", _cons, horizontal=True, key="coax_con",
-             help="N su 23, 13 e 9 cm (potenza, robustezza); SMA comune su 6 cm e per i soli ricevitori")
+    k1.radio("Connettore", _cons, horizontal=True, key="coax_con", format_func=lambda c: "7/16 DIN" if c == "7/16" else c,
+             help="N su 23, 13 e 9 cm (potenza, robustezza); SMA comune su 6 cm e per i soli ricevitori; 7/16 DIN (flangia 32 mm) su 23, 13 e 9 cm")
     k2.radio("Sonde", [1, 2], horizontal=True, key="coax_ports",
              format_func=lambda n: {1: i18n.tr("1 sonda (polarizzazione lineare)"),
                                     2: i18n.tr("2 sonde a 90° (doppia lineare, o circolare con ibrido 90°)")}[n])

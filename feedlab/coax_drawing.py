@@ -16,7 +16,8 @@ from matplotlib.patches import Circle, Rectangle  # noqa: E402
 
 LETTERS = {"flange": "A", "spacing": "B", "fix_hole": "C", "ptfe_diam": "D", "pin_diam": "E", "screw": "F"}
 # outside of the connector (not needed by FeedLab, only to draw it): body Ø, body length, flange thickness
-BODY = {"N": (15.9, 13.0, 2.0, "5/8-24 UNEF"), "SMA": (6.35, 8.5, 1.3, "1/4-36 UNS")}
+BODY = {"N": (15.9, 13.0, 2.0, "5/8-24 UNEF"), "SMA": (6.35, 8.5, 1.3, "1/4-36 UNS"),
+        "7/16": (29.0, 18.5, 3.0, "M29×1,5")}
 
 _DIM = dict(color="#c92a2a", lw=1.0)
 _TXT = dict(color="#c92a2a", fontsize=9, fontweight="bold", ha="center", va="center",

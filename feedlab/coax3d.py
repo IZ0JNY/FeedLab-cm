@@ -20,7 +20,7 @@ import plotly.graph_objects as go
 
 from .coax_drawing import BODY
 
-COL = {"tube": "#a5b4c4", "plate": "#7d8b99", "flange": "#c0c6cc", "body": "#d4af37", "ptfe": "#f5f5f0",
+COL = {"tube": "#a5b4c4", "plate": "#7d8b99", "flange": "#c0c6cc", "body": "#d4af37", "body_716": "#2f9e44", "ptfe": "#f5f5f0",
        "pin": "#e8a33d", "rod": "#d9480f", "screw": "#495057", "nut": "#868e96", "saddle": "#5c7cfa", "flat": "#f59f00"}
 
 
@@ -207,8 +207,10 @@ def parts(launcher, holes, z_base: float = 0.0, z_top: float | None = None, expl
         g = lambda k: f"{k}"
         V, F = box(sh, ax_, con.flange, ft)
         out.append(_mesh(V, F, COL["flange"], tr("Flangia del connettore"), group=g("fl"), show=show))
-        V, F = cylinder(sh + ax_ * ft, ax_, bd / 2, bl, n=40)
-        out.append(_mesh(V, F, COL["body"], _T(tr, "Corpo del connettore {c}", c=launcher.connector), group=g("bd"), show=show))
+        # 7/16 DIN: its own colour (Ivan, 10/12/2026: to tell it from the N) and the Ø 16 outer conductor bore open
+        big = launcher.connector == "7/16"
+        V, F = cylinder(sh + ax_ * ft, ax_, bd / 2, bl, n=48 if big else 40, r_in=con.ptfe_diam / 2 if big else 0.0)
+        out.append(_mesh(V, F, COL["body_716"] if big else COL["body"], _T(tr, "Corpo del connettore {c}", c=launcher.connector), group=g("bd"), show=show))
         V, F = cylinder(c0 + ax_ * (R + ex), ax_, con.ptfe_diam / 2, seat - R + ft + 0.2, n=32)
         out.append(_mesh(V, F, COL["ptfe"], tr("PTFE (passa nel foro centrale)"), group=g("pt"), show=show))
         V, F = cylinder(c0 + ax_ * (R + ex), ax_, con.pin_diam / 2, seat - R + ft + bl * 0.8, n=20)

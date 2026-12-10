@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
 """Coaxial probe launcher for the circular input guide of the low-band feeds (cm-FeedLab, 1.2-6 GHz).
 
-On 23/13/9/6 cm the feed is not screwed to a WR flange: a coaxial connector (N or SMA) on the wall of the
+On 23/13/9/6 cm the feed is not screwed to a WR flange: a coaxial connector (N, SMA or 7/16 DIN) on the wall of the
 circular guide carries a probe (a rod along a diameter) and the back of the guide is closed by a flat plate
 (backshort). Classic design rules (W1GHZ Microwave Antenna Book, ch. 6; VE4MA / W2IMU practice):
 
@@ -62,7 +62,23 @@ CONNECTORS = {
                      sources=("https://bulgin.com/products/pub/media/bulgin/data/SMA_Series_RF_Connectors.pdf",
                               "https://pasternack.com/images/ProductPDF/PE4111.pdf",
                               "https://fairviewmicrowave.com/content/dam/infinite-electronics/product-assets/fairview-microwave/product-datasheets/FMCN1685.pdf")),
+    # 7/16 DIN (IEC 61169-4): inner conductor Ø 7.0, outer conductor Ø 16.0 (air line, 50 Ω); square flange 32 mm,
+    # holes 24.7 mm apart, Ø 3.6 (M3), mounting hole Ø 16 in the panel (Telegärtner J01121A0721 / J01121C0049 /
+    # J01121D0044; Pasternack PE4574 and Fairview SC4911: flange 32 / 31.75 mm, holes 0.975" = 24.77 mm).
+    "7/16": Connector("7/16", 7.0, 16.0, 32.0, 24.7, 3.6, 2.5, "M3", 7.5, 7.0,
+                      parts=(("Telegärtner", "J01121A0721", "flangia 32 mm, fori 24,7 mm, foro di montaggio Ø 16 mm"),
+                             ("Pasternack", "PE4574", "flangia 32 mm, fori 24,77 mm, 0-7,5 GHz"),
+                             ("Fairview Microwave", "SC4911", "flangia 31,75 mm, coppa a saldare, 0-7,5 GHz")),
+                      sources=("https://telegaertner.co.uk/fileadmin/pdms_files/J01121A0721KP.pdf",
+                               "https://pasternack.com/images/ProductPDF/PE4574.pdf",
+                               "https://fairviewmicrowave.com/content/dam/infinite-electronics/product-assets/fairview-microwave/product-datasheets/SC4911.pdf")),
 }
+F_MAX_716 = 5.0                            # 7/16 DIN only on 23, 13 and 9 cm: on 6 cm its 32 mm flange is as wide as the tube
+
+
+def connectors_for(f_ghz: float) -> list[str]:
+    """Connectors offered at this frequency: N and SMA everywhere, 7/16 DIN on 23, 13 and 9 cm."""
+    return [c for c in CONNECTORS if c != "7/16" or f_ghz < F_MAX_716]
 
 
 @dataclass(frozen=True)
@@ -88,6 +104,8 @@ FLANGES = {
                          "https://coax-connectors.com/wp-content/uploads/2021/08/25-371-2-B3-REV-A00-1.pdf")},
     "SMA": {"12.7": Flange(12.7, 8.64, 2.6, 1.6, "M2", "Pasternack PE4111, Fairview FMCN1685, Bulgin RFSMAA4JCC…",
                            "https://pasternack.com/images/ProductPDF/PE4111.pdf")},
+    "7/16": {"32": Flange(32.0, 24.7, 3.6, 2.5, "M3", "Telegärtner J01121A0721, Pasternack PE4574, Fairview SC4911",
+                          "https://telegaertner.co.uk/fileadmin/pdms_files/J01121A0721KP.pdf")},
 }
 CUSTOM = "custom"                          # flange measured by the user on his connector / datasheet
 FLANGE_KEYS = ("flange", "spacing", "fix_hole", "tap_drill", "screw")
@@ -116,7 +134,7 @@ FIX_MODES = ("tap", "nut")                 # threaded holes in the wall, or thro
 SEATS = ("shim", "saddle", "flat")
 SADDLE_MIN = 1.5                           # saddle adapter: thickness at its thinnest line (centre), mm
 FLAT_MIN_WALL = 1.0                        # flattened wall: at least this much wall left under the flange, mm
-FLANGE_T = {"N": 2.0, "SMA": 1.3}          # flange thickness of the panel jacks (for the screw length)
+FLANGE_T = {"N": 2.0, "SMA": 1.3, "7/16": 3.0}          # flange thickness of the panel jacks (for the screw length)
 SCREW_LENGTHS = (4, 5, 6, 8, 10, 12, 14, 16, 20, 25, 30)
 
 
@@ -255,7 +273,7 @@ def design(f_ghz: float, guide_diam: float, connector: str | None = None, ports:
     if pl >= guide_diam / 2:
         warns.append("sonda più lunga del raggio della guida: tocca l'asse, accorciala")
     if flange not in (None, "", CUSTOM) and flange not in FLANGES[connector]:
-        flange = None                      # a variant of the other connector (N <-> SMA): its default
+        flange = None                      # a variant of another connector (N, SMA, 7/16): its default
     fl = flange_of(connector, flange, custom)
     ptfe = float((custom or {}).get("ptfe_diam") or con.ptfe_diam) if flange == CUSTOM else con.ptfe_diam
     warns += flange_check(fl, ptfe)
