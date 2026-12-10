@@ -95,7 +95,7 @@ Le basi di conoscenza sono:
 - le design guide e le simulazioni openEMS/GRASP di Gerald OE2IGL;
 - la teoria classica: Kildal, Milligan, Baars, Silver, Balanis.
 
-> Stato: **v0.5** (beta), software libero con licenza **GPLv3**. Una release si pubblica alzando la versione in `pyproject.toml` sul main.
+> Stato: **v1.0**, software libero con licenza **GPLv3**. Una release si pubblica alzando la versione in `pyproject.toml` sul main.
 
 ## Cosa fa oggi
 | Modulo | Funzioni |
