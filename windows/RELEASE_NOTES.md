@@ -7,12 +7,16 @@
 - **Crediti**: Rainer DF5MO per il collaudo dell'export CST/FEKO e della piastrina λ/4, Zdenek OK1DFC per il feedback sulle meccaniche dei feed (stessa lista di mm-FeedLab).
 - **Icona sul desktop di Windows**: il collegamento ora mostra l'icona nuova in alluminio (prima Windows teneva quella vecchia in cache).
 - **Grafici più leggibili**: anello porta LNB 3D inquadrato per intero, spicchi della rete in orizzontale, disegno del septum più grande.
+- **Barra laterale**: sotto la banda compare il suo nome (es. «6 cm» a 5760 MHz) e la **λ esatta** con due decimali (5,20 cm); prima c'era la λ arrotondata («5 cm»).
+- **Inglese**: i pulsanti dell'avviso di frequenza bloccata ora sono tradotti.
 
 ### 🇬🇧 What's new
 - **Zoom in the 3D views**: 🔍+ / 🔍− buttons in the bar of every 3D chart; the mouse wheel still scrolls the page.
 - **Credits**: Rainer DF5MO for testing the CST/FEKO export and the λ/4 plate, Zdenek OK1DFC for feedback on the feed mechanics (same list as mm-FeedLab).
 - **Windows desktop icon**: the shortcut now shows the new aluminium icon (Windows used to keep the old one in its cache).
 - **Clearer charts**: LNB holder ring 3D framed in full, mesh gores drawn horizontally, larger septum drawing.
+- **Sidebar**: under the band you now see its name (e.g. «6 cm» at 5760 MHz) and the **exact λ** with two decimals (5.20 cm); before, the rounded λ («5 cm») was shown.
+- **English**: the buttons of the locked-frequency notice are now translated.
 
 ---
 
