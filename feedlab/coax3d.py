@@ -20,7 +20,7 @@ import plotly.graph_objects as go
 
 from .coax_drawing import BODY
 
-COL = {"tube": "#a5b4c4", "plate": "#7d8b99", "flange": "#c0c6cc", "body": "#d4af37", "body_716": "#2f9e44", "ptfe": "#f5f5f0",
+COL = {"tube": "#a5b4c4", "plate": "#7d8b99", "flange": "#c0c6cc", "body": "#d4af37", "body_716": "#37b24d", "ptfe": "#f5f5f0",
        "pin": "#e8a33d", "rod": "#d9480f", "screw": "#495057", "nut": "#868e96", "saddle": "#5c7cfa", "flat": "#f59f00"}
 
 
@@ -155,6 +155,89 @@ def _mesh(V, F, color, name, opacity=1.0, group=None, show=True):
                                                                    roughness=0.6))
 
 
+def revolve(p0, axis, loop, n=64):
+    """Solid of revolution of a closed loop [(s along axis, r), ...] about the axis through p0: (vertices, faces)."""
+    a, u, v = _frame(axis)
+    p0 = np.asarray(p0, float)
+    th = np.linspace(0, 2 * math.pi, n, endpoint=False)
+    ring = np.cos(th)[:, None] * u + np.sin(th)[:, None] * v
+    m = len(loop)
+    V = np.vstack([p0 + a * s_ + r_ * ring for s_, r_ in loop])
+    F = []
+    for k in range(m):
+        k2 = (k + 1) % m
+        for i in range(n):
+            j = (i + 1) % n
+            F += [(k * n + i, k2 * n + i, k2 * n + j), (k * n + i, k2 * n + j, k * n + j)]
+    return V, np.asarray(F)
+
+
+# what the front of each panel jack looks like (only for the 3D view): coupling thread Ø and pitch, bore of the
+# outer conductor at the mating face, how deep the insulator sits, female centre contact Ø and its socket hole
+# (IEC 61169-16 N, IEC 61169-15 SMA, IEC 61169-4 7/16; mm)
+FACE = {"N": dict(thread=15.9, pitch=25.4 / 24, bore=8.0, ins=4.0, contact=3.04, hole=1.7, c_rec=4.6),
+        "SMA": dict(thread=6.35, pitch=25.4 / 36, bore=4.1, ins=0.0, contact=1.27, hole=0.9, c_rec=0.0),
+        "7/16": dict(thread=29.0, pitch=1.5, bore=16.0, ins=9.0, contact=7.0, hole=4.7, c_rec=2.0)}
+METAL = dict(ambient=0.22, diffuse=0.95, specular=0.7, roughness=0.35, fresnel=0.3)
+STEEL = "#c3c8ce"                          # nickel plated / stainless body: no colour (Ivan, 10/12/2026)
+
+
+def helix_thread(p0, axis, s0, s1, r_maj, r_min, pitch, n=72):
+    """Outer surface of a real (helical) 60° thread from s0 to s1 along axis: crests at r_maj, roots at r_min."""
+    a, u, v = _frame(axis)
+    p0 = np.asarray(p0, float)
+    th = np.linspace(0, 2 * math.pi, n, endpoint=False)
+    ss = np.linspace(s0, s1, max(int((s1 - s0) / pitch * 10), 8) + 1)
+    rows = []
+    for s_ in ss:
+        ph = (s_ / pitch - th / (2 * math.pi)) % 1.0           # position inside the turn at each angle
+        r = r_min + (r_maj - r_min) * (1.0 - np.abs(2.0 * ph - 1.0))   # triangle: root - crest - root
+        rows.append(p0 + a * s_ + (r * np.cos(th))[:, None] * u + (r * np.sin(th))[:, None] * v)
+    V = np.vstack(rows)
+    F = []
+    for k in range(len(ss) - 1):
+        for i in range(n):
+            j = (i + 1) % n
+            F += [(k * n + i, (k + 1) * n + i, (k + 1) * n + j), (k * n + i, (k + 1) * n + j, k * n + j)]
+    return V, np.asarray(F)
+
+
+def _metal(V, F, color, name, group=None, show=True):
+    m = _mesh(V, F, color, name, group=group, show=show)
+    m.update(lighting=METAL, flatshading=False)
+    return m
+
+
+def jack(base, axis, connector, bl, tr=lambda s: s, group=None, show=True, color=None):
+    """Realistic body of a panel jack, from the outer face of its flange along axis: threaded barrel with the
+    collar, open mating face with the outer conductor bore, insulator set back in it and the slotted female centre
+    contact. Replaces the plain cylinder (Ivan, 10/12/2026: «a rendering of the connector, without that cap»)."""
+    f = FACE.get(connector, FACE["N"])
+    R, P = f["thread"] / 2, f["pitch"]
+    rb = min(f["bore"] / 2, R - 0.6)
+    r_min = R - 0.6134 * P                               # ISO/UTS 60° thread depth
+    sc = min(1.2 + 0.1 * R, 0.25 * bl)                     # plain collar next to the flange
+    s_end = bl - 0.4 * P                                  # thread runs out just before the chamfered face
+    loop = [(0.0, rb), (0.0, R * 1.04), (sc, R * 1.04), (sc, r_min), (bl - 0.2, r_min), (bl, r_min - 0.2),
+            (bl, rb + 0.15), (bl - 0.3, rb)]
+    name = _T(tr, "Corpo del connettore {c}", c="7/16 DIN" if connector == "7/16" else connector)
+    col = color or STEEL
+    out = [_metal(*revolve(base, axis, loop, n=72), col, name, group=group, show=show),
+           _metal(*helix_thread(base, axis, sc + 0.1, s_end, R, r_min, P, n=96 if R > 10 else 72), col, name,
+                  group=group, show=False)]
+    a = np.asarray(axis, float) / np.linalg.norm(axis)
+    rc, rh = f["contact"] / 2, f["hole"] / 2
+    s_ins = bl - f["ins"]                                  # face of the insulator
+    ins = [(0.0, rc), (0.0, rb), (s_ins, rb), (s_ins, rc)]
+    out.append(_mesh(*revolve(base, axis, ins, n=48), COL["ptfe"], tr("Isolante"), group=group, show=show))
+    s_c = bl - f["c_rec"]                                  # tip of the centre contact
+    con = [(0.0, 0.0), (0.0, rc), (s_c - 0.15, rc), (s_c, rc - 0.15), (s_c, rh), (s_c - 0.6 * rc - 1.0, rh),
+           (s_c - 0.6 * rc - 1.0, 0.0)]
+    out.append(_metal(*revolve(base, axis, con, n=40), "#e6b422", tr("Contatto centrale (femmina)"),
+                      group=group, show=show))
+    return out
+
+
 def _nut_af(screw: str) -> float:
     return {"M2": 4.0, "M2.5": 5.0, "M3": 5.5, "M4": 7.0, "4-40 UNC": 6.35, "2-56 UNC": 4.76}.get(screw, 5.5)
 
@@ -206,14 +289,14 @@ def parts(launcher, holes, z_base: float = 0.0, z_top: float | None = None, expl
         show = first
         g = lambda k: f"{k}"
         V, F = box(sh, ax_, con.flange, ft)
-        out.append(_mesh(V, F, COL["flange"], tr("Flangia del connettore"), group=g("fl"), show=show))
-        # 7/16 DIN: its own colour (Ivan, 10/12/2026: to tell it from the N) and the Ø 16 outer conductor bore open
-        big = launcher.connector == "7/16"
-        V, F = cylinder(sh + ax_ * ft, ax_, bd / 2, bl, n=48 if big else 40, r_in=con.ptfe_diam / 2 if big else 0.0)
-        out.append(_mesh(V, F, COL["body_716"] if big else COL["body"], _T(tr, "Corpo del connettore {c}", c=launcher.connector), group=g("bd"), show=show))
+        out.append(_metal(V, F, COL["flange"], tr("Flangia del connettore"), group=g("fl"), show=show))
+        # realistic jack (helical thread, open mating face, insulator, female contact), plain metal, no colour
+        # (Ivan, 10/12/2026: «non deve essere colorato, voglio si vedano le filettature esterne»)
+        out += jack(sh + ax_ * ft, ax_, launcher.connector, bl, tr, group=g("bd"), show=show,
+                    color=STEEL)
         V, F = cylinder(c0 + ax_ * (R + ex), ax_, con.ptfe_diam / 2, seat - R + ft + 0.2, n=32)
         out.append(_mesh(V, F, COL["ptfe"], tr("PTFE (passa nel foro centrale)"), group=g("pt"), show=show))
-        V, F = cylinder(c0 + ax_ * (R + ex), ax_, con.pin_diam / 2, seat - R + ft + bl * 0.8, n=20)
+        V, F = cylinder(c0 + ax_ * (R + ex), ax_, con.pin_diam / 2, seat - R + ft + 0.1, n=20)
         out.append(_mesh(V, F, COL["pin"], tr("Pin centrale"), group=g("pn"), show=show))
         V, F = cylinder(c0 + ax_ * (R - launcher.probe_len + ex), ax_, launcher.probe_diam / 2,
                         launcher.probe_len + 0.3, n=24)
