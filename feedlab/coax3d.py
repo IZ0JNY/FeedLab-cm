@@ -178,7 +178,28 @@ def revolve(p0, axis, loop, n=64):
 FACE = {"N": dict(thread=15.9, pitch=25.4 / 24, bore=8.0, ins=4.0, contact=3.04, hole=1.7, c_rec=4.6),
         "SMA": dict(thread=6.35, pitch=25.4 / 36, bore=4.1, ins=0.0, contact=1.27, hole=0.9, c_rec=0.0),
         "7/16": dict(thread=29.0, pitch=1.5, bore=16.0, ins=9.0, contact=7.0, hole=4.7, c_rec=2.0)}
-METAL = dict(ambient=0.35, diffuse=0.75, specular=1.0, roughness=0.18, fresnel=0.4)
+METAL = dict(ambient=0.22, diffuse=0.95, specular=0.7, roughness=0.35, fresnel=0.3)
+STEEL = "#c3c8ce"                          # nickel plated / stainless body: no colour (Ivan, 10/12/2026)
+
+
+def helix_thread(p0, axis, s0, s1, r_maj, r_min, pitch, n=72):
+    """Outer surface of a real (helical) 60° thread from s0 to s1 along axis: crests at r_maj, roots at r_min."""
+    a, u, v = _frame(axis)
+    p0 = np.asarray(p0, float)
+    th = np.linspace(0, 2 * math.pi, n, endpoint=False)
+    ss = np.linspace(s0, s1, max(int((s1 - s0) / pitch * 10), 8) + 1)
+    rows = []
+    for s_ in ss:
+        ph = (s_ / pitch - th / (2 * math.pi)) % 1.0           # position inside the turn at each angle
+        r = r_min + (r_maj - r_min) * (1.0 - np.abs(2.0 * ph - 1.0))   # triangle: root - crest - root
+        rows.append(p0 + a * s_ + (r * np.cos(th))[:, None] * u + (r * np.sin(th))[:, None] * v)
+    V = np.vstack(rows)
+    F = []
+    for k in range(len(ss) - 1):
+        for i in range(n):
+            j = (i + 1) % n
+            F += [(k * n + i, (k + 1) * n + i, (k + 1) * n + j), (k * n + i, (k + 1) * n + j, k * n + j)]
+    return V, np.asarray(F)
 
 
 def _metal(V, F, color, name, group=None, show=True):
@@ -194,17 +215,16 @@ def jack(base, axis, connector, bl, tr=lambda s: s, group=None, show=True, color
     f = FACE.get(connector, FACE["N"])
     R, P = f["thread"] / 2, f["pitch"]
     rb = min(f["bore"] / 2, R - 0.6)
-    r_min = R - 0.55 * P
+    r_min = R - 0.6134 * P                               # ISO/UTS 60° thread depth
     sc = min(1.2 + 0.1 * R, 0.25 * bl)                     # plain collar next to the flange
-    loop = [(0.0, rb), (0.0, R * 1.04), (sc, R * 1.04), (sc, r_min)]
-    s_ = sc
-    while s_ + P <= bl - 0.3 * P:
-        loop += [(s_ + 0.5 * P, R), (s_ + P, r_min)]
-        s_ += P
-    loop += [(bl - 0.2, r_min), (bl, r_min - 0.2), (bl, rb + 0.15), (bl - 0.3, rb)]
-    out = [_metal(*revolve(base, axis, loop, n=72), color or COL["body"],
-                  _T(tr, "Corpo del connettore {c}", c="7/16 DIN" if connector == "7/16" else connector),
-                  group=group, show=show)]
+    s_end = bl - 0.4 * P                                  # thread runs out just before the chamfered face
+    loop = [(0.0, rb), (0.0, R * 1.04), (sc, R * 1.04), (sc, r_min), (bl - 0.2, r_min), (bl, r_min - 0.2),
+            (bl, rb + 0.15), (bl - 0.3, rb)]
+    name = _T(tr, "Corpo del connettore {c}", c="7/16 DIN" if connector == "7/16" else connector)
+    col = color or STEEL
+    out = [_metal(*revolve(base, axis, loop, n=72), col, name, group=group, show=show),
+           _metal(*helix_thread(base, axis, sc + 0.1, s_end, R, r_min, P, n=96 if R > 10 else 72), col, name,
+                  group=group, show=False)]
     a = np.asarray(axis, float) / np.linalg.norm(axis)
     rc, rh = f["contact"] / 2, f["hole"] / 2
     s_ins = bl - f["ins"]                                  # face of the insulator
@@ -270,10 +290,10 @@ def parts(launcher, holes, z_base: float = 0.0, z_top: float | None = None, expl
         g = lambda k: f"{k}"
         V, F = box(sh, ax_, con.flange, ft)
         out.append(_metal(V, F, COL["flange"], tr("Flangia del connettore"), group=g("fl"), show=show))
-        # realistic jack (thread, open mating face, insulator, female contact); the 7/16 DIN has its own colour
-        # (Ivan, 10/12/2026: to tell it from the N)
+        # realistic jack (helical thread, open mating face, insulator, female contact), plain metal, no colour
+        # (Ivan, 10/12/2026: «non deve essere colorato, voglio si vedano le filettature esterne»)
         out += jack(sh + ax_ * ft, ax_, launcher.connector, bl, tr, group=g("bd"), show=show,
-                    color=COL["body_716"] if launcher.connector == "7/16" else COL["body"])
+                    color=STEEL)
         V, F = cylinder(c0 + ax_ * (R + ex), ax_, con.ptfe_diam / 2, seat - R + ft + 0.2, n=32)
         out.append(_mesh(V, F, COL["ptfe"], tr("PTFE (passa nel foro centrale)"), group=g("pt"), show=show))
         V, F = cylinder(c0 + ax_ * (R + ex), ax_, con.pin_diam / 2, seat - R + ft + 0.1, n=20)
