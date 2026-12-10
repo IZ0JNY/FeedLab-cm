@@ -104,8 +104,8 @@ def sidebar(band, T, busy: bool = False) -> None:
         st.warning(T("La frequenza del progetto è bloccata: resta {f}. Per passare a {n} riparti dalla Procedura "
                      "guidata (il feed scelto si perde).", f=label(band, S.get("f_other_mhz")),
                      n=label(rq.get("band") or "—", rq.get("mhz"))))
-        st.button("🧭 Ricomincia dalla procedura guidata", on_click=restart, width="stretch", disabled=busy)
-        st.button("Tieni questa frequenza", on_click=keep, width="stretch")
+        st.button(T("🧭 Ricomincia dalla procedura guidata"), on_click=restart, width="stretch", disabled=busy)
+        st.button(T("Tieni questa frequenza"), on_click=keep, width="stretch")
     if chosen() and band is not None:
         S["f_lock"] = {"band": band, "mhz": S.get("f_other_mhz") if band == OTHER_F else None}
     else:

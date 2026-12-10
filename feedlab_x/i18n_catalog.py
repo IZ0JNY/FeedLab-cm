@@ -17,6 +17,7 @@ ENTRIES = [
     ('La frequenza del progetto è bloccata: resta {f}. Per passare a {n} riparti dalla Procedura guidata (il feed scelto si perde).', "The project's frequency is locked: it stays {f}. To move to {n} start again from the Guided procedure (the chosen feed is dropped)."),
     ('🧭 Ricomincia dalla procedura guidata', '🧭 Start again from the guided procedure'),
     ('Tieni questa frequenza', 'Keep this frequency'),
+    ('λ esatta', 'Exact λ'),
     ('Questo progetto è a {f:g} MHz: scegli prima la sua banda nella barra laterale, poi aprilo.', 'This project is at {f:g} MHz: choose its band in the sidebar first, then open it.'),
     ('Questo progetto è a {f:g} GHz, fuori dalle bande di cm-FeedLab: è un progetto di mm-FeedLab.', 'This project is at {f:g} GHz, outside the cm-FeedLab bands: it is an mm-FeedLab project.'),
     ('🛠️ Verifica la fattibilità meccanica', '🛠️ Check mechanical feasibility'),

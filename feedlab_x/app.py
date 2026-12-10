@@ -980,8 +980,12 @@ with st.sidebar:
     if S.f_ghz:
         S["overrides_f"] = S.f_ghz
     _bn = next((_band_name(k) for k, v in HAM_BANDS_GHZ.items() if S.f_ghz and abs(v - S.f_ghz) < 1e-6), None)
-    if _bn:                          # the rounded ham band name, not the exact λ (Ivan 2026-12-05)
-        st.metric("Banda", _bn)
+    if _bn:                          # the ham band name (Ivan 2026-12-05) and under it the exact λ (Ivan 2026-12-10)
+        _lam = f"{wavelength_mm(S.f_ghz) / 10:.2f} cm"
+        if i18n.get_lang() == "it":
+            _lam = _lam.replace(".", ",")
+        st.metric("Banda", _bn)      # one under the other: side by side the sidebar cut «5,20 cm» to «5,20 …»
+        st.metric("λ esatta", _lam)
     if S.dish:
         d = S.dish
         st.markdown(f"**Parabola:** {'offset' if d.kind == 'offset' else 'prime focus'} · D {d.D_mm:.0f} mm · "

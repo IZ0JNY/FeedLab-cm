@@ -1016,7 +1016,16 @@ with st.sidebar:
     if S.f_ghz:
         S["overrides_f"] = S.f_ghz
     if S.f_ghz:
-        st.metric("λ", f"{wavelength_mm(S.f_ghz) / 10:.0f} cm")
+        # the ham band by its name (5760 MHz -> "6 cm", "13 cm, USA" -> "13 cm") and, under it, the exact λ with
+        # two decimals ("5,20 cm"); never the λ rounded to the unit ("5 cm" at 5760 MHz, Ivan 2026-12-10).
+        # A free frequency has no band name: only its λ
+        _bn = next((k.split(",")[0] for k, v in HAM_BANDS_GHZ.items() if abs(v - S.f_ghz) < 1e-6), None)
+        _lam = f"{wavelength_mm(S.f_ghz) / 10:.2f} cm"
+        if i18n.get_lang() == "it":
+            _lam = _lam.replace(".", ",")
+        if _bn:                      # one under the other: side by side the sidebar cut «5,20 cm» to «5,20 …»
+            st.metric("Banda", _bn)
+        st.metric("λ esatta", _lam)
     # dish and feed lines: filled at the END of the run (_sidebar_dish_feed), after the wizard has set the dish and
     # the feed of this run; drawn here they showed the old dish on the first run after a band change
     _sb_dish_feed = st.empty()

@@ -1072,6 +1072,7 @@ ENTRIES = [
     ('La frequenza del progetto è bloccata: resta {f}. Per passare a {n} riparti dalla Procedura guidata (il feed scelto si perde).', "The project's frequency is locked: it stays {f}. To move to {n} start again from the Guided procedure (the chosen feed is dropped)."),
     ('🧭 Ricomincia dalla procedura guidata', '🧭 Start again from the guided procedure'),
     ('Tieni questa frequenza', 'Keep this frequency'),
+    ('λ esatta', 'Exact λ'),
     ('Ingresso coassiale', 'Coaxial input'),
     ('f/D troppo basso per il W2IMU', 'f/D too low for the W2IMU'),
     ('TM11 sotto il taglio): apertura portata a 1.25 λ; per f/D 0.35-0.5 usa VE4MA o Chaparral', 'TM11 below cutoff): aperture set to 1.25 λ; for f/D 0.35-0.5 use VE4MA or Chaparral'),
