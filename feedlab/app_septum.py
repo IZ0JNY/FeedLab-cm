@@ -17,7 +17,7 @@ import plotly.graph_objects as go
 import streamlit as _st
 
 from feedlab import cst_septum, i18n, openems_local, openems_septum, septum, septum_cad, septum_results
-from feedlab.probe import CONNECTORS, default_connector
+from feedlab.probe import connectors_for, default_connector
 
 st = i18n.wrap(_st)
 
@@ -91,8 +91,9 @@ def _inputs(S):
     else:
         band = c[1].selectbox("Frequenza", list(BANDS), key="sep_band")
         f = BANDS[band]
-    con_list = list(CONNECTORS)
-    con = c[2].selectbox("Connettore", con_list, index=con_list.index(default_connector(f)), key=f"sep_con_{f:g}")
+    con_list = connectors_for(f)
+    con = c[2].selectbox("Connettore", con_list, index=con_list.index(default_connector(f)), key=f"sep_con_{f:g}",
+                        format_func=lambda c: "7/16 DIN" if c == "7/16" else c)
     lam = septum.wavelength_mm(f)
     c = st.columns(4)
     sheets = septum.SHEETS

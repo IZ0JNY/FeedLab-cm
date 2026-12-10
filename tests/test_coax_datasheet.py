@@ -89,7 +89,7 @@ def test_custom_ptfe_and_pin_go_into_the_design():
     assert probe.design(2.32, 98.0, "N").con.ptfe_diam == 7.0                  # listed flange: the standard N
 
 
-@pytest.mark.parametrize("con", ["N", "SMA"])
+@pytest.mark.parametrize("con", ["N", "SMA", "7/16"])
 def test_sketch_and_3d(con):
     png = coax_drawing.png(con, probe.CONNECTORS[con])
     assert png[:4] == b"\x89PNG" and len(png) > 20000

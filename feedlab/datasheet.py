@@ -29,6 +29,8 @@ RANGES = {
           "pin_diam": (0.8, 3.3)},
     "SMA": {"flange": (8.5, 16.5), "spacing": (5.5, 13.0), "fix_hole": (1.6, 3.6), "ptfe_diam": (2.5, 5.5),
             "pin_diam": (0.35, 1.4)},
+    "7/16": {"flange": (28.0, 40.0), "spacing": (20.0, 32.0), "fix_hole": (3.0, 4.6), "ptfe_diam": (12.0, 18.0),
+             "pin_diam": (1.5, 7.5)},
 }
 RATIO = (0.62, 0.78)          # holes spacing / flange side of the square 4-hole panel flanges seen (0.68-0.73)
 
@@ -270,7 +272,7 @@ def extract(text: str, connector: str = "N") -> dict[str, Found]:
         if k == "ptfe_diam":
             c = [n for n in c if n.v > (float(found["pin_diam"].value) + 0.5 if "pin_diam" in found else 0)]
         if c:
-            pick = max(c, key=lambda n: n.v) if k == "ptfe_diam" else min(c, key=lambda n: abs(n.v - (1.27 if connector == "SMA" else 3.04)))
+            pick = max(c, key=lambda n: n.v) if k == "ptfe_diam" else min(c, key=lambda n: abs(n.v - {"SMA": 1.27, "7/16": 7.0}.get(connector, 3.04)))
             put(k, pick, "diametro Ø nel campo tipico, da verificare", False)
     s = _screw(text)
     if s:
