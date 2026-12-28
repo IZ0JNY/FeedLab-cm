@@ -235,7 +235,8 @@ jobs:
       - name: Build tools
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q libgirepository1.0-dev libcairo2-dev pkg-config xz-utils desktop-file-utils
+          sudo apt-get install -y -q libgirepository1.0-dev libcairo2-dev pkg-config xz-utils desktop-file-utils \
+            libglu1-mesa libxcursor1 libxinerama1 libxft2      # Gmsh (Palace's mesh), as on a desktop Linux
           python -m pip install uv
       - name: Version
         id: ver
