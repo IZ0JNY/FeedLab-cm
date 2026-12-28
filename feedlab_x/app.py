@@ -106,8 +106,7 @@ from feedlab import author_examples as _ax  # noqa: E402  name/callsign and exam
 # first start: the window that asks for name and callsign («Progettato da»); the new-version notice waits for the next
 # run (Streamlit shows one window at a time)
 if not _ax.author.startup(_st, i18n.get_lang()):
-    if not feedlab.EDITION:                          # PRO: the releases are those of the free programs
-        _updates.startup_notice(_st, i18n.get_lang())     # new version of cm-FeedLab or of mm-FeedLab: once per launch
+    _updates.startup_notice(_st, i18n.get_lang())     # new version of cm-FeedLab or of mm-FeedLab: once per launch
 WORK = Path(tempfile.gettempdir()) / "feedlab_work"
 WORK.mkdir(exist_ok=True)
 
@@ -922,6 +921,7 @@ def _apply_project(p: dict):
 
 from feedlab_x import project as _project_mod  # noqa: E402
 _ax.apply_pending(S, _apply_project, _project_mod.load)   # an example handed over by the other interface
+from feedlab import fullwave as _fullwave  # noqa: E402  openEMS and Palace, on this PC and on the servers
 from feedlab import freqlock as _freqlock  # noqa: E402
 from feedlab_core import openems_stop as _oems_stop  # noqa: E402  band locked + ⏹️ Ferma while openEMS works (core)
 
@@ -945,7 +945,7 @@ with st.sidebar:
     _bands = list(BANDS) + [_OTHER]
     # a simulation running or waiting in a queue keeps its band: the menu is locked until it ends or is stopped
     # (the first choice stays free: with no band yet there is nothing to keep)
-    _oems_busy = bool(S.get("band_sel")) and not feedlab.EDITION and _oems_stop.band_locked()   # PRO: servers, other bands go on
+    _oems_busy = bool(S.get("band_sel")) and _fullwave.pc_busy()      # on this PC; the servers do not lock the band
     band = st.selectbox("Banda", _bands, index=None, placeholder="Seleziona frequenza", key="band_sel",
                         on_change=_freqlock.changed, disabled=_oems_busy)
     if band != _X_LABEL:                  # another band: the 23-6 cm interface takes over (feedlab_main.py)
@@ -1085,8 +1085,7 @@ with st.sidebar:
     if st.button("ℹ️ Credits", key="credits_btn", help="Autore, versione e tutte le fonti"):
         _credits_dialog()
     _ax.author.sidebar(_st, i18n.get_lang())        # «👤 Nome e nominativo»: who is written in the drawings
-    if not feedlab.EDITION:                          # PRO: the releases are those of the free programs
-        _updates.sidebar_check(_st, i18n.get_lang())   # cm-FeedLab and mm-FeedLab (FeedLab-core)
+    _updates.sidebar_check(_st, i18n.get_lang())   # cm-FeedLab and mm-FeedLab (FeedLab-core)
     _mdir = Path(feedlab.__file__).resolve().parent.parent / "docs" / "manual"
     _man = _mdir / i18n.MANUALS.get(i18n.get_lang(), i18n.MANUALS["en"])
     if not _man.exists():
@@ -1100,7 +1099,7 @@ with st.sidebar:
                  help="versione, sistema, pacchetti, openEMS e ultimi errori: da copiare in una segnalazione"):
         _diag_dialog()
     st.caption("openEMS (opzionale): " + ("✅ pronto" if (S.get("oems_env") or {}).get("py") else
-                                         "vedi scheda Full-wave openEMS"))
+                                         "vedi scheda Simulazione full-wave"))
 
 # whoever plays with the settings is invited, every few changes, to validate the design with openEMS
 if not _missing():
@@ -1117,7 +1116,7 @@ if not _missing():
     if S.get("tweak_sig") not in (None, _sig):
         S["tweaks"] = S.get("tweaks", 0) + 1
         if S["tweaks"] % 5 == 0:
-            _st.toast(i18n.tr("Hai cambiato parecchie volte la geometria del feed: è il momento di una validazione con openEMS. Lancia una simulazione full-wave nella scheda 🖥️ Full-wave openEMS: è più lenta ma più precisa del simulatore veloce, valida i dati e verifica che i due risultati convergano."), icon="🖥️", duration=12)
+            _st.toast(i18n.tr("Hai cambiato parecchie volte la geometria del feed: è il momento di una validazione con openEMS. Lancia una simulazione full-wave nella scheda 🖥️ Simulazione full-wave: è più lenta ma più precisa del simulatore veloce, valida i dati e verifica che i due risultati convergano."), icon="🖥️", duration=12)
     S["tweak_sig"] = _sig
 
 # Barra dei tab su più righe: tutti i tab visibili senza scroll orizzontale.
@@ -1142,15 +1141,11 @@ with st.sidebar:
 
 _TABS = ["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🌐 Lobo 3D",
          "🧊 Modello 3D", "🔩 Montaggio", "🔲 Piastrina WR", "📄 Disegno & STEP",
-         "🖥️ Full-wave openEMS", "📦 Output di progetto", "🧪 Misure vs simulazione", "🖨️ Anello porta LNB",
-         "ℹ️ Credits"]
-if feedlab.EDITION:                      # cm-FeedLab PRO: openEMS and Palace in one tab, and the servers
-    _TABS[_TABS.index("🖥️ Full-wave openEMS")] = "🖥️ Simulazione full-wave"
-    _TABS.insert(-1, "🗄️ Server")
+         "🖥️ Simulazione full-wave", "📦 Output di progetto", "🧪 Misure vs simulazione", "🖨️ Anello porta LNB",
+         "🗄️ Server", "ℹ️ Credits"]
 tabs = st.tabs(_TABS)
-if feedlab.EDITION:                      # the other tabs keep their numbers
-    *tabs, _server_tab, _credits_tab = tabs
-    tabs.append(_credits_tab)
+*tabs, _server_tab, _credits_tab = tabs                  # the other tabs keep their numbers
+tabs.append(_credits_tab)
 _freqlock.wizard_js()
 
 
@@ -1645,7 +1640,7 @@ with tabs[3], contextlib.suppress(_Skip):
     is_rect = isinstance(geo, geometry.RectHornGeometry)
     if not is_rect and geo.kind not in geometry.MODEMATCH_OK:
         st.warning("Per i feed con anelli/choke la simulazione rapida non è disponibile (regioni coassiali): "
-                   "usa la scheda **Full-wave openEMS**. Sotto: efficienza attesa dalle simulazioni W1GHZ/WD5AGO.")
+                   "usa la scheda **Simulazione full-wave**. Sotto: efficienza attesa dalle simulazioni W1GHZ/WD5AGO.")
         st.text(str(geo.design))
     else:
         c1, c2, c3 = st.columns(3, vertical_alignment="bottom")
@@ -1798,7 +1793,7 @@ def _sim_export_section(geo, fname):
     c[0].download_button("⬇️ Script openEMS (.zip)", _sim_export.openems_zip(geo, bw, cells, nff, plate=pl_cfg),
                          file_name=f"{fname}_openems.zip", mime="application/zip", key="simx_oems",
                          help="script Python autonomo (non serve cm-FeedLab): python -u sim_<feed>.py, poi carica "
-                              "results.json nella scheda 🖥️ Full-wave openEMS")
+                              "results.json nella scheda 🖥️ Simulazione full-wave")
     c[1].download_button("⬇️ Macro CST (.zip)", _sim_export.cst_zip(geo, bw, cells, nff, name=fname),
                          file_name=f"{fname}_cst.zip", mime="application/zip", key="simx_cst",
                          help="macro VBA: in un progetto vuoto CST, Home > Macros > Run Macro. Costruisce il modello "
@@ -1861,7 +1856,7 @@ with tabs[8], contextlib.suppress(_Skip):
 
 # ---------------------------------------------------------------- 7 openEMS (optional deep analysis)
 with tabs[9], contextlib.suppress(_Skip):
-    if feedlab.EDITION and _missing():      # PRO: the simulations and their results are there without a feed too
+    if _missing():      # the simulations and their results are there without a feed too
         app_openems.render(S, None, polar_fig)
         raise _Skip
     _need()
@@ -3452,10 +3447,8 @@ with tabs[12], contextlib.suppress(_Skip):
                  feed_color=materials.color(S.get("material", "")),
                  file_name=lambda st_, d: _filenames.pick(st_, d, "lnbring"))
 
-if feedlab.EDITION:
-    with _server_tab:
-        from feedlab import pro as _pro
-        _pro.server_tab(S)
+with _server_tab:
+    _fullwave.server_tab(S)
 
 with tabs[-1]:
     from feedlab_x import credits as _credits

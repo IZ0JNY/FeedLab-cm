@@ -6,7 +6,7 @@
     python fdtd/verify_septum.py dish om6aa 1900 0.35 [port] [air] [end_db] [focus_mm]   feed + dish at 1296 MHz
 
 Results: fdtd/results/septum_<tag>.json (numbers) and fdtd/results/septum_<tag>_results.json (the whole results.json,
-to open in cm-FeedLab, tab «Feed septum» or «Full-wave openEMS»). Several commands can be chained with « ; ».
+to open in cm-FeedLab, tab «Feed septum» or «Full-wave simulation»). Several commands can be chained with « ; ».
 """
 from __future__ import annotations
 

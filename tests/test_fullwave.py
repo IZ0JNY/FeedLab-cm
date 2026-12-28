@@ -1,4 +1,4 @@
-"""cm-FeedLab PRO (Palace and the simulations on servers): only with the edition set, cm-FeedLab stays as it is."""
+"""Palace and the simulations on servers in cm-FeedLab (feedlab/fullwave.py)."""
 import os
 import subprocess
 import sys
@@ -9,9 +9,9 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def _run(tmp_path, code: str, edition: str = "PRO", lang: str = "it") -> str:
-    """Python code in a new process (the edition is read once, when feedlab is imported)."""
-    env = {**os.environ, "FEEDLAB_EDITION": edition, "FEEDLAB_LANG": lang, "FEEDLAB_NO_UPDATE_CHECK": "1",
+def _run(tmp_path, code: str, lang: str = "it") -> str:
+    """Python code in a new process (its own settings folders)."""
+    env = {**os.environ, "FEEDLAB_LANG": lang, "FEEDLAB_NO_UPDATE_CHECK": "1",
            "PYTHONPATH": str(ROOT), "PYTHONIOENCODING": "utf-8", "FEEDLAB_CONFIG": str(tmp_path / "cfg"),
            "FEEDLAB_HOME": str(tmp_path / "home"), "FEEDLAB_DOWNLOADS": str(tmp_path / "dl")}
     env.pop("OPENEMS_INSTALL_PATH", None)
@@ -21,43 +21,31 @@ def _run(tmp_path, code: str, edition: str = "PRO", lang: str = "it") -> str:
     return r.stdout
 
 
-def test_free_edition_has_no_pro_code(tmp_path):
+def test_names_and_folders(tmp_path):
     out = _run(tmp_path, """
-import sys, feedlab
-from feedlab import app_openems, app_septum, desktop, i18n, openems_local
-from feedlab_core import openems_local as core, product
-assert feedlab.APP_NAME == feedlab.APP_DIR == "cm-FeedLab" and not product.EDITION and not product.RENAME
-assert "feedlab.pro" not in sys.modules
-assert openems_local.start_batch is not core.start_batch
-assert desktop.APP["app_id"] == "IZ0JNY.FeedLabCm" and desktop.APP["name"] == "cm-FeedLab"
-assert i18n.tr("cm-FeedLab") == "cm-FeedLab"
-print("ok")
-""", edition="")
-    assert "ok" in out
-
-
-def test_pro_has_its_own_name_and_folders(tmp_path):
-    out = _run(tmp_path, """
-import os
-os.environ.pop("FEEDLAB_CONFIG"); os.environ.pop("FEEDLAB_HOME")
-os.environ["HOME"] = os.environ["USERPROFILE"] = os.environ["APPDATA"] = os.environ["XDG_CONFIG_HOME"] = r"%s"
-import feedlab, feedlab_x
-from feedlab import desktop, i18n, openems_local, outdir
+from feedlab import desktop, openems_local, outdir
 from feedlab_x import openems_local as ox
-from feedlab_core import geometry, openems_local as core
-assert feedlab.APP_NAME == feedlab_x.APP_NAME == "cm-FeedLab PRO"
+from feedlab_core import geometry, i18n, openems_local as core, product
+assert product.NAME == product.DIRNAME == "cm-FeedLab" and product.FULL_WAVE
 for m in (openems_local, ox):
-    assert m.config_dir().name == "cm-FeedLab PRO" and m.work_dir() == core.work_dir()
+    assert m.config_dir() == core.config_dir() and m.work_dir() == core.work_dir()
     assert m.start_batch is core.start_batch and m.create_job is not core.create_job
-assert outdir.documents_dir().name == "cm-FeedLab PRO"
-assert desktop.APP["app_id"] == "IZ0JNY.FeedLabCmPRO" and desktop.APP["title"].startswith("cm-FeedLab PRO")
-once = i18n.tr("Apri cm-FeedLab, scheda «Full-wave openEMS», file cm-FeedLab_x.pdf")
-assert once == "Apri cm-FeedLab PRO, scheda «Simulazione full-wave», file cm-FeedLab_x.pdf", once
+once = i18n.tr("Apri mm-FeedLab, scheda «Full-wave openEMS», file mm-FeedLab_x.pdf")
+assert once == "Apri cm-FeedLab, scheda «Simulazione full-wave», file mm-FeedLab_x.pdf", once
 assert i18n.tr(once) == once
 assert geometry.feed_name("septum_om6aa") == "Septum OM6AA"
 print("ok")
-""" % tmp_path)
+""")
     assert "ok" in out
+
+
+def test_only_a_simulation_on_this_pc_locks_the_band(monkeypatch):
+    from feedlab import fullwave
+    from feedlab_core import openems_stop
+    monkeypatch.setattr(openems_stop, "active", lambda: [{"where": "remote"}])
+    assert not fullwave.pc_busy()
+    monkeypatch.setattr(openems_stop, "active", lambda: [{"where": "remote"}, {"where": "pc"}])
+    assert fullwave.pc_busy()
 
 
 APP = """
@@ -97,13 +85,15 @@ assert openems_remote.where() == "pc" and "PC" in at.button(key="oems_go").label
 at.radio(key="fw_solver").set_value("palace").run(); ok(at)
 text = " ".join(c.value for c in at.caption)
 assert %r in text
+names = " ".join([text] + [m.value for m in at.markdown] + [i.value for i in at.info])
+assert "PRO " not in names.replace("TDS PRO", "") and "mm-FeedLab" not in names
 print("ok")
 """
 
 
 @pytest.mark.parametrize("band,feed,says", [("1296", "kb2sa", "alimentato dalla sua sonda N"),
                                             ("10368", "w2imu", "alimentato dalla sua guida circolare")])
-def test_pro_runs_openems_on_a_server_and_offers_palace(tmp_path, band, feed, says):
+def test_runs_openems_on_a_server_and_offers_palace(tmp_path, band, feed, says):
     pytest.importorskip("streamlit")
     pytest.importorskip("paramiko")
     assert "ok" in _run(tmp_path, APP % ((band, feed), says))

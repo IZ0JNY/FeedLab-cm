@@ -133,6 +133,15 @@ jobs:
         working-directory: build/cm-FeedLab/app
         run: |
           ..\python\python.exe -c "from streamlit.testing.v1 import AppTest; at = AppTest.from_file('feedlab_main.py', default_timeout=600); at.run(); errs = [e.value for e in at.exception]; print('eccezioni:', errs); raise SystemExit(1 if errs else 0)"
+      - name: Palace mesh and server tab in the packaged Python
+        shell: pwsh
+        working-directory: build/cm-FeedLab/app
+        env:
+          PYTHONIOENCODING: utf-8
+          FEEDLAB_NO_UPDATE_CHECK: "1"
+        run: |
+          ..\python\python.exe "$env:GITHUB_WORKSPACE\tools\install_check.py"
+          if ($LASTEXITCODE -ne 0) { throw "controllo di Palace e dei server non riuscito" }
       - name: Silent install + server smoke test + screenshot
         shell: pwsh
         run: |

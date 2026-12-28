@@ -1,7 +1,7 @@
-"""End-to-end check of a cm-FeedLab PRO server (workflow pro-server-test.yml), on a clean Linux machine:
+"""End-to-end check of a cm-FeedLab server (workflow server-test.yml), on a clean Linux machine:
 
-    python tools/pro_server_test.py build palace|openems     the program's own installation script
-    python tools/pro_server_test.py run palace|openems       W2IMU at 5.76 GHz with its SMA probe
+    python tools/server_test.py build palace|openems     the program's own installation script
+    python tools/server_test.py run palace|openems       W2IMU at 5.76 GHz with its SMA probe
 
 The second solver run is compared with the first one (feedlab.deep_analysis, the numbers of ④ Risultati).
 """
@@ -14,9 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-os.environ.setdefault("FEEDLAB_EDITION", "PRO")
+import feedlab  # noqa: E402,F401  puts FeedLab-core on the path
 HOME = Path.home()
-JOBS = Path("/tmp/pro-server-test")
+JOBS = Path("/tmp/server-test")
 CELLS = 50            # enough to compare the solvers; the program's results use 100 cells per wavelength
 
 

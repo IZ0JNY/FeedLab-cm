@@ -1,10 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
-"""cm-FeedLab PRO: Palace (FEM in frequency) and the simulations on Linux servers, as in FeedLab PRO.
+"""Palace (FEM in frequency), openEMS and the simulations on Linux servers.
 
 Everything is FeedLab-core's (app_palace, app_servers, app_jobs, openems_remote, servers): here only the wiring, the
-same for the two interfaces of cm-FeedLab (feedlab: 23-6 cm, coaxial probes; feedlab_x: 3 cm, waveguide). Used only when
-feedlab.EDITION is set; cm-FeedLab never imports this module.
+same for the two interfaces of cm-FeedLab (feedlab: 23-6 cm, coaxial probes; feedlab_x: 3 cm, waveguide).
 """
 from __future__ import annotations
 
@@ -23,35 +22,29 @@ TEXTS = [("KB2SA, un choke profondo", "KB2SA, one deep choke"), ("Septum OM6AA",
          ("Per calcolare su un PC Linux o un server collegalo nella scheda «🗄️ Server».",
           "To compute on a Linux PC or a server, connect it in the «🗄️ Server» tab."),
          ("Avviate {n} simulazioni. Seguile in **Simulazioni**.", "Started {n} simulations. Follow them in **Simulations**.")]
-# the tab is «🖥️ Simulazione full-wave» (openEMS and Palace), and so say the texts that point to it (IT and EN)
-_TAB = tuple((old, new) for q in (("🖥️ ", ""), ("**", "**"), ("«", "»"), ("", "")) for old, new in (
-    (f"scheda {q[0]}Full-wave openEMS{q[1]}", f"scheda {q[0]}Simulazione full-wave{q[1]}"),
-    (f"{q[0]}Full-wave openEMS{q[1]} tab", f"{q[0]}Full-wave simulation{q[1]} tab"),
-    (f"tab {q[0]}Full-wave openEMS{q[1]}", f"tab {q[0]}Full-wave simulation{q[1]}")))
+# the core's texts on the full-wave tab and the servers, with this program's names
+RENAME = (("mm-FeedLab", "cm-FeedLab"),) + tuple((old, new) for a, b in (("🖥️ ", ""), ("**", "**"), ("«", "»"), ("", ""))
+                                                 for old, new in (
+    (f"scheda {a}Full-wave openEMS{b}", f"scheda {a}Simulazione full-wave{b}"),
+    (f"{a}Full-wave openEMS{b} tab", f"{a}Full-wave simulation{b} tab"),
+    (f"tab {a}Full-wave openEMS{b}", f"tab {a}Full-wave simulation{b}")))
 
 
 def configure() -> None:
-    from feedlab import APP_NAME, EDITION, NAME
-    names = ((APP_NAME, NAME), (NAME, APP_NAME), (f"FeedLab {EDITION}", APP_NAME))    # the first keeps it idempotent
-    product.configure(edition=EDITION, feed_names=FEED_NAMES, texts=TEXTS, rename=names + _TAB)
+    product.configure(full_wave=True, feed_names=FEED_NAMES, texts=TEXTS, rename=RENAME)
 
 
 # ------------------------------------------------------------------ jobs: queue, states and servers of the core
-CORE_JOBS = ("config_dir", "load_settings", "save_settings", "work_dir", "start_batch", "read_json", "recently_active",
-             "job_state", "list_jobs", "stop_job", "delete_job", "time_calibration", "open_folder")
-
-
-def use_core_jobs(module: dict) -> None:
-    """openems_local of an interface: its jobs are run and read by the core (openEMS on this PC or on the servers)."""
-    from feedlab_core import openems_local as core
-    for name in CORE_JOBS:
-        module[name] = getattr(core, name)
-
-
 def on_server() -> bool:
     """openEMS runs on the servers and at least one has it."""
     from feedlab_core import app_openems_remote
     return app_openems_remote.ready()
+
+
+def pc_busy() -> bool:
+    """A simulation is running or waiting on this PC: the band stays locked. Those on the servers lock nothing."""
+    from feedlab_core import openems_stop
+    return any(j.get("where") != "remote" for j in openems_stop.active())
 
 
 def python(py: dict | None) -> str:
@@ -69,6 +62,12 @@ def where(py: dict | None, key: str = "oems_where_pick") -> tuple[bool, str]:
     named = srv and servers.chosen("openems")
     return on_server(), (i18n.tr("su {s}").format(s=servers.name(srv).split(" · ")[0]) if named else
                          i18n.tr("sul primo server libero"))
+
+
+def start_label(on: str, what: str = "") -> str:
+    """«▶️ Avvia sul PC», «▶️ Avvia su Server 1 (2 porte)»: the start button, in the language of the page."""
+    from feedlab_core import i18n
+    return i18n.tr("▶️ Avvia {on}").format(on=on) + (" " + i18n.tr(what) if what else "")
 
 
 def start(ao_st, jobs: list, py: dict | None, inst) -> str:

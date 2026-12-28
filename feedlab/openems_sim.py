@@ -351,7 +351,7 @@ Post:     python @@NAME@@ --post        (only port + far field again from sim_da
 Probe 2:  python @@NAME@@ --port 2      (two probes: feed probe 2 instead of probe 1)
 Elev.:    python @@NAME@@ --elev 20     (feed + dish: T antenna and G/T by ANTC at this elevation, default cm-FeedLab's)
           python @@NAME@@ --antc --elev 20   (only ANTC again from results.json, no simulation)
-Output:   results.json (load it in cm-FeedLab, tab "Full-wave openEMS"), status.json, sim_data/
+Output:   results.json (load it in cm-FeedLab, tab "Full-wave simulation"), status.json, sim_data/
 """
 import os, sys, json, time, traceback
 

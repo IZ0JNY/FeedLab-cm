@@ -15,7 +15,7 @@ def test_catalogue_complete():
 
 @pytest.mark.parametrize("lang", ["en"])
 def test_tabs_and_composed_texts(lang):
-    tabs = ["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🖥️ Full-wave openEMS"]
+    tabs = ["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🖥️ Simulazione full-wave"]
     out = [i18n.tr(t, lang) for t in tabs]
     assert out[0] != tabs[0] and out[0].startswith("🧭 ")
     s = i18n.tr("Spillover 81.2% · illuminazione 90.1% · centro di fase +1.20 mm (davanti all'apertura).", lang)

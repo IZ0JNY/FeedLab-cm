@@ -1,4 +1,4 @@
-"""Checks of an installed cm-FeedLab PRO (workflow pro.yml): run with its own Python from its app folder."""
+"""Checks of the packaged cm-FeedLab (workflow windows.yml, linux/build.sh): Palace's mesh and the server tab. Run with its own Python from its app folder."""
 import os
 import sys
 import tempfile
@@ -11,7 +11,7 @@ if __name__ == "__main__":
     import feedlab
     from feedlab import geometry, openems_sim, openems_local
     from feedlab_core import palace_sim, product
-    assert feedlab.APP_NAME == "cm-FeedLab PRO" and product.EDITION == "PRO", feedlab.APP_NAME
+    assert feedlab.APP_NAME == "cm-FeedLab" and product.FULL_WAVE
     print(feedlab.APP_NAME, feedlab.__version__, openems_local.config_dir())
     g = geometry.build("w2imu", 5.76, fD=0.4)
     with tempfile.TemporaryDirectory() as td:            # Gmsh works in the packaged Python
@@ -26,4 +26,4 @@ if __name__ == "__main__":
     tabs = [t.label for t in at.tabs]
     print("eccezioni:", errs, "schede:", tabs)
     assert not errs and any("Server" in t for t in tabs)
-    print("PRO OK")
+    print("OK")

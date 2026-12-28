@@ -4,7 +4,7 @@
 
 * `openems_zip(geo, ...)`: the self-contained openEMS Python script of `feedlab.openems_sim` (geometry and
   settings embedded, no cm-FeedLab needed) + feed.json + a short README. It writes results.json, which cm-FeedLab
-  reads back (tab Full-wave openEMS > Results).
+  reads back (tab Full-wave simulation > Results).
 * `cst_macro(geo, ...)`: a CST Studio Suite VBA macro that builds the same model in the History List
   (units, frequency range, PEC body of revolution, input guide, waveguide port TE11, open boundaries,
   hexahedral mesh, far-field monitors, time-domain solver settings). The solver is not started.
@@ -58,7 +58,7 @@ IT
   Serve openEMS con i binding Python (CSXCAD + openEMS), https://openems.de
   1) python -u {script}            simulazione completa (S11, lobi, sfera a f0) -> results.json
      python -u {script} --preview  solo il modello in AppCSXCAD, senza simulare
-  2) Carica results.json in cm-FeedLab, scheda Full-wave openEMS > Risultati.
+  2) Carica results.json in cm-FeedLab, scheda Simulazione full-wave > Risultati.
   Geometria e impostazioni sono dentro lo script (copia leggibile in feed.json): non serve cm-FeedLab.
   Banda {f_lo:.4g}-{f_hi:.4g} GHz, {cells} celle per lambda, lobi a {ffs} GHz.
   Modello: {model_it}.
@@ -67,7 +67,7 @@ EN
   Needs openEMS with its Python bindings (CSXCAD + openEMS), https://openems.de
   1) python -u {script}            full run (S11, patterns, sphere at f0) -> results.json
      python -u {script} --preview  model only in AppCSXCAD, no simulation
-  2) Load results.json in cm-FeedLab, tab Full-wave openEMS > Results.
+  2) Load results.json in cm-FeedLab, tab Full-wave simulation > Results.
   Geometry and settings are inside the script (readable copy in feed.json): cm-FeedLab is not needed.
   Band {f_lo:.4g}-{f_hi:.4g} GHz, {cells} cells per lambda, patterns at {ffs} GHz.
   Model: {model_en}.

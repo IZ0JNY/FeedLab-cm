@@ -103,7 +103,7 @@ def _s11_section(S, f0, sim_s11):
     st.plotly_chart(fig, width="stretch")
     if not curves:
         st.warning("Nessuna curva S11 simulata per questo feed: carica una simulazione openEMS nella scheda "
-                   "Full-wave openEMS (pulsante ↪️ Usa questo lobo nelle altre schede).")
+                   "Simulazione full-wave (pulsante ↪️ Usa questo lobo nelle altre schede).")
         return None
     out = {}
     rows = []

@@ -7,8 +7,8 @@ Ogni voce dice cosa cambia, perché e come è stata provata. Le voci della 0.9 s
 
 | # | Modifica | Stato |
 |---|---|---|
-
-(nessuna modifica ancora)
+| 1 | **Palace e simulazioni sui server Linux** per tutti (Ivan 28/12/2026): scheda «🖥️ Simulazione full-wave» con T-Solver openEMS / F-Solver Palace, scheda «🗄️ Server», code sui server per openEMS, Palace, septum e modelli STEP | ✅ in main |
+| 2 | Manuale IT/EN: §12 si chiama ancora «Full-wave openEMS»; aggiungere Palace, i server e le notifiche, rifare le schermate | ⬜ da fare prima della release |
 
 ---
 

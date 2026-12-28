@@ -20,8 +20,6 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-from feedlab import APP_DIR, APP_NAME, EDITION
-
 ROOT = Path(__file__).resolve().parent.parent           # folder with feedlab_main.py
 IS_WIN = os.name == "nt"
 NO_WINDOW = 0x08000000 if IS_WIN else 0
@@ -29,7 +27,7 @@ NO_WINDOW = 0x08000000 if IS_WIN else 0
 
 def config_dir() -> Path:
     base = os.environ.get("APPDATA") or str(Path.home() / ".config")
-    p = Path(base) / APP_DIR
+    p = Path(base) / "cm-FeedLab"
     p.mkdir(parents=True, exist_ok=True)
     return p
 
@@ -52,9 +50,6 @@ APPS = {
                     # Windows does not keep showing the previous version's icon from its icon cache
                     ico_glob="cm-FeedLab-*.ico"),
 }
-if EDITION:                              # cm-FeedLab PRO: own name, taskbar id and icon file
-    APPS["feedlab"].update(title=APPS["feedlab"]["title"].replace("cm-FeedLab", APP_NAME, 1), name=APP_NAME,
-                           app_id="IZ0JNY.FeedLabCm" + EDITION, ico_glob=f"cm-FeedLab-{EDITION}-*.ico")
 APP = APPS["feedlab"]
 APP_ID = APP["app_id"]
 
