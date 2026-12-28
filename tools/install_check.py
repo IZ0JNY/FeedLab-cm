@@ -1,4 +1,5 @@
-"""Checks of the packaged cm-FeedLab (workflow windows.yml, linux/build.sh): Palace's mesh and the server tab. Run with its own Python from its app folder."""
+"""Check of the packaged cm-FeedLab (workflow windows.yml, linux/build.sh): the app opens and Gmsh makes the mesh of
+Palace. Run with its own Python from its app folder."""
 import os
 import sys
 import tempfile
@@ -6,8 +7,6 @@ import tempfile
 sys.path.insert(0, os.getcwd())
 
 if __name__ == "__main__":
-    import paramiko  # noqa: F401  servers over SSH
-    import segno  # noqa: F401     QR code of the phone notifications
     import feedlab
     from feedlab import geometry, openems_sim, openems_local
     from feedlab_core import palace_sim, product
@@ -25,5 +24,5 @@ if __name__ == "__main__":
     errs = [e.value for e in at.exception]
     tabs = [t.label for t in at.tabs]
     print("eccezioni:", errs, "schede:", tabs)
-    assert not errs and any("Server" in t for t in tabs)
+    assert not errs and any("wave" in t for t in tabs)
     print("OK")

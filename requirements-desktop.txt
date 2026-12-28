@@ -7,7 +7,5 @@ truststore>=0.9
 # connector datasheet read offline (Ingresso coassiale): OCR of scanned drawings/pictures, PDF pages rendered
 rapidocr_onnxruntime>=1.2
 pypdfium2>=4.0
-# Palace (F-Solver): tetrahedral mesh; the Linux servers: SSH; notifications on the phone: QR code
+# Palace (F-Solver): tetrahedral mesh
 gmsh>=4.13
-paramiko>=3.4
-segno>=1.6

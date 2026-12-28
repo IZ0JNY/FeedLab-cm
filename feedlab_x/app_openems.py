@@ -22,7 +22,7 @@ from feedlab_x import i18n
 from feedlab_x import deep_analysis, explore, geometry, materials, openems_local, openems_sim, spacemap, wizard
 from feedlab_x.waveguide import wavelength_mm
 from feedlab_core import openems_local as _core_oems   # auto_bindings (core, same install and Python checks)
-from feedlab import fullwave as _fw              # Palace and the servers (FeedLab-core)
+from feedlab import fullwave as _fw              # the tab: solver choice, Palace, list of the runs
 from feedlab_core import openems_stop                  # band lock + ⏹️ Ferma while openEMS works (core)
 
 st = i18n.wrap(_st)
@@ -402,12 +402,10 @@ def _new_section(S, geo, dish):
     if old_oems:
         st.error(OLD_OPENEMS)
     can_run = bool(env["py"]) and not old_oems
-    local_run = can_run
-    can_run, on = _fw.where(None if old_oems else env["py"])
-    go = _fw.start_label(on)
-    if c[0].button(go, type="primary", disabled=not can_run, key="oems_go"):
+    if c[0].button("▶️ Avvia in background", type="primary", disabled=not can_run, key="oems_go"):
         jobs = [openems_local.create_job(g, cf, label=lab, study=study, project=project) for lab, g, cf in plan]
-        st.success(_fw.start(st, jobs, env["py"], env["inst"]))
+        openems_local.start_batch(jobs, env["py"]["python"], env["inst"])
+        st.success(f"Avviate {len(jobs)} simulazioni. Seguile in **Simulazioni**.")
     if not can_run and not old_oems:
         c[0].caption("Prima installa openEMS (sezione ①).")
     if c[1].button("📦 Solo script (per un altro PC)", key="oems_scripts"):
@@ -427,7 +425,7 @@ def _new_section(S, geo, dish):
         with c[1]:
             _zn = _filenames.pick(st, f"openems_{geo.kind}_{f0:g}GHz", "oems_zip")
         c[1].download_button("Scarica gli script (.zip)", S["oems_zip"], file_name=f"{_zn}.zip")
-    if local_run and c[2].button("🧊 Anteprima geometria (AppCSXCAD)", key="oems_prev"):
+    if can_run and c[2].button("🧊 Anteprima geometria (AppCSXCAD)", key="oems_prev"):
         d = openems_local.work_dir() / "_preview"
         p = openems_sim.make_deep_script(geo, d, plan[0][2])
         with st.spinner("Preparo il modello…"):
@@ -678,7 +676,7 @@ def _sm_launch(study: spacemap.SMStudy, pt: spacemap.SMPoint, env, cells: int):
                                   study=f"space mapping {study.id}")
     pt.job = str(jd)
     study.save(openems_local.work_dir())
-    openems_local.start_batch([jd], _fw.python(env["py"]), env["inst"])
+    openems_local.start_batch([jd], env["py"]["python"], env["inst"])
 
 
 def _sm_fullwave(study):
@@ -694,10 +692,6 @@ def _sm_fullwave(study):
     return fw
 
 
-def _sm_can(env) -> bool:
-    return bool(env["py"]) or _fw.on_server()
-
-
 def _sm_advance(study, env, cells):
     try:
         pt = spacemap.step(study, fullwave=_sm_fullwave(study))
@@ -706,7 +700,7 @@ def _sm_advance(study, env, cells):
         study.save(openems_local.work_dir())
         return
     study.save(openems_local.work_dir())
-    if pt is not None and _sm_can(env):
+    if pt is not None and env["py"]:
         _sm_launch(study, pt, env, cells)
 
 
@@ -736,7 +730,7 @@ def _spacemap_section(S, geo, dish):
         est = openems_sim.mesh_estimate(geo, _sm_cfg(geo.f_ghz, cells))
         st.caption(f"Ogni simulazione ≈ {_fmt_time(est['time_min'] * 60)}, RAM ≈ {est['ram_mb']:.0f} MB; "
                    f"in totale al massimo {max_iter} simulazioni.")
-        if st.button("▶️ Avvia space mapping", type="primary", disabled=not _sm_can(env) or not keys, key="sm_go"):
+        if st.button("▶️ Avvia space mapping", type="primary", disabled=not env["py"] or not keys, key="sm_go"):
             sc = explore.Scenario(dish.kind, dish.D_mm, dish.fD, material=S.get("material", "Ottone CuZn39Pb3"))
             with st.spinner("Punto di partenza…"):
                 study = spacemap.new_study(kind, geo.f_ghz, sc, objective, keys, dict(S.overrides.get(kind, {})),
@@ -744,7 +738,7 @@ def _spacemap_section(S, geo, dish):
                 study.note = "auto" if auto else ""
                 _sm_launch(study, study.points[0], env, cells)
             st.success("Prima simulazione avviata: segui l'avanzamento qui sotto e in **Simulazioni**.")
-        if not _sm_can(env):
+        if not env["py"]:
             st.caption("Prima installa openEMS (sezione ①).")
     st.divider()
     _sm_studies(S, env)

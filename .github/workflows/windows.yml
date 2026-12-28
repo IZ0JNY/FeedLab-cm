@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  actions: read                    # the Palace archives of palace.yml, for the release
 
 jobs:
   test:
@@ -133,7 +134,7 @@ jobs:
         working-directory: build/cm-FeedLab/app
         run: |
           ..\python\python.exe -c "from streamlit.testing.v1 import AppTest; at = AppTest.from_file('feedlab_main.py', default_timeout=600); at.run(); errs = [e.value for e in at.exception]; print('eccezioni:', errs); raise SystemExit(1 if errs else 0)"
-      - name: Palace mesh and server tab in the packaged Python
+      - name: Mesh of Palace in the packaged Python
         shell: pwsh
         working-directory: build/cm-FeedLab/app
         env:
@@ -141,7 +142,7 @@ jobs:
           FEEDLAB_NO_UPDATE_CHECK: "1"
         run: |
           ..\python\python.exe "$env:GITHUB_WORKSPACE\tools\install_check.py"
-          if ($LASTEXITCODE -ne 0) { throw "controllo di Palace e dei server non riuscito" }
+          if ($LASTEXITCODE -ne 0) { throw "controllo della maglia di Palace non riuscito" }
       - name: Silent install + server smoke test + screenshot
         shell: pwsh
         run: |
@@ -326,7 +327,16 @@ jobs:
               gh release upload "$tag" "${add[@]}"
             fi
           else
-            cat SHA256SUMS.txt SHA256SUMS-linux.txt > SHA256SUMS-all.txt
+            # the archives «Installa Palace» downloads (palace.yml on main): only with a new version, never added to a
+            # release already out
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/palace.yml/runs?branch=main&status=success&per_page=1" \
+                  --jq '.workflow_runs[0].id // empty')
+            [ -n "$run" ] || { echo "::error::nessun archivio di Palace: avviare prima palace.yml su main"; exit 1; }
+            gh run download "$run" -R "$GITHUB_REPOSITORY" -n palace-linux-x86_64 -n palace-wsl -D palace
+            mv palace/*/*.tar.gz .
+            files+=(palace-*-linux-x86_64.tar.gz feedlab-wsl-*.tar.gz)
+            sha256sum palace-*-linux-x86_64.tar.gz feedlab-wsl-*.tar.gz > SHA256SUMS-palace.txt
+            cat SHA256SUMS.txt SHA256SUMS-linux.txt SHA256SUMS-palace.txt > SHA256SUMS-all.txt
             mv SHA256SUMS-all.txt SHA256SUMS.txt
             gh release create "$tag" "${files[@]}" SHA256SUMS.txt --target "$GITHUB_SHA" --latest \
               --title "cm-FeedLab $tag per Windows e Linux" --notes-file ../notes.md

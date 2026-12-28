@@ -1,4 +1,4 @@
-"""Palace and the simulations on servers in cm-FeedLab (feedlab/fullwave.py)."""
+"""Palace next to openEMS in cm-FeedLab, on this PC only (feedlab/fullwave.py)."""
 import os
 import subprocess
 import sys
@@ -26,7 +26,7 @@ def test_names_and_folders(tmp_path):
 from feedlab import desktop, openems_local, outdir
 from feedlab_x import openems_local as ox
 from feedlab_core import geometry, i18n, openems_local as core, product
-assert product.NAME == product.DIRNAME == "cm-FeedLab" and product.FULL_WAVE
+assert product.NAME == product.DIRNAME == "cm-FeedLab" and product.FULL_WAVE and not product.SERVERS
 for m in (openems_local, ox):
     assert m.config_dir() == core.config_dir() and m.work_dir() == core.work_dir()
     assert m.start_batch is core.start_batch and m.create_job is not core.create_job
@@ -39,35 +39,23 @@ print("ok")
     assert "ok" in out
 
 
-def test_only_a_simulation_on_this_pc_locks_the_band(monkeypatch):
-    from feedlab import fullwave
-    from feedlab_core import openems_stop
-    monkeypatch.setattr(openems_stop, "active", lambda: [{"where": "remote"}])
-    assert not fullwave.pc_busy()
-    monkeypatch.setattr(openems_stop, "active", lambda: [{"where": "remote"}, {"where": "pc"}])
-    assert fullwave.pc_busy()
-
-
 APP = """
-import json, sys
+from pathlib import Path
 from streamlit.testing.v1 import AppTest
 import feedlab
-from feedlab_core import openems_local as core, openems_remote, servers
+from feedlab_core import app_palace, openems_local as core, palace_local
 BAND, FEED = %r
-STATE = servers.parse_probe("@@OS Debian GNU/Linux 13 (trixie)\\n@@ID debian\\n@@VER 13\\n@@CORES 16\\n@@MEM 65000000 63000000\\n"
-                            "@@DISK 15000000 13000000\\n@@CPU 7\\n@@OPENEMS 0.0.36\\n@@SUDO yes\\n")
-servers.latest = lambda *a, **k: dict(STATE)          # a server that answers, without a network
-servers.add("192.0.2.10", "ivan", label="casa")
-openems_remote.set_where("remote")
+core.save_settings(palace_where="remote", openems_where="remote")      # left by a test build with the servers
 sent = []
-openems_remote.start = lambda jobs, **k: sent.extend(jobs) or "q1"
+app_palace._find = lambda: {"ok": True, "where": "native", "version": "0.20.0", "root": "/x", "message": ""}
+palace_local.create_job = lambda label, mesh, f0, **k: sent.append((label, f0, k["kind"])) or (_ for _ in ()).throw(RuntimeError("stop"))
 
 def ok(at):
     assert not at.exception, [(e.value, e.stack_trace) for e in at.exception]
 
 at = AppTest.from_file("feedlab_main.py", default_timeout=300); at.run(); ok(at)
 tabs = [t.label for t in at.tabs]
-assert any("Server" in t for t in tabs) and any("full-wave" in t for t in tabs), tabs
+assert any("full-wave" in t for t in tabs) and not any("Server" in t for t in tabs), tabs
 b = next(s for s in at.selectbox if s.label == "Banda")
 b.select(next(o for o in b.options if o.startswith(BAND))).run()
 at.selectbox(key="material_sel").select("Ottone CuZn39Pb3").run()
@@ -76,24 +64,20 @@ if "dish" not in at.session_state or at.session_state["dish"] is None:
     from feedlab_x import wizard
     at.session_state["dish"] = wizard.dish_from_prime(600, 0.6); at.run()
 ok(at)
-go = at.button(key="oems_go")
-assert not go.disabled and "PC" not in go.label, go.label
-go.click().run(); ok(at)
-assert len(sent) == 1 and json.loads((sent[0] / "job.json").read_text())["kind"] == FEED
-at.radio(key="oems_where_pick").set_value("pc").run(); at.run(); ok(at)      # the choice stays, whatever else is on the page
-assert openems_remote.where() == "pc" and "PC" in at.button(key="oems_go").label
+assert at.button(key="oems_go").label == "▶️ Avvia in background"
 at.radio(key="fw_solver").set_value("palace").run(); ok(at)
-text = " ".join(c.value for c in at.caption)
-assert %r in text
-names = " ".join([text] + [m.value for m in at.markdown] + [i.value for i in at.info])
-assert "PRO " not in names.replace("TDS PRO", "") and "mm-FeedLab" not in names
+shown = " ".join(x.value for kind in ("caption", "markdown", "info") for x in getattr(at, kind))
+assert %r in shown
+at.button(key="pal_run").click().run(); ok(at)
+assert len(sent) == 1 and sent[0][2] == FEED, sent
+for word in ("mm-FeedLab", "🗄️", "PC Linux in rete", "server online", "«Server»"):
+    assert word not in shown, word
 print("ok")
 """
 
 
 @pytest.mark.parametrize("band,feed,says", [("1296", "kb2sa", "alimentato dalla sua sonda N"),
                                             ("10368", "w2imu", "alimentato dalla sua guida circolare")])
-def test_runs_openems_on_a_server_and_offers_palace(tmp_path, band, feed, says):
+def test_the_tab_offers_palace_on_this_pc(tmp_path, band, feed, says):
     pytest.importorskip("streamlit")
-    pytest.importorskip("paramiko")
     assert "ok" in _run(tmp_path, APP % ((band, feed), says))

@@ -110,7 +110,7 @@ EOF
 # 5. precompile (paths as installed in /opt/feedlab-cm) and self-test with the bundled interpreter
 "$BPY" -m compileall -q -j 0 -s "$STAGE" -p / "$DEST/app" "$DEST/python/lib/python$PYVER" > /dev/null
 ( cd / && HOME=$(mktemp -d) "$DEST/bin/feedlab-cm" --selftest )
-# Palace's mesh (Gmsh needs the system's libGLU) and the server tab
+# mesh of Palace (Gmsh needs the system's libGLU)
 ( cd "$DEST/app" && HOME=$(mktemp -d) FEEDLAB_NO_UPDATE_CHECK=1 "$BPY" "$ROOT/tools/install_check.py" )
 
 # 6. Debian package (optional)

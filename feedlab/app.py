@@ -940,7 +940,6 @@ def _apply_project(p: dict):
 
 from feedlab import project as _project_mod  # noqa: E402
 _ax.apply_pending(S, _apply_project, _project_mod.load)   # an example handed over by the other interface
-from feedlab import fullwave as _fullwave  # noqa: E402  openEMS and Palace, on this PC and on the servers
 from feedlab import freqlock as _freqlock  # noqa: E402
 from feedlab_core import openems_stop as _oems_stop  # noqa: E402  band locked + ⏹️ Ferma while openEMS works (core)
 
@@ -966,14 +965,14 @@ _SMA_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
 SMA_ICON = "data:image/svg+xml;base64," + __import__("base64").b64encode(_SMA_SVG.encode()).decode()
 
 with st.sidebar:
-    st.title(f"📡 {feedlab.APP_NAME} {feedlab.__version__}")
+    st.title(f"📡 cm-FeedLab {feedlab.__version__}")
     st.subheader("Laboratorio di progetto feed/illuminatori  \nper le bande centimetriche")
     st.caption("1,2–10,4 GHz · Software progettato da Ivan IZ0JNY")
     _ax.sidebar(_st, S, i18n.get_lang(), _ax.opener(S, _apply_project, _project_mod.load, False))
     _bands = list(BANDS) + ["Altra frequenza…"]
     # a simulation running or waiting in a queue keeps its band: the menu is locked until it ends or is stopped
     # (the first choice stays free: with no band yet there is nothing to keep)
-    _oems_busy = bool(S.get("band_sel")) and _fullwave.pc_busy()      # on this PC; the servers do not lock the band
+    _oems_busy = bool(S.get("band_sel")) and _oems_stop.band_locked()
     band = st.selectbox("Banda", _bands, index=None, placeholder="Seleziona frequenza", key="band_sel",
                         on_change=_freqlock.changed, disabled=_oems_busy)
     if band is None:
@@ -1186,13 +1185,10 @@ with st.sidebar:
     _components.html(_view3d.wheel_html(), height=0)
     _components.html(_view3d.zoom_html(i18n.get_lang()), height=0)
 
-_TABS = ["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🌐 Lobo 3D",
-         "🧊 Modello 3D", "Ingresso coassiale", "📄 Disegno & STEP",
-         "🖥️ Simulazione full-wave", "📦 Output di progetto", "🧪 Misure vs simulazione", "🌀 Feed septum",
-         "🕸️ Costruisci la parabola", "🖨️ Anello porta LNB", "🗄️ Server", "ℹ️ Credits"]
-tabs = st.tabs(_TABS, key="main_tabs")
-*tabs, _server_tab, _credits_tab = tabs                  # the other tabs keep their numbers
-tabs.append(_credits_tab)
+tabs = st.tabs(["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🌐 Lobo 3D",
+                "🧊 Modello 3D", "Ingresso coassiale", "📄 Disegno & STEP",
+                "🖥️ Simulazione full-wave", "📦 Output di progetto", "🧪 Misure vs simulazione", "🌀 Feed septum",
+                "🕸️ Costruisci la parabola", "🖨️ Anello porta LNB", "ℹ️ Credits"], key="main_tabs")
 _freqlock.wizard_js()
 # «🌀 Feed septum» exists only at 23, 13 and 9 cm (Ivan 6/12/2026, «TOGLILA»): at 6 cm its tab button is hidden.
 # The tab stays in the list (index SEPTUM_TAB unchanged for goto_tab) and its panel draws nothing.
@@ -3526,9 +3522,6 @@ with tabs[13], contextlib.suppress(_Skip):
                  file_base=f"anello_LNB_{_geo_r.kind}_{S.f_ghz:g}GHz".replace(".", "p"), key="lnbr",
                  feed_color=materials.color(S.get("material", "")), extra=_extra_r,
                  file_name=lambda st_, d: _filenames.pick(st_, d, "lnbring"))
-
-with _server_tab:
-    _fullwave.server_tab(S)
 
 with tabs[-1]:
     from feedlab import credits as _credits

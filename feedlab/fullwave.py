@@ -1,13 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ivan De Cesaris, IZ0JNY
-"""Palace (FEM in frequency), openEMS and the simulations on Linux servers.
+"""The tab «🖥️ Simulazione full-wave»: openEMS (T-Solver) and Palace (F-Solver, FEM in frequency), on this PC.
 
-Everything is FeedLab-core's (app_palace, app_servers, app_jobs, openems_remote, servers): here only the wiring, the
-same for the two interfaces of cm-FeedLab (feedlab: 23-6 cm, coaxial probes; feedlab_x: 3 cm, waveguide).
+Palace, the solver choice and the list of the simulations are FeedLab-core's (app_palace, app_jobs): here only the wiring,
+the same for the two interfaces of cm-FeedLab (feedlab: 23-6 cm, coaxial probes; feedlab_x: 3 cm, waveguide).
 """
 from __future__ import annotations
-
-import sys
 
 from feedlab_core import product
 
@@ -17,12 +15,9 @@ FEED_NAMES = {
 }
 TEXTS = [("KB2SA, un choke profondo", "KB2SA, one deep choke"), ("Septum OM6AA", "OM6AA septum"),
          ("Septum OK1DFC", "OK1DFC septum"), ("Septum W1GHZ", "W1GHZ septum"), ("Septum N2UO", "N2UO septum"),
-         ("Modello STEP", "STEP model"), ("(una simulazione per porta)", "(one run per port)"), ("(2 porte)", "(2 ports)"),
-         ("Nessun feed aperto.", "No feed open."),
-         ("Per calcolare su un PC Linux o un server collegalo nella scheda «🗄️ Server».",
-          "To compute on a Linux PC or a server, connect it in the «🗄️ Server» tab."),
-         ("Avviate {n} simulazioni. Seguile in **Simulazioni**.", "Started {n} simulations. Follow them in **Simulations**.")]
-# the core's texts on the full-wave tab and the servers, with this program's names
+         ("Modello STEP", "STEP model"),
+         ("Nessun feed aperto.", "No feed open.")]
+# the core's texts on the full-wave tab, with this program's names
 RENAME = (("mm-FeedLab", "cm-FeedLab"),) + tuple((old, new) for a, b in (("🖥️ ", ""), ("**", "**"), ("«", "»"), ("", ""))
                                                  for old, new in (
     (f"scheda {a}Full-wave openEMS{b}", f"scheda {a}Simulazione full-wave{b}"),
@@ -31,53 +26,7 @@ RENAME = (("mm-FeedLab", "cm-FeedLab"),) + tuple((old, new) for a, b in (("🖥�
 
 
 def configure() -> None:
-    product.configure(full_wave=True, feed_names=FEED_NAMES, texts=TEXTS, rename=RENAME)
-
-
-# ------------------------------------------------------------------ jobs: queue, states and servers of the core
-def on_server() -> bool:
-    """openEMS runs on the servers and at least one has it."""
-    from feedlab_core import app_openems_remote
-    return app_openems_remote.ready()
-
-
-def pc_busy() -> bool:
-    """A simulation is running or waiting on this PC: the band stays locked. Those on the servers lock nothing."""
-    from feedlab_core import openems_stop
-    return any(j.get("where") != "remote" for j in openems_stop.active())
-
-
-def python(py: dict | None) -> str:
-    """The Python of the background queue: the one with openEMS, or cm-FeedLab's own to follow the servers."""
-    from feedlab_core import openems_local as core
-    return py["python"] if py else (core.own_python() or sys.executable)
-
-
-def where(py: dict | None, key: str = "oems_where_pick") -> tuple[bool, str]:
-    """«Dove» (this PC or a server). Returns (openEMS can start there, «sul PC» / «su Server 1» / ...)."""
-    from feedlab_core import app_servers, i18n, servers
-    w, srv = app_servers.where_line("openems", key=key)
-    if w != "remote":
-        return bool(py), i18n.tr("sul PC")
-    named = srv and servers.chosen("openems")
-    return on_server(), (i18n.tr("su {s}").format(s=servers.name(srv).split(" · ")[0]) if named else
-                         i18n.tr("sul primo server libero"))
-
-
-def start_label(on: str, what: str = "") -> str:
-    """«▶️ Avvia sul PC», «▶️ Avvia su Server 1 (2 porte)»: the start button, in the language of the page."""
-    from feedlab_core import i18n
-    return i18n.tr("▶️ Avvia {on}").format(on=on) + (" " + i18n.tr(what) if what else "")
-
-
-def start(ao_st, jobs: list, py: dict | None, inst) -> str:
-    """Start the jobs where the user chose; the sentence to show."""
-    from feedlab_core import i18n, openems_local as core, openems_remote
-    remote = openems_remote.where() == "remote"
-    with ao_st.spinner(i18n.tr("Mando le simulazioni al server...") if remote else "…"):
-        core.start_batch(jobs, python(py), inst)
-    return i18n.tr("Avviate {n} simulazioni sul server: puoi anche spegnere il PC. Seguile in **Simulazioni**.").format(
-        n=len(jobs)) if remote else i18n.tr("Avviate {n} simulazioni. Seguile in **Simulazioni**.").format(n=len(jobs))
+    product.configure(full_wave=True, servers=False, feed_names=FEED_NAMES, texts=TEXTS, rename=RENAME)
 
 
 # ------------------------------------------------------------------ the tab «🖥️ Simulazione full-wave»
@@ -104,14 +53,9 @@ def render(ao, S, geo, polar_fig, feed_dish=None, step_section=None) -> None:
             ao._new_section(S, geo, dish)
         elif step_section is None:
             st.info(i18n.tr("Nessun feed aperto."))
-        ready = bool(ao._env_state(S).get("py")) or on_server()
+        ready = bool(ao._env_state(S).get("py"))
         with st.expander(i18n.tr("🛠️ Installazione openEMS"), expanded=not ready):
-            from feedlab_core import app_servers, openems_remote
-            if openems_remote.where() == "remote":       # «Dove» is above, with the start button
-                app_servers.summary(S, "openems")
-            else:
-                st.caption(i18n.tr("Per calcolare su un PC Linux o un server collegalo nella scheda «🗄️ Server»."))
-                ao._install_section(S)
+            ao._install_section(S)
         if geo is not None:
             with st.expander(i18n.tr("⑤ Space mapping")):
                 ao._spacemap_section(S, geo, dish)
@@ -159,12 +103,10 @@ def _feed_of_results(ao, S):
 
 # ------------------------------------------------------------------ ④: names, solver colours, comparison
 def result_names(done: list) -> dict:
-    """The runs of ④ by the name they have in ③, with where and when."""
+    """The runs of ④ by the name they have in ③, with the date."""
     import time
-    from feedlab_core import i18n, openems_local as core
-    return {j["dir"]: " · ".join((core.run_name(j), (j.get("server") or "Server").split(" · ")[0]
-                                  if j.get("where") == "remote" else i18n.tr("PC"),
-                                  time.strftime("%d/%m %H:%M", time.localtime(j["created"])))) for j in done}
+    from feedlab_core import openems_local as core
+    return {j["dir"]: " · ".join((core.run_name(j), time.strftime("%d/%m %H:%M", time.localtime(j["created"])))) for j in done}
 
 
 def take_many(S, opts: dict) -> list:
@@ -195,8 +137,3 @@ def short_names(results: list) -> list:
         seen[name] = seen.get(name, 0) + 1
         out.append((name if seen[name] == 1 else f"{name} ({seen[name]})", r))
     return out
-
-
-def server_tab(S) -> None:
-    from feedlab_core import app_servers
-    app_servers.render(S)
