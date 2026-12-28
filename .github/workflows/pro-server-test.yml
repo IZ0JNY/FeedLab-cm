@@ -1,0 +1,48 @@
+name: cm-FeedLab PRO, prova server (Palace e openEMS)
+
+# Su Ubuntu 24.04 e Debian 13 puliti, con gli stessi script con cui il programma prepara un server: compila Palace e
+# openEMS, poi simula con tutti e due un feed con la sua sonda coassiale (W2IMU 5,76 GHz) e confronta i risultati.
+on:
+  push:
+    branches: ["claude/project-thread-hh44xg"]
+    paths: [".github/workflows/pro-server-test.yml", "tools/pro_server_test.py", "core"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:13", "ubuntu:24.04"]
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    timeout-minutes: 330
+    defaults:
+      run:
+        shell: bash
+    env:
+      HOME: /root
+    steps:
+      - name: Strumenti di base del server
+        run: |
+          apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q git ca-certificates python3 \
+            python3-venv libglu1-mesa libxcursor1 libxinerama1 libxft2 libxrender1 libgl1 > /dev/null
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Python per la maglia e i risultati
+        run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install numpy scipy matplotlib plotly shapely "gmsh>=4.13" paramiko cryptography
+      - name: Palace (script del programma)
+        run: /tmp/v/bin/python tools/pro_server_test.py build palace
+      - name: Palace, W2IMU 5,76 GHz con sonda SMA
+        timeout-minutes: 60
+        run: /tmp/v/bin/python tools/pro_server_test.py run palace
+      - name: openEMS (script del programma)
+        run: /tmp/v/bin/python tools/pro_server_test.py build openems
+      - name: openEMS, lo stesso feed, e confronto
+        timeout-minutes: 120
+        run: /tmp/v/bin/python tools/pro_server_test.py run openems

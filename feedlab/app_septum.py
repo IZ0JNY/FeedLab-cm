@@ -16,7 +16,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as _st
 
-from feedlab import cst_septum, i18n, openems_local, openems_septum, septum, septum_cad, septum_results
+from feedlab import EDITION, cst_septum, i18n, openems_local, openems_septum, septum, septum_cad, septum_results
 from feedlab.probe import connectors_for, default_connector
 
 st = i18n.wrap(_st)
@@ -315,11 +315,20 @@ def _openems_section(S, feed):
                               "discrete da 50 Ω")
     inst = openems_local.find_install()
     py = openems_local.find_working_python(inst) if inst.found else None
-    if c[1].button("▶️ Avvia qui in background (2 porte)", disabled=not py, key="sep_run"):
+    can_run, go = bool(py), "▶️ Avvia qui in background (2 porte)"
+    if EDITION:                                    # PRO: on this PC or on a server
+        from feedlab import pro
+        from feedlab_core import i18n as _ci
+        can_run, on = pro.where(py, key="oems_where_septum")
+        go = _ci.tr("▶️ Avvia {on}").format(on=on) + " " + _ci.tr("(2 porte)")
+    if c[1].button(go, disabled=not can_run, key="sep_run"):
         jobs = openems_septum.create_jobs(feed, cfg, label=f"{feed.kind} {feed.f_ghz * 1000:.0f} MHz")
-        openems_local.start_batch(jobs, py["python"], inst)
+        if EDITION:
+            pro.start(st, jobs, py, inst)
+        else:
+            openems_local.start_batch(jobs, py["python"], inst)
         st.success("Avviate 2 simulazioni: le segui nella scheda «Full-wave openEMS», ③ Simulazioni.")
-    if not py:
+    if not can_run:
         c[1].caption("openEMS non installato: scheda «Full-wave openEMS», ① Installazione.")
 
 

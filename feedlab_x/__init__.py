@@ -11,5 +11,5 @@ Kildal, Milligan, Baars. See docs/KNOWLEDGE_BASE.md.
 """
 from . import waveguide, reflector, patterns, efficiency, horns, cassegrain, noise  # noqa: F401
 
-from feedlab import APP_DIR, APP_NAME, __version__  # noqa: E402,F401  cm-FeedLab's version and folders
+from feedlab import APP_DIR, APP_NAME, EDITION, __version__  # noqa: E402,F401  cm-FeedLab's version and folders
 FEEDLAB_BASE = "1.1.0"                                # FeedLab release this copy comes from

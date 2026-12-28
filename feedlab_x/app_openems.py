@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import io
 import json
+import sys
 import time
 import zipfile
 from pathlib import Path
@@ -21,9 +22,12 @@ from feedlab_x import i18n
 from feedlab_x import deep_analysis, explore, geometry, materials, openems_local, openems_sim, spacemap, wizard
 from feedlab_x.waveguide import wavelength_mm
 from feedlab_core import openems_local as _core_oems   # auto_bindings (core, same install and Python checks)
+from feedlab_x import EDITION
 from feedlab_core import openems_stop                  # band lock + ⏹️ Ferma while openEMS works (core)
 
 st = i18n.wrap(_st)
+if EDITION:
+    from feedlab import pro as _pro             # Palace and the servers: cm-FeedLab PRO only
 
 STATE_IT = {"done": "✅ completata", "running": "⏳ in corso", "queued": "🕒 in coda", "error": "❌ errore",
             "stopped": "⏹️ fermata", "interrotto": "⚠️ interrotta", "nuovo": "📝 solo script"}
@@ -400,10 +404,17 @@ def _new_section(S, geo, dish):
     if old_oems:
         st.error(OLD_OPENEMS)
     can_run = bool(env["py"]) and not old_oems
-    if c[0].button("▶️ Avvia in background", type="primary", disabled=not can_run, key="oems_go"):
+    local_run, go = can_run, "▶️ Avvia in background"
+    if EDITION:                                    # PRO: on this PC or on a server
+        can_run, on = _pro.where(None if old_oems else env["py"])
+        go = i18n.tr("▶️ Avvia {on}").format(on=on)
+    if c[0].button(go, type="primary", disabled=not can_run, key="oems_go"):
         jobs = [openems_local.create_job(g, cf, label=lab, study=study, project=project) for lab, g, cf in plan]
-        openems_local.start_batch(jobs, env["py"]["python"], env["inst"])
-        st.success(f"Avviate {len(jobs)} simulazioni. Seguile in **Simulazioni**.")
+        if EDITION:
+            st.success(_pro.start(st, jobs, env["py"], env["inst"]))
+        else:
+            openems_local.start_batch(jobs, env["py"]["python"], env["inst"])
+            st.success(f"Avviate {len(jobs)} simulazioni. Seguile in **Simulazioni**.")
     if not can_run and not old_oems:
         c[0].caption("Prima installa openEMS (sezione ①).")
     if c[1].button("📦 Solo script (per un altro PC)", key="oems_scripts"):
@@ -423,7 +434,7 @@ def _new_section(S, geo, dish):
         with c[1]:
             _zn = _filenames.pick(st, f"openems_{geo.kind}_{f0:g}GHz", "oems_zip")
         c[1].download_button("Scarica gli script (.zip)", S["oems_zip"], file_name=f"{_zn}.zip")
-    if can_run and c[2].button("🧊 Anteprima geometria (AppCSXCAD)", key="oems_prev"):
+    if local_run and c[2].button("🧊 Anteprima geometria (AppCSXCAD)", key="oems_prev"):
         d = openems_local.work_dir() / "_preview"
         p = openems_sim.make_deep_script(geo, d, plan[0][2])
         with st.spinner("Preparo il modello…"):
@@ -533,13 +544,18 @@ def _results_section(S, geo, dish, polar_fig):
                       + (f"{j['label']} · " if j["label"] and j["label"] != j["kind"] else "")
                       + f"{i18n.tr(j['study'] or 'singola')} · {time.strftime('%d/%m %H:%M', time.localtime(j['created']))}"
             for j in done}
+    if EDITION:                                    # openEMS and Palace, this PC and the servers
+        opts = _pro.result_names(done)
     if S.get("oems_uploaded"):
         opts = {S["oems_uploaded"]: "results.json caricato", **opts}
     if not opts:
         st.info("Nessun risultato ancora. Le simulazioni completate compaiono qui.")
         return
     view = S.pop("oems_view", None)
-    if view in opts:
+    many = _pro.take_many(S, opts) if EDITION else []
+    if many:
+        S["oems_sel"] = many
+    elif view in opts:
         S["oems_sel"] = [view]
         st.toast(i18n.tr("Simulazione selezionata in ④ Risultati."))
     elif "oems_sel" in S:
@@ -557,6 +573,12 @@ def _results_section(S, geo, dish, polar_fig):
         _diag.log_exc("reading openEMS results")
         st.error(f"Risultati non leggibili: {e}")
         return
+    if EDITION:
+        whole = [(lab, x) for lab, x in results if _pro.whole_antenna(x)]
+        if whole:                                  # Palace on a STEP with its dish: the antenna, not a feed
+            from feedlab_core import app_palace
+            app_palace.render_whole_antenna(whole)
+            return
     if len(results) > 1:
         _compare_view(results, spec)
         return
@@ -582,9 +604,10 @@ def _results_section(S, geo, dish, polar_fig):
     c[1].metric("HPBW piano E / H", f"{d0['hpbw_E_deg']:.3f}° / {d0['hpbw_H_deg']:.3f}°")
     c[2].metric("Primo lobo laterale", f"{d0['sidelobe_db']:.1f} dB")
 
-    fig = go.Figure(go.Scatter(x=r.freq_ghz, y=r.s11_db, name="openEMS"))
+    fig = go.Figure(go.Scatter(x=r.freq_ghz, y=r.s11_db, name=_pro.solver_name(r) if EDITION else "openEMS",
+                               mode="lines" if len(r.freq_ghz) > 1 else "markers"))
     fm = _fast_cached(*rk)
-    if fm:
+    if fm and len(r.freq_ghz) > 1:
         fig.add_trace(go.Scatter(x=fm["freq_ghz"], y=fm["s11_db"], name="cm-FeedLab rapido", line=dict(dash="dash")))
     for lvl in (-15, -20):
         fig.add_hline(y=lvl, line_dash="dot", line_color="gray")
@@ -664,6 +687,8 @@ def _results_section(S, geo, dish, polar_fig):
 
 
 def _compare_view(results, spec):
+    if EDITION:                                    # the runs of the two solvers, told apart by name
+        results = _pro.short_names(results)
     rows = _compare_cached(tuple((lab, r.path, _key(r.path)[1]) for lab, r in results), _spec_tuple(spec))
     table = [{"Simulazione": r["label"].split(" · ")[1] if " · " in r["label"] else r["label"],
               "celle/λ": r["cells_per_lambda"], "M celle": round(r["cells_M"], 2), "min": round(r["time_min"], 1),
@@ -671,8 +696,14 @@ def _compare_view(results, spec):
               "D dBi": round(r["D_dbi"], 2), "η %": round(100 * r["eta"], 1), "C. fase mm": round(r["pc_mm"], 2),
               "X-pol dB": round(r["xpol_db"], 1), "G dBi": round(r["gain_dbi"], 2), "G/T": round(r["g_over_t_db"], 2)}
              for r in rows]
+    if EDITION:
+        table = [{"Simulazione": r["label"], **{k: v for k, v in t.items() if k != "Simulazione"}}
+                 for t, r in zip(table, rows)]
     st.dataframe(table, hide_index=True, width="stretch")
-    if len({r["cells_per_lambda"] for r in rows}) == len(rows):
+    if EDITION:
+        from feedlab_core import app_palace
+        app_palace.render_solver_diff(results, rows)
+    if None not in {r["cells_per_lambda"] for r in rows} and len({r["cells_per_lambda"] for r in rows}) == len(rows):
         conv = deep_analysis.convergence([dict(r) for r in rows])
         if conv["ok"] is True:
             st.success("Mesh convergente: tra le due mesh più fitte D cambia < 0.1 dB, η < 0.5 %, S11 < 2 dB.")
@@ -689,6 +720,9 @@ def _compare_view(results, spec):
 
 # ================================================================== entry point
 def render(S, geo, polar_fig):
+    if EDITION:
+        _pro.render(sys.modules[__name__], S, geo, polar_fig)
+        return
     # why openEMS: the shared explanation of FeedLab-core, the same text in cm-FeedLab and mm-FeedLab
     from feedlab_core import openems_why
     openems_why.render_header(st, "Deep analysis full-wave con openEMS (opzionale)", lang=i18n.get_lang())
@@ -726,7 +760,7 @@ def _sm_launch(study: spacemap.SMStudy, pt: spacemap.SMPoint, env, cells: int):
                                   study=f"space mapping {study.id}")
     pt.job = str(jd)
     study.save(openems_local.work_dir())
-    openems_local.start_batch([jd], env["py"]["python"], env["inst"])
+    openems_local.start_batch([jd], _pro.python(env["py"]) if EDITION else env["py"]["python"], env["inst"])
 
 
 def _sm_fullwave(study):
@@ -742,6 +776,10 @@ def _sm_fullwave(study):
     return fw
 
 
+def _sm_can(env) -> bool:
+    return bool(env["py"]) or bool(EDITION and _pro.on_server())
+
+
 def _sm_advance(study, env, cells):
     try:
         pt = spacemap.step(study, fullwave=_sm_fullwave(study))
@@ -750,7 +788,7 @@ def _sm_advance(study, env, cells):
         study.save(openems_local.work_dir())
         return
     study.save(openems_local.work_dir())
-    if pt is not None and env["py"]:
+    if pt is not None and _sm_can(env):
         _sm_launch(study, pt, env, cells)
 
 
@@ -780,7 +818,7 @@ def _spacemap_section(S, geo, dish):
         est = openems_sim.mesh_estimate(geo, _sm_cfg(geo.f_ghz, cells))
         st.caption(f"Ogni simulazione ≈ {_fmt_time(est['time_min'] * 60)}, RAM ≈ {est['ram_mb']:.0f} MB; "
                    f"in totale al massimo {max_iter} simulazioni.")
-        if st.button("▶️ Avvia space mapping", type="primary", disabled=not env["py"] or not keys, key="sm_go"):
+        if st.button("▶️ Avvia space mapping", type="primary", disabled=not _sm_can(env) or not keys, key="sm_go"):
             sc = explore.Scenario(dish.kind, dish.D_mm, dish.fD, material=S.get("material", "Ottone CuZn39Pb3"))
             with st.spinner("Punto di partenza…"):
                 study = spacemap.new_study(kind, geo.f_ghz, sc, objective, keys, dict(S.overrides.get(kind, {})),
@@ -788,7 +826,7 @@ def _spacemap_section(S, geo, dish):
                 study.note = "auto" if auto else ""
                 _sm_launch(study, study.points[0], env, cells)
             st.success("Prima simulazione avviata: segui l'avanzamento qui sotto e in **Simulazioni**.")
-        if not env["py"]:
+        if not _sm_can(env):
             st.caption("Prima installa openEMS (sezione ①).")
     st.divider()
     _sm_studies(S, env)

@@ -5,9 +5,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def _iss(**edition) -> str:
+    """feedlab.iss as Inno Setup compiles it: {#MyApp...} replaced by the #define defaults (cm-FeedLab) or by the values
+    build.ps1 passes for an edition."""
+    import re
+    iss = (ROOT / "windows" / "feedlab.iss").read_text(encoding="utf-8-sig")
+    defs = {**dict(re.findall(r'^\s*#define\s+(\w+)\s+"([^"]*)"', iss, re.M)), **edition}
+    defs.pop("MyAppVersion", None)
+    iss = "\n".join(l for l in iss.splitlines() if not l.lstrip().startswith("#define MyApp"))
+    return re.sub(r"\{#(\w+)\}", lambda m: defs.get(m.group(1), m.group(0)), iss)
+
+
 def test_no_modified_interpreter():
     build = (ROOT / "windows" / "build.ps1").read_text(encoding="utf-8")
-    iss = (ROOT / "windows" / "feedlab.iss").read_text(encoding="utf-8-sig")
+    iss = _iss()
     assert "rcedit-x64.exe" not in build and "& $rcedit" not in build and 'Copy-Item "$build\\python\\pythonw.exe"' not in build
     for line in iss.splitlines():
         if line.startswith(("Name:", "Filename:")) and "Filename:" in line:
@@ -18,7 +29,7 @@ def test_no_modified_interpreter():
 def test_shortcuts_share_the_app_id():
     """Each shortcut carries the AppUserModelID of the program it starts (FeedLab or EMELab)."""
     from feedlab import desktop
-    iss = (ROOT / "windows" / "feedlab.iss").read_text(encoding="utf-8-sig")
+    iss = _iss()
     shortcuts = [l for l in iss.splitlines() if l.startswith('Name: "{auto')]
     assert shortcuts
     for l in shortcuts:
@@ -28,9 +39,9 @@ def test_shortcuts_share_the_app_id():
 
 def test_icon_file_name_changes_with_the_version():
     """Windows caches icons by file name: the 0.9 kept showing the 0.8 icon after an upgrade."""
-    iss = (ROOT / "windows" / "feedlab.iss").read_text(encoding="utf-8-sig")
+    iss = _iss()
     ps = (ROOT / "windows" / "build.ps1").read_text(encoding="utf-8")
-    assert '"$build\\cm-FeedLab-$Version.ico"' in ps
+    assert '"$build\\$stem-$Version.ico"' in ps
     assert 'UninstallDisplayIcon={app}\\cm-FeedLab-{#MyAppVersion}.ico' in iss
     assert 'Type: files; Name: "{app}\\feedlab.ico"' in iss and 'Type: files; Name: "{app}\\cm-FeedLab-*.ico"' in iss
     assert "ie4uinit.exe" in iss and "ChangesAssociations=yes" in iss
@@ -46,7 +57,7 @@ def test_checksums_published():
 
 def test_installer_does_not_download_openems():
     """openEMS is installed from inside the app (tab Full-wave openEMS), never by the setup."""
-    iss = (ROOT / "windows" / "feedlab.iss").read_text(encoding="utf-8-sig")
+    iss = _iss()
     assert "openems" not in iss.lower()
 
 
@@ -64,7 +75,7 @@ def test_signing_is_optional():
 
 def test_existing_folder_is_reported_and_output_kept():
     """Installing over an existing FeedLab says so (IT/EN) and asks; only python\\ and app\\ are wiped, never output\\."""
-    iss = (ROOT / "windows" / "feedlab.iss").read_text(encoding="utf-8-sig")
+    iss = _iss()
     assert "italian.AlreadyThere=" in iss and "english.AlreadyThere=" in iss
     assert "CustomMessage('AlreadyThere')" in iss and "function InitializeSetup" in iss and "wpReady" in iss
     assert "WizardSilent" in iss                      # silent installs/updates never stop on the question
@@ -75,7 +86,23 @@ def test_existing_folder_is_reported_and_output_kept():
 
 def test_own_identity_next_to_feedlab():
     """cm-FeedLab installs next to FeedLab: another AppId, folder, registry key and taskbar id."""
-    iss = (ROOT / "windows" / "feedlab.iss").read_text(encoding="utf-8-sig")
+    iss = _iss()
     assert "6E3F2A41-9B0C-4E5D-A7C2-2F1E0D5B8C47" not in iss          # FeedLab's AppId
     assert "DefaultDirName={localappdata}\Programs\cm-FeedLab" in iss and 'Subkey: "Software\cm-FeedLab"' in iss
     assert 'AppUserModelID: "IZ0JNY.FeedLabCm"' in iss and "OutputBaseFilename=cm-FeedLab-Setup-" in iss
+
+
+def test_pro_installs_next_to_cm_feedlab():
+    """build.ps1 -Edition PRO: another AppId, folder, registry key, icon and taskbar id; Gmsh and SSH only there."""
+    import re
+    build = (ROOT / "windows" / "build.ps1").read_text(encoding="utf-8")
+    d = dict(re.findall(r'"/D(MyApp\w+)=([^"]*)"', build))
+    pro = _iss(MyAppName="cm-FeedLab PRO", MyAppDir="cm-FeedLab-PRO", MyAppIdGuid=d["MyAppIdGuid"],
+               MyAppUserModelID=d["MyAppUserModelID"].replace("$Edition", "PRO"))
+    free = _iss()
+    assert "38C267A2" in free and "38C267A2" not in pro and d["MyAppIdGuid"] not in free
+    assert "Programs\\cm-FeedLab-PRO" in pro and 'Subkey: "Software\\cm-FeedLab PRO"' in pro
+    assert 'AppUserModelID: "IZ0JNY.FeedLabCmPRO"' in pro and "OutputBaseFilename=cm-FeedLab-PRO-Setup-" in pro
+    assert 'Name: "{autodesktop}\\cm-FeedLab PRO"' in pro
+    req = (ROOT / "requirements-desktop.txt").read_text(encoding="utf-8").lower()
+    assert "gmsh" not in req and "paramiko" not in req and '"gmsh>=' in build

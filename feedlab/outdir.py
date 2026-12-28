@@ -18,6 +18,8 @@ import sys
 import uuid
 from pathlib import Path
 
+from feedlab import APP_DIR
+
 PKG = Path(__file__).resolve().parent            # .../feedlab
 NAME = "output"
 
@@ -55,7 +57,7 @@ def documents_dir() -> Path:
                 docs = Path(v)
         except Exception:
             docs = None
-    return (docs or Path.home() / "Documents") / "cm-FeedLab"
+    return (docs or Path.home() / "Documents") / APP_DIR
 
 
 def downloads_dir() -> Path:
@@ -138,7 +140,7 @@ def candidates() -> list[Path]:
     env = os.environ.get("FEEDLAB_OUTPUT")
     if env:
         return [Path(env)]
-    return [install_dir() / NAME, documents_dir() / NAME, Path.home() / "cm-FeedLab" / NAME]
+    return [install_dir() / NAME, documents_dir() / NAME, Path.home() / APP_DIR / NAME]
 
 
 def default_dir() -> tuple[Path, bool]:

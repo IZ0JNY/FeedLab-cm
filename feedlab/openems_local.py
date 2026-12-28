@@ -940,6 +940,12 @@ def summary() -> dict:
             "work_dir": str(work_dir()), "default_dir": str(default_install_dir())}
 
 
+from . import EDITION as _EDITION  # noqa: E402
+if _EDITION:                                       # cm-FeedLab PRO: queue, states and servers of FeedLab-core
+    from feedlab import pro as _pro
+    _pro.use_core_jobs(globals())
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="feedlab.openems_local")
     sub = ap.add_subparsers(dest="cmd", required=True)

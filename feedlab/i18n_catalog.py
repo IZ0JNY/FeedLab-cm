@@ -3469,4 +3469,5 @@ ENTRIES = [
      "Bands). A 13 cm si usano 2320 MHz (gran parte d'Europa) e 2304 MHz (USA e alcuni paesi europei).",
      'Band designations per IEEE Std 521-2019 (Standard Letter Designations for Radar-Frequency Bands). '
      'On 13 cm 2320 MHz (most of Europe) and 2304 MHz (USA and some European countries) are used.'),
+    ("Simulazione full-wave", "Full-wave simulation"),        # tab of cm-FeedLab PRO
 ]

@@ -86,7 +86,8 @@ from feedlab import author_examples as _ax  # noqa: E402  name/callsign and exam
 # first start: the window that asks for name and callsign («Progettato da»); the new-version notice waits for the next
 # run (Streamlit shows one window at a time)
 if not _ax.author.startup(_st, i18n.get_lang()):
-    _updates.startup_notice(_st, i18n.get_lang())     # new version of cm-FeedLab or of mm-FeedLab: once per launch
+    if not feedlab.EDITION:                          # PRO: the releases are those of the free programs
+        _updates.startup_notice(_st, i18n.get_lang())     # new version of cm-FeedLab or of mm-FeedLab: once per launch
 WORK = Path(tempfile.gettempdir()) / "feedlab_work"
 WORK.mkdir(exist_ok=True)
 
@@ -965,14 +966,14 @@ _SMA_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
 SMA_ICON = "data:image/svg+xml;base64," + __import__("base64").b64encode(_SMA_SVG.encode()).decode()
 
 with st.sidebar:
-    st.title(f"📡 cm-FeedLab {feedlab.__version__}")
+    st.title(f"📡 {feedlab.APP_NAME} {feedlab.__version__}")
     st.subheader("Laboratorio di progetto feed/illuminatori  \nper le bande centimetriche")
     st.caption("1,2–10,4 GHz · Software progettato da Ivan IZ0JNY")
     _ax.sidebar(_st, S, i18n.get_lang(), _ax.opener(S, _apply_project, _project_mod.load, False))
     _bands = list(BANDS) + ["Altra frequenza…"]
     # a simulation running or waiting in a queue keeps its band: the menu is locked until it ends or is stopped
     # (the first choice stays free: with no band yet there is nothing to keep)
-    _oems_busy = bool(S.get("band_sel")) and _oems_stop.band_locked()
+    _oems_busy = bool(S.get("band_sel")) and not feedlab.EDITION and _oems_stop.band_locked()   # PRO: servers, other bands go on
     band = st.selectbox("Banda", _bands, index=None, placeholder="Seleziona frequenza", key="band_sel",
                         on_change=_freqlock.changed, disabled=_oems_busy)
     if band is None:
@@ -1135,7 +1136,8 @@ with st.sidebar:
     if st.button("ℹ️ Credits", key="credits_btn", help="Autore, versione e tutte le fonti"):
         _credits_dialog()
     _ax.author.sidebar(_st, i18n.get_lang())        # «👤 Nome e nominativo»: who is written in the drawings
-    _updates.sidebar_check(_st, i18n.get_lang())   # cm-FeedLab and mm-FeedLab (FeedLab-core)
+    if not feedlab.EDITION:                          # PRO: the releases are those of the free programs
+        _updates.sidebar_check(_st, i18n.get_lang())   # cm-FeedLab and mm-FeedLab (FeedLab-core)
     _mdir = Path(feedlab.__file__).resolve().parent.parent / "docs" / "manual"
     _man = _mdir / i18n.MANUALS.get(i18n.get_lang(), i18n.MANUALS["en"])
     if not _man.exists():
@@ -1185,10 +1187,17 @@ with st.sidebar:
     _components.html(_view3d.wheel_html(), height=0)
     _components.html(_view3d.zoom_html(i18n.get_lang()), height=0)
 
-tabs = st.tabs(["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🌐 Lobo 3D",
-                "🧊 Modello 3D", "Ingresso coassiale", "📄 Disegno & STEP",
-                "🖥️ Full-wave openEMS", "📦 Output di progetto", "🧪 Misure vs simulazione", "🌀 Feed septum",
-                "🕸️ Costruisci la parabola", "🖨️ Anello porta LNB", "ℹ️ Credits"], key="main_tabs")
+_TABS = ["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🌐 Lobo 3D",
+         "🧊 Modello 3D", "Ingresso coassiale", "📄 Disegno & STEP",
+         "🖥️ Full-wave openEMS", "📦 Output di progetto", "🧪 Misure vs simulazione", "🌀 Feed septum",
+         "🕸️ Costruisci la parabola", "🖨️ Anello porta LNB", "ℹ️ Credits"]
+if feedlab.EDITION:                      # cm-FeedLab PRO: openEMS and Palace in one tab, and the servers
+    _TABS[_TABS.index("🖥️ Full-wave openEMS")] = "🖥️ Simulazione full-wave"
+    _TABS.insert(-1, "🗄️ Server")
+tabs = st.tabs(_TABS, key="main_tabs")
+if feedlab.EDITION:                      # the other tabs keep their numbers
+    *tabs, _server_tab, _credits_tab = tabs
+    tabs.append(_credits_tab)
 _freqlock.wizard_js()
 # «🌀 Feed septum» exists only at 23, 13 and 9 cm (Ivan 6/12/2026, «TOGLILA»): at 6 cm its tab button is hidden.
 # The tab stays in the list (index SEPTUM_TAB unchanged for goto_tab) and its panel draws nothing.
@@ -2090,6 +2099,9 @@ with tabs[7], contextlib.suppress(_Skip):
 
 # ---------------------------------------------------------------- 7 openEMS (optional deep analysis)
 with tabs[8], contextlib.suppress(_Skip):
+    if feedlab.EDITION and (_missing() or S.get("sep_choice")):      # PRO: STEP models, simulations and results without a feed
+        app_openems.render(S, None, polar_fig)
+        raise _Skip
     if _missing():          # a whole STEP model (feed + dish) needs no FeedLab design: ⑦ is there anyway
         with contextlib.suppress(_Skip):
             _need("t6")
@@ -3524,6 +3536,11 @@ with tabs[13], contextlib.suppress(_Skip):
                  file_base=f"anello_LNB_{_geo_r.kind}_{S.f_ghz:g}GHz".replace(".", "p"), key="lnbr",
                  feed_color=materials.color(S.get("material", "")), extra=_extra_r,
                  file_name=lambda st_, d: _filenames.pick(st_, d, "lnbring"))
+
+if feedlab.EDITION:
+    with _server_tab:
+        from feedlab import pro as _pro
+        _pro.server_tab(S)
 
 with tabs[-1]:
     from feedlab import credits as _credits

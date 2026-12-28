@@ -2343,4 +2343,5 @@ ENTRIES = [
     ("al choke", "to the choke"),
     ("alla bocca", "to the mouth"),
     ("Non ci sono opzioni disponibili.", "No options available."),
+    ("Simulazione full-wave", "Full-wave simulation"),        # tab of cm-FeedLab PRO
 ]

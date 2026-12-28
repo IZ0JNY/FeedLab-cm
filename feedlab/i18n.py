@@ -16,6 +16,9 @@ import locale
 import os
 import re
 
+from feedlab_core import product as _core_product
+from feedlab_core.i18n import _rename as _core_rename
+
 LANGS = {"it": "Italiano", "en": "English"}
 INNO_LANG = {"italian": "it", "english": "en"}
 
@@ -87,6 +90,12 @@ def get_lang() -> str:
 
 
 def tr(s, lang: str | None = None):
+    if _core_product.RENAME and isinstance(s, str) and s.strip():      # cm-FeedLab PRO: its own name in the texts
+        return _core_rename(_tr_lang(s, lang))
+    return _tr_lang(s, lang)
+
+
+def _tr_lang(s, lang: str | None = None):
     lang = lang or _lang
     if lang == "it" or not isinstance(s, str) or not s.strip():
         return s
@@ -133,7 +142,7 @@ def default_lang() -> str:
     if os.name == "nt":
         try:
             import winreg
-            for key in (r"Software\cm-FeedLab", r"Software\FeedLab"):   # cm-FeedLab's installer writes the first
+            for key in (rf"Software\{_core_product.NAME}", r"Software\cm-FeedLab", r"Software\FeedLab"):   # cm-FeedLab's installer writes the first
                 try:
                     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as k:
                         v = winreg.QueryValueEx(k, "Language")[0]
@@ -164,7 +173,7 @@ def translate_figure_mpl(fig) -> None:
 
 
 def translate_plotly(fig):
-    if _lang == "it" or fig is None:
+    if (_lang == "it" and not _core_product.RENAME) or fig is None:
         return fig
     try:
         lay = fig.layout
@@ -203,7 +212,7 @@ _HANDLED = _ARG0 | _CHOICE | _CONTAINERS | {"metric", "write", "tabs", "datafram
 
 
 def _tr_data(data):
-    if _lang == "it":
+    if _lang == "it" and not _core_product.RENAME:
         return data
     if isinstance(data, list) and data and all(isinstance(r, dict) for r in data):
         return [{tr(k): (tr(v) if isinstance(v, str) else v) for k, v in r.items()} for r in data]
@@ -214,7 +223,7 @@ def _tr_data(data):
 
 
 def _call(fn, name, *args, **kw):
-    if _lang != "it":
+    if _lang != "it" or _core_product.RENAME:
         args = list(args)
         if name in _ARG0 and args and isinstance(args[0], str):
             args[0] = tr(args[0])
