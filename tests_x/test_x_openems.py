@@ -194,7 +194,8 @@ def test_input_guide_wall_resolved_at_low_frequency(tmp_path):
 
 
 def test_newer_openems_release(tmp_path, monkeypatch):
-    monkeypatch.setattr(openems_local, "config_dir", lambda: tmp_path)
+    from feedlab_core import openems_local as core      # the settings are the core's
+    monkeypatch.setattr(core, "config_dir", lambda: tmp_path)
     assert openems_local.version_tuple("0.37.0_msvc") == (0, 37, 0, 0)
     assert openems_local.version_tuple("v0.0.36-93") < openems_local.version_tuple("v0.37.0")
     rel = {"tag": "v0.38.0", "url": "u", "page": "p", "published": "2027-01-01"}
@@ -203,7 +204,7 @@ def test_newer_openems_release(tmp_path, monkeypatch):
 
     def offline():
         raise OSError("offline")
-    monkeypatch.setattr(openems_local, "config_dir", lambda: tmp_path / "x")
+    monkeypatch.setattr(core, "config_dir", lambda: tmp_path / "x")
     assert openems_local.newer_release("0.37.0", fetch=offline) is None
 
 

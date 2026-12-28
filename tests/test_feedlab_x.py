@@ -14,7 +14,7 @@ def test_no_import_of_feedlab_engine():
             if re.match(r"\s*(from|import) feedlab(\.|\s)", line) and "_sys" not in p.read_text(encoding="utf-8")[:400]:
                 if "import APP_DIR" not in line and "BAND_LABELS" not in line and "import freqlock" not in line \
                         and "import author_examples" not in line \
-                        and "import lnb_fit" not in line:  # shared UI of both interfaces
+                        and "import lnb_fit" not in line and "import fullwave as _f" not in line:  # shared UI of both
                     bad.append(f"{p.name}:{n}: {line.strip()}")
     assert not bad, bad
 

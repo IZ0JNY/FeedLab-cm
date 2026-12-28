@@ -9,7 +9,7 @@ Each port of a septum radiates one circular polarisation by itself (no hybrid).
 
 The script is the same as the one of the other feeds (openems_sim._TEMPLATE) with its own ``build``: same
 status.json, same results.json (format "feedlab-openems-results" v2, with S21 = coupling to the other port), so
-the tab «Full-wave openEMS» opens it, with feed + dish and G/T vs elevation. ``config["septum"]`` tells the
+the tab «Full-wave simulation» opens it, with feed + dish and G/T vs elevation. ``config["septum"]`` tells the
 analysis that each run is already circular (dish_fullwave.analyze).
 """
 from __future__ import annotations
@@ -374,7 +374,7 @@ porta2/  porta 2 alimentata, porta 1 chiusa su 50 ohm (l'altra polarizzazione)
 Avvio:      python -u run_both.py        (oppure python -u sim_septum_{kind}.py in ogni cartella)
 Anteprima:  python sim_septum_{kind}.py --preview   (modello in AppCSXCAD, senza simulare)
 Risultati:  results.json in ogni cartella: caricali in cm-FeedLab, scheda «Feed septum» (S11, isolamento,
-            rapporto assiale, diagrammi RHCP/LHCP) o «Full-wave openEMS» (feed + parabola, G/T).
+            rapporto assiale, diagrammi RHCP/LHCP) o «Simulazione full-wave» (feed + parabola, G/T).
 Serve openEMS >= 0.0.36 con i binding Python (numpy, h5py).
 """
 

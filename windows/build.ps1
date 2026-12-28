@@ -42,6 +42,24 @@ python -m pip install --target "$build\python\Lib\site-packages" --no-warn-scrip
   -r "$root\requirements-desktop.txt" pip setuptools
 if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
 
+# Gmsh (mesh of Palace): its DLL is in the wheel's "data", with --target it does not land next to gmsh.py
+$sp = "$build\python\Lib\site-packages"
+if (-not (Get-ChildItem $sp -Filter "gmsh*.dll" -ErrorAction SilentlyContinue)) {
+  $dll = Get-ChildItem -Recurse "$build\python" -Filter "gmsh*.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $dll) {
+    $wd = Join-Path $env:TEMP "gmshwhl"; Remove-Item -Recurse -Force $wd -ErrorAction SilentlyContinue
+    $gv = (Get-ChildItem $sp -Directory -Filter "gmsh-*.dist-info" | Select-Object -First 1).Name -replace '^gmsh-(.*)\.dist-info$','$1'
+    python -m pip download --no-deps --only-binary=:all: -d $wd "gmsh==$gv"
+    if ($LASTEXITCODE -ne 0) { throw "gmsh wheel download failed" }
+    $whl = Get-ChildItem $wd -Filter "gmsh-*.whl" | Select-Object -First 1
+    Copy-Item $whl.FullName "$wd\g.zip"; Expand-Archive "$wd\g.zip" -DestinationPath "$wd\x"
+    $dll = Get-ChildItem -Recurse "$wd\x" -Filter "gmsh*.dll" | Select-Object -First 1
+  }
+  if (-not $dll) { throw "gmsh DLL not found" }
+  Copy-Item $dll.FullName "$sp\"
+  Write-Host "gmsh DLL: $($dll.Name) -> site-packages"
+}
+
 # 3. the app
 New-Item -ItemType Directory -Force "$build\app" | Out-Null
 Copy-Item -Recurse "$root\feedlab" "$build\app\feedlab"
@@ -68,7 +86,7 @@ Set-Content -Encoding ascii "$build\cm-FeedLab (browser).bat" "@start `"`" `"%~d
 Set-Content -Encoding utf8 "$build\LEGGIMI.txt" @"
 cm-FeedLab $Version - Progettazione di feed per parabole a 23, 13, 9, 6 e 3 cm
 Avvio: doppio clic su cm-FeedLab.bat (finestra propria) oppure "cm-FeedLab (browser).bat".
-openEMS (opzionale, per la deep analysis full-wave): scheda "Full-wave openEMS" > Installazione.
+openEMS (opzionale, per la deep analysis full-wave): scheda "Simulazione full-wave" > Installazione.
 Progetto: https://github.com/IZ0JNY/FeedLab-cm
 "@
 

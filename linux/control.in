@@ -6,7 +6,7 @@ Architecture: amd64
 Installed-Size: @SIZE@
 Maintainer: Ivan De Cesaris IZ0JNY <ivan@iz0jny.it>
 Depends: libc6 (>= 2.31), xdg-utils
-Recommends: gir1.2-webkit2-4.1, gir1.2-gtk-3.0, libgirepository-1.0-1, libcairo2, libcairo-gobject2
+Recommends: libglu1-mesa, libxcursor1, libxinerama1, libxft2, gir1.2-webkit2-4.1, gir1.2-gtk-3.0, libgirepository-1.0-1, libcairo2, libcairo-gobject2
 Homepage: https://github.com/IZ0JNY/FeedLab-cm
 Description: design and simulate dish feeds for 23/13/9/6/3 cm EME (1.2-10.5 GHz)
  cm-FeedLab designs and simulates feeds for prime-focus and offset dishes on

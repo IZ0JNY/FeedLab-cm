@@ -61,7 +61,7 @@ def main(out: Path):
             pg.wait_for_selector("text=FeedLab", timeout=120000)
             pg.wait_for_timeout(8000)
             pg.screenshot(path=str(out / "01_home.png"), full_page=False)
-            pg.get_by_role("tab", name="🖥️ Full-wave openEMS").click()
+            pg.get_by_role("tab", name="🖥️ Simulazione full-wave").click()
             pg.wait_for_timeout(4000)
             try:
                 pg.get_by_text("Reinstalla o aggiorna openEMS").click()

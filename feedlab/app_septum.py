@@ -183,7 +183,7 @@ def _eta_cols(S, d, m) -> dict:
 def _results_section(S, feed):
     st.subheader("Risultati openEMS")
     st.caption("Carica i results.json delle due porte (simulazioni fatte qui, su un altro PC o sul workflow GitHub). "
-               "Le simulazioni avviate da qui compaiono anche nella scheda «Full-wave openEMS»: per feed + parabola "
+               "Le simulazioni avviate da qui compaiono anche nella scheda «Simulazione full-wave»: per feed + parabola "
                "lì ci sono G/T in funzione dell'elevazione e il campo lontano per CST.")
     ups = st.file_uploader("results.json (porta 1 e porta 2)", type=["json"], accept_multiple_files=True,
                            key="sep_res_up")
@@ -318,9 +318,9 @@ def _openems_section(S, feed):
     if c[1].button("▶️ Avvia qui in background (2 porte)", disabled=not py, key="sep_run"):
         jobs = openems_septum.create_jobs(feed, cfg, label=f"{feed.kind} {feed.f_ghz * 1000:.0f} MHz")
         openems_local.start_batch(jobs, py["python"], inst)
-        st.success("Avviate 2 simulazioni: le segui nella scheda «Full-wave openEMS», ③ Simulazioni.")
+        st.success("Avviate 2 simulazioni: le segui nella scheda «Simulazione full-wave», ③ Simulazioni.")
     if not py:
-        c[1].caption("openEMS non installato: scheda «Full-wave openEMS», ① Installazione.")
+        c[1].caption("openEMS non installato: scheda «Simulazione full-wave», ① Installazione.")
 
 
 def _explain(S):

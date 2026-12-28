@@ -250,7 +250,7 @@ _TEMPLATE = r'''# -*- coding: utf-8 -*-
 Run:      python -u @@NAME@@            (openEMS >= 0.0.36 with its Python bindings)
 Preview:  python @@NAME@@ --preview     (opens the model in AppCSXCAD, no simulation)
 Post:     python @@NAME@@ --post        (only port + far field again from sim_data, after a full run)
-Output:   results.json (load it in cm-FeedLab, tab "Full-wave openEMS"), status.json, sim_data/
+Output:   results.json (load it in cm-FeedLab, tab "Full-wave simulation"), status.json, sim_data/
 """
 import os, sys, json, time, traceback
 

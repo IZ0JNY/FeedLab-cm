@@ -1149,7 +1149,7 @@ with st.sidebar:
                  help="versione, sistema, pacchetti, openEMS e ultimi errori: da copiare in una segnalazione"):
         _diag_dialog()
     st.caption("openEMS (opzionale): " + ("✅ pronto" if (S.get("oems_env") or {}).get("py") else
-                                         "vedi scheda Full-wave openEMS"))
+                                         "vedi scheda Simulazione full-wave"))
 
 # whoever plays with the settings is invited, every few changes, to validate the design with openEMS
 if not _missing():
@@ -1159,7 +1159,7 @@ if not _missing():
     if S.get("tweak_sig") not in (None, _sig):
         S["tweaks"] = S.get("tweaks", 0) + 1
         if S["tweaks"] % 5 == 0:
-            _st.toast(i18n.tr("Hai cambiato parecchie impostazioni: è il momento di una validazione con openEMS. Lancia una simulazione full-wave nella scheda 🖥️ Full-wave openEMS: è più lenta ma più precisa del simulatore veloce, valida i dati e verifica che i due risultati convergano."), icon="🖥️", duration=12)
+            _st.toast(i18n.tr("Hai cambiato parecchie impostazioni: è il momento di una validazione con openEMS. Lancia una simulazione full-wave nella scheda 🖥️ Simulazione full-wave: è più lenta ma più precisa del simulatore veloce, valida i dati e verifica che i due risultati convergano."), icon="🖥️", duration=12)
     S["tweak_sig"] = _sig
 
 # Barra dei tab su più righe: tutti i tab visibili senza scroll orizzontale.
@@ -1187,7 +1187,7 @@ with st.sidebar:
 
 tabs = st.tabs(["🧭 Procedura guidata", "📐 Progetto feed", "🎛️ Laboratorio", "📈 Simulazione & S11", "🌐 Lobo 3D",
                 "🧊 Modello 3D", "Ingresso coassiale", "📄 Disegno & STEP",
-                "🖥️ Full-wave openEMS", "📦 Output di progetto", "🧪 Misure vs simulazione", "🌀 Feed septum",
+                "🖥️ Simulazione full-wave", "📦 Output di progetto", "🧪 Misure vs simulazione", "🌀 Feed septum",
                 "🕸️ Costruisci la parabola", "🖨️ Anello porta LNB", "ℹ️ Credits"], key="main_tabs")
 _freqlock.wizard_js()
 # «🌀 Feed septum» exists only at 23, 13 and 9 cm (Ivan 6/12/2026, «TOGLILA»): at 6 cm its tab button is hidden.
@@ -1839,7 +1839,7 @@ with tabs[3], contextlib.suppress(_Skip):
     is_rect = isinstance(geo, geometry.RectHornGeometry)
     if not is_rect and geo.kind not in geometry.MODEMATCH_OK:
         st.warning("Per i feed con anelli/choke la simulazione rapida non è disponibile (regioni coassiali): "
-                   "usa la scheda **Full-wave openEMS**. Sotto: efficienza attesa dalle simulazioni W1GHZ/WD5AGO.")
+                   "usa la scheda **Simulazione full-wave**. Sotto: efficienza attesa dalle simulazioni W1GHZ/WD5AGO.")
         st.text(str(geo.design))
     else:
         c1, c2, c3 = st.columns(3, vertical_alignment="bottom")
@@ -1988,7 +1988,7 @@ with tabs[5], contextlib.suppress(_Skip):
 @_fragment
 def _sim_export_section(geo, fname):
     """Scripts for other full-wave programs: openEMS (Python) and CST Studio Suite (VBA macro), with the dish in front.
-    In the «⑥ Simulazione feed + parabola» sub-tab of Full-wave openEMS (Ivan, 2026-12-05; it was under Drawing)."""
+    In the «⑥ Simulazione feed + parabola» sub-tab of the full-wave tab (Ivan, 2026-12-05; it was under Drawing)."""
     st.subheader("🧪 Script per simulatori full-wave (openEMS, CST)")
     if not _sim_export.supported(geo):
         st.info("Gli script per i simulatori coprono i feed a simmetria di rotazione (non le trombe rettangolari e diagonali).")
@@ -2024,7 +2024,7 @@ def _sim_export_section(geo, fname):
                          _sim_export.openems_zip(geo, bw, cells, nff, plate=pl_cfg, dish=dish_pay, antc=_antc),
                          file_name=f"{fname}_openems{_sfx}.zip", mime="application/zip", key="simx_oems",
                          help="script Python autonomo (non serve cm-FeedLab): python -u sim_<feed>.py, poi carica "
-                              "results.json nella scheda 🖥️ Full-wave openEMS")
+                              "results.json nella scheda 🖥️ Simulazione full-wave")
     c[1].download_button(_T("⬇️ Macro CST a {el} (.zip)", el=f"{_antc['elev_deg']:g}°") if _antc else "⬇️ Macro CST (.zip)",
                          _sim_export.cst_zip(geo, bw, cells, nff, name=fname, dish=dish_pay, antc=_antc),
                          file_name=f"{fname}_cst{_sfx}.zip", mime="application/zip", key="simx_cst",
@@ -2090,10 +2090,8 @@ with tabs[7], contextlib.suppress(_Skip):
 
 # ---------------------------------------------------------------- 7 openEMS (optional deep analysis)
 with tabs[8], contextlib.suppress(_Skip):
-    if _missing():          # a whole STEP model (feed + dish) needs no FeedLab design: ⑦ is there anyway
-        with contextlib.suppress(_Skip):
-            _need("t6")
-        app_openems._step_section(S)
+    if _missing() or S.get("sep_choice"):      # STEP models, simulations and results without a feed
+        app_openems.render(S, None, polar_fig)
         raise _Skip
     _g9 = current_geometry()
     _plate_rf_sync(_g9)

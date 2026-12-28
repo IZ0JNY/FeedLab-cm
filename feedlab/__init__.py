@@ -11,6 +11,10 @@ __version__ = "1.0"
 
 # name shown to the user, and the folder name of settings / documents (cm-FeedLab must live next to FeedLab on the
 # same PC: different folders, AppId and shortcuts)
+import os as _os  # noqa: E402
+import sys as _sys  # noqa: E402
+from pathlib import Path as _Path  # noqa: E402
+
 APP_NAME = "cm-FeedLab"
 APP_DIR = "cm-FeedLab"
 REPO = "IZ0JNY/FeedLab-cm"
@@ -19,9 +23,6 @@ REPO = "IZ0JNY/FeedLab-cm"
 # checkout, next to this package in the installed program. cm-FeedLab takes from it the parts that must be the
 # same in both programs: new-version notice (also of mm-FeedLab), glossary of the simulation page, openEMS
 # explanation and logo. The rest of the engine is still cm-FeedLab's own (feedlab/, feedlab_x/).
-import sys as _sys  # noqa: E402
-from pathlib import Path as _Path  # noqa: E402
-
 try:                                          # installed program: feedlab_core next to feedlab
     import feedlab_core as _core
 except ImportError:                           # source checkout: the core/ submodule
@@ -34,3 +35,5 @@ except ImportError:                           # source checkout: the core/ submo
 _core.product.configure(name=APP_NAME, version=__version__, dirname=APP_DIR, repo=REPO,
                         f_min_ghz=1.2, f_max_ghz=10.5,
                         manuals={"it": "cm-FeedLab_Manuale_IT.pdf", "en": "FeedLab_User_Manual_EN.pdf"})
+from . import fullwave as _fw  # noqa: E402  Palace, openEMS and the Linux servers (FeedLab-core)
+_fw.configure()

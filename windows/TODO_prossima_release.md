@@ -7,8 +7,9 @@ Ogni voce dice cosa cambia, perché e come è stata provata. Le voci della 0.9 s
 
 | # | Modifica | Stato |
 |---|---|---|
-
-(nessuna modifica ancora)
+| 1 | **Palace (F-Solver)** per tutti, senza server (Ivan 28/12/2026): scheda «🖥️ Simulazione full-wave» con la scelta T-Solver openEMS / F-Solver Palace e il confronto | ✅ in main |
+| 2 | Archivi di Palace (Linux e WSL): li compila `palace.yml`; la release nuova li allega da sola, e solo da lì funziona «Installa Palace» | ✅ pronto, esce con la release |
+| 3 | Manuale IT/EN: §12 si chiama ancora «Full-wave openEMS»; aggiungere Palace e rifare le schermate | ⬜ da fare prima della release |
 
 ---
 

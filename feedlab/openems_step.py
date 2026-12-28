@@ -682,7 +682,7 @@ _BUILD = r'''def build(sim_path):
 
 
 def create_jobs(G: dict, cfg: DeepConfig, label: str = "", ports=(1, 2), project: dict | None = None) -> list:
-    """One job per port in FeedLab's openEMS work folder (the tab «Full-wave openEMS» follows and opens them)."""
+    """One job per port in FeedLab's openEMS work folder (the tab «Full-wave simulation» follows and opens them)."""
     import dataclasses
     import time
     from . import openems_local
@@ -758,7 +758,7 @@ for k in range(1, @@N@@ + 1):
     d = "porta%d" % k
     print("==", d, flush=True)
     subprocess.run([sys.executable, "-u", "@@NAME@@"], cwd=os.path.join(here, d), check=True)
-print("done: porta*/results.json -> cm-FeedLab, tab Full-wave openEMS, Risultati", flush=True)
+print("done: porta*/results.json -> cm-FeedLab, tab Full-wave simulation, Risultati", flush=True)
 '''
 
 _README = """cm-FeedLab - modello STEP {src} importato in openEMS, {f:.1f} MHz
@@ -769,7 +769,7 @@ Solidi dello STEP e come sono nel modello:
 
 Avvio:      python -u run_both.py        (oppure python -u sim_step.py in ogni cartella)
 Anteprima:  python sim_step.py --preview   (modello in AppCSXCAD, senza simulare)
-Risultati:  results.json in ogni cartella: caricali in cm-FeedLab, scheda «Full-wave openEMS», «Risultati»
+Risultati:  results.json in ogni cartella: caricali in cm-FeedLab, scheda «Simulazione full-wave», «Risultati»
             (guadagno, S11, S12, rapporto assiale, G/T vs elevazione con ANTC).
 Serve openEMS >= 0.0.36 con i binding Python (numpy, h5py).
 """

@@ -28,6 +28,11 @@ import zipfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+# the jobs are run and read by FeedLab-core: queue on this PC and on the Linux servers, states, times
+from feedlab_core.openems_local import (config_dir, delete_job, job_state, list_jobs, load_settings,  # noqa: F401
+                                        open_folder, read_json, recently_active, save_settings, start_batch, stop_job,
+                                        time_calibration, work_dir)
+
 IS_WIN = os.name == "nt"
 RELEASES_API = "https://api.github.com/repos/thliebig/openEMS-Project/releases"
 RELEASES_PAGE = "https://github.com/thliebig/openEMS-Project/releases"
@@ -37,39 +42,6 @@ DETACHED = 0x00000008 | 0x00000200 if IS_WIN else 0   # DETACHED_PROCESS | CREAT
 
 
 # ------------------------------------------------------------------ settings & folders
-def config_dir() -> Path:
-    base = os.environ.get("APPDATA") if IS_WIN else os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))
-    p = Path(os.environ.get("FEEDLAB_CONFIG", Path(base or Path.home()) / "cm-FeedLab"))
-    p.mkdir(parents=True, exist_ok=True)
-    return p
-
-
-def load_settings() -> dict:
-    try:
-        return json.loads((config_dir() / "settings.json").read_text())
-    except Exception:
-        return {}
-
-
-def save_settings(**kw) -> dict:
-    s = load_settings()
-    s.update({k: v for k, v in kw.items()})
-    (config_dir() / "settings.json").write_text(json.dumps(s, indent=1))
-    return s
-
-
-def work_dir() -> Path:
-    """Where simulations are stored: Documents/cm-FeedLab/openEMS (or FEEDLAB_HOME/openEMS)."""
-    s = load_settings()
-    if s.get("work_dir"):
-        p = Path(s["work_dir"])
-    else:
-        home = Path(os.environ.get("FEEDLAB_HOME", Path.home() / "Documents" / "cm-FeedLab"))
-        p = home / "openEMS"
-    p.mkdir(parents=True, exist_ok=True)
-    return p
-
-
 def default_install_dir() -> Path:
     if IS_WIN:
         return Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "Programs" / "openEMS"
@@ -633,44 +605,6 @@ def read_status(path: str | Path) -> dict | None:
 
 
 # ------------------------------------------------------------------ background jobs
-_RUNNER = r'''# cm-FeedLab queue runner (auto-generated, stdlib only): runs openEMS jobs one after the other.
-import json, os, subprocess, sys, time
-q = json.load(open(sys.argv[1]))
-env = os.environ.copy(); env.update(q.get("env", {}))
-NO_WINDOW = 0x08000000 if os.name == "nt" else 0
-def put(jd, **kw):
-    p = os.path.join(jd, "runner.json")
-    try:
-        d = json.load(open(p))
-    except Exception:
-        d = {}
-    d.update(kw)
-    for i in range(40):                      # Windows: retry while the app is reading runner.json
-        try:
-            with open(p + ".tmp", "w") as fh:
-                fh.write(json.dumps(d))
-            os.replace(p + ".tmp", p)
-            break
-        except OSError:
-            time.sleep(0.05)
-for jd in q["jobs"]:
-    put(jd, state="queued", runner_pid=os.getpid())
-for jd in q["jobs"]:
-    if os.path.exists(os.path.join(os.path.dirname(sys.argv[1]), "STOP_" + q["id"])):
-        put(jd, state="stopped"); continue
-    script = os.path.join(jd, q["scripts"][jd])
-    log = open(os.path.join(jd, "run.log"), "w")
-    t0 = time.time()
-    p = subprocess.Popen([q["python"], "-u", script], cwd=jd, stdout=log, stderr=subprocess.STDOUT, env=env,
-                         creationflags=NO_WINDOW)
-    put(jd, state="running", pid=p.pid, start=t0, runner_pid=os.getpid())
-    rc = p.wait(); log.close()
-    ok = rc == 0 and os.path.exists(os.path.join(jd, "results.json"))
-    stopped = os.path.exists(os.path.join(jd, "STOP"))
-    put(jd, state="done" if ok else ("stopped" if stopped else "error"), rc=rc, end=time.time())
-'''
-
-
 def _spawn_detached(cmd: list, cwd: str, log: Path | None = None) -> subprocess.Popen:
     out = open(log, "w") if log else subprocess.DEVNULL
     kw = dict(cwd=cwd, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
@@ -709,27 +643,6 @@ def create_job(geo, cfg, label: str = "", study: str = "", project: dict | None 
     return jd
 
 
-def start_batch(job_dirs: list[Path], python: str, inst: OpenEMSInstall | None = None) -> str:
-    """Run the jobs one after the other in a detached process (they survive closing cm-FeedLab)."""
-    inst = inst or find_install()
-    wd = work_dir()
-    runner = wd / "_queue_runner.py"
-    runner.write_text(_RUNNER)
-    qid = time.strftime("%Y%m%d%H%M%S")
-    jobs = [str(Path(j).resolve()) for j in job_dirs]
-    scripts = {j: json.loads((Path(j) / "job.json").read_text())["script"] for j in jobs}
-    env = {"OPENEMS_INSTALL_PATH": inst.root or "", "PYTHONIOENCODING": "utf-8"}
-    if inst.root:
-        env["PATH"] = inst.root + os.pathsep + os.environ.get("PATH", "")
-    q = {"id": qid, "python": python, "jobs": jobs, "scripts": scripts, "env": env}
-    qf = wd / f"queue_{qid}.json"
-    qf.write_text(json.dumps(q, indent=1))
-    for j in jobs:
-        (Path(j) / "runner.json").write_text(json.dumps({"state": "queued", "queue": qid}))
-    _spawn_detached([python, str(runner), str(qf)], cwd=str(wd), log=wd / f"queue_{qid}.log")
-    return qid
-
-
 def pid_alive(pid: int | None) -> bool:
     if not pid:
         return False
@@ -766,145 +679,7 @@ def _tail(p: Path, n: int = 40000) -> str:
         return ""
 
 
-def read_json(p: str | Path, default=None, tries: int = 20):
-    """Read a JSON file another process replaces atomically (on Windows the read can hit the replace)."""
-    p = Path(p)
-    for i in range(tries):
-        if not p.exists():
-            return {} if default is None else default
-        try:
-            return json.loads(p.read_text())
-        except (OSError, ValueError):
-            time.sleep(0.05)
-    return {} if default is None else default
-
-
 ACTIVE_WINDOW_S = 180.0
-
-
-def recently_active(jd: str | Path, window_s: float = ACTIVE_WINDOW_S) -> bool:
-    """The job wrote its log or status in the last few minutes. Used next to the PID check, which on some
-    Windows set-ups cannot see the detached processes: a job is called interrupted only once it has gone quiet."""
-    jd = Path(jd)
-    now = time.time()
-    for f in ("run.log", "status.json", "runner.json"):
-        try:
-            if now - (jd / f).stat().st_mtime < window_s:
-                return True
-        except OSError:
-            pass
-    return False
-
-
-def job_state(jd: str | Path) -> dict:
-    jd = Path(jd)
-    meta = read_json(jd / "job.json")
-    run = read_json(jd / "runner.json")
-    stt = read_json(jd / "status.json")
-    cfg = {}
-    try:
-        cfg = json.loads((jd / "feed.json").read_text())["config"]
-    except Exception:
-        pass
-    state = run.get("state", "nuovo")
-    if (jd / "results.json").exists() and stt.get("stage") == "done":
-        state = "done"
-    elif stt.get("stage") == "error":
-        state = "error"
-    elif state in ("running", "queued"):
-        alive = pid_alive(run.get("pid")) or pid_alive(run.get("runner_pid")) or recently_active(jd)
-        if not alive:
-            state = "stopped" if (jd / "STOP").exists() else "interrotto"
-    log = _tail(jd / "run.log")
-    ts = [int(x) for x in _TS.findall(log)]
-    en = _EN.findall(log)
-    sp = _SPEED.findall(log)
-    mx = _MAXTS.findall(log)
-    end_db = float(cfg.get("end_db", 40))
-    stage = stt.get("stage", "")
-    e_db = float(en[-1][1]) if en else 0.0
-    prog = {"": 0.0, "setup": 0.02, "fdtd": 0.05, "port": 0.9, "nf2ff": 0.93, "antc": 0.98, "done": 1.0, "error": 0.0}.get(stage, 0.0)
-    if stage == "fdtd":
-        f_e = min(1.0, e_db / end_db) if e_db > 0 else 0.0
-        f_t = ts[-1] / int(mx[-1]) if (ts and mx) else 0.0
-        prog = 0.05 + 0.85 * max(f_e, f_t)
-    start = run.get("start")
-    elapsed = (run.get("end") or time.time()) - start if start else stt.get("elapsed", 0)
-    eta = elapsed * (1 - prog) / prog if 0.06 < prog < 1 and state == "running" else None
-    return {"dir": str(jd), "name": jd.name, "label": meta.get("label", jd.name), "study": meta.get("study", ""),
-            "kind": meta.get("kind", ""), "f_ghz": meta.get("f_ghz"), "created": meta.get("created", 0),
-            "cells_per_lambda": meta.get("cells_per_lambda"), "params": meta.get("params", {}),
-            "state": state, "stage": stage, "progress": prog, "timestep": ts[-1] if ts else None,
-            "energy_db": -e_db if en else None, "speed_mcs": float(sp[-1]) if sp else None,
-            "elapsed_s": elapsed, "eta_s": eta, "error": stt.get("error", ""), "summary": stt,
-            "has_results": (jd / "results.json").exists(), "log_tail": log[-4000:]}
-
-
-def time_calibration(jobs: list[dict] | None = None, last: int = 10) -> tuple[float, int]:
-    """(factor, n): median of real / estimated duration of the last `last` completed simulations on this PC
-    (their folder is local), so that the estimate of new runs follows this machine. (1.0, 0) without data."""
-    jobs = list_jobs() if jobs is None else jobs
-    ratios = []
-    for j in jobs:
-        if j["state"] != "done":
-            continue
-        est = read_json(Path(j["dir"]) / "job.json").get("est_time_s")
-        real = (j.get("summary") or {}).get("total_s")
-        if est and real and est > 0 and real > 0:
-            ratios.append(float(real) / float(est))
-        if len(ratios) >= last:
-            break
-    if not ratios:
-        return 1.0, 0
-    ratios.sort()
-    m = len(ratios) // 2
-    med = ratios[m] if len(ratios) % 2 else 0.5 * (ratios[m - 1] + ratios[m])
-    return min(20.0, max(0.05, med)), len(ratios)
-
-
-def list_jobs() -> list[dict]:
-    out = []
-    for jd in sorted(work_dir().iterdir(), reverse=True):
-        if jd.is_dir() and (jd / "job.json").exists():
-            try:
-                out.append(job_state(jd))
-            except Exception:
-                pass
-    return out
-
-
-def stop_job(jd: str | Path) -> None:
-    jd = Path(jd)
-    (jd / "STOP").write_text("stop")
-    run = read_json(jd / "runner.json")
-    q = run.get("queue")
-    if q:
-        (work_dir() / f"STOP_{q}").write_text("stop")       # the rest of the queue is skipped
-    pid = run.get("pid")
-    if pid and pid_alive(pid):
-        if IS_WIN:
-            subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, creationflags=NO_WINDOW)
-        else:
-            import signal
-            try:
-                os.kill(int(pid), signal.SIGTERM)
-            except OSError:
-                pass
-
-
-def delete_job(jd: str | Path) -> None:
-    jd = Path(jd).resolve()
-    if work_dir().resolve() in jd.parents:
-        shutil.rmtree(jd, ignore_errors=True)
-
-
-def open_folder(path: str | Path) -> None:
-    if IS_WIN:
-        os.startfile(str(path))  # noqa: S606
-    elif sys.platform == "darwin":
-        subprocess.Popen(["open", str(path)])
-    else:
-        subprocess.Popen(["xdg-open", str(path)])
 
 
 def preview_geometry(script: str | Path, python: str, inst: OpenEMSInstall | None = None,

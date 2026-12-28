@@ -1,0 +1,96 @@
+name: Palace (archivi per Linux e Windows)
+
+# Compila Palace (FEM in frequenza, awslabs) in un archivio autonomo per Linux, ne fa il piccolo Linux per WSL con
+# Palace dentro, e prova tutti e due come li installa l'app, con una simulazione vera confrontata con openEMS.
+# Gli archivi di main li allega la release (windows.yml): da lì li prende «Installa Palace».
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["tools/palace/**", ".github/workflows/palace.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PALACE: v0.20.0
+  LIBS: libglu1-mesa libxcursor1 libxinerama1 libxft2
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04          # glibc 2.35: l'archivio gira da Ubuntu 22.04 e Debian 12 in su
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: pkg
+          key: palace-${{ env.PALACE }}-${{ hashFiles('tools/palace/build_palace.sh') }}
+      - name: Compila Palace (~1 h)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          bash tools/palace/build_palace.sh "$PALACE" /tmp/palace-build
+          mkdir -p pkg && cp /tmp/palace-build/palace-*-linux-x86_64.tar.gz pkg/
+      - name: Linux per WSL con Palace dentro
+        run: |
+          rm -f pkg/feedlab-wsl-*
+          sudo bash tools/palace/make_wsl_rootfs.sh pkg/palace-*-linux-x86_64.tar.gz "$PWD/feedlab-wsl-palace-$PALACE.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: palace-linux-x86_64
+          path: pkg/palace-*-linux-x86_64.tar.gz
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        with:
+          name: palace-wsl
+          path: feedlab-wsl-*.tar.gz
+          retention-days: 90
+
+  linux:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: palace-linux-x86_64
+          path: pkg
+      - name: Installa e simula
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q $LIBS
+          python -m pip install -q -r requirements-desktop.txt
+          python tools/palace/install_test.py pkg/*.tar.gz
+
+  windows:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: palace-wsl
+          path: pkg
+      - uses: Vampire/setup-wsl@v5
+        with:
+          distribution: Ubuntu-22.04
+      - name: Installa in WSL e simula
+        shell: pwsh
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python -m pip install -q -r requirements-desktop.txt
+          python tools/palace/install_test.py (Get-ChildItem pkg\*.tar.gz).FullName
+          if ($LASTEXITCODE -ne 0) { throw "prova di Palace non riuscita" }
